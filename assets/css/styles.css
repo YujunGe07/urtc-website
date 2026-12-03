@@ -943,7 +943,7 @@ html:not(.js) .page-hero {
   /* With five cells, the featured one runs two rows tall so the grid closes */
   .fig-cell--feature:first-child:nth-last-child(5) { grid-row: span 2; }
 }
-/* The live poster-session scene inside the featured cell */
+/* Live scenes in the presentation cards */
 .fig-art {
   position: relative;
   isolation: isolate;
@@ -1021,13 +1021,6 @@ html:not(.js) .page-hero {
 }
 .fig-cell--feature .fig-label span:first-child { color: var(--accent); }
 .fig-cell--feature h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -0.035em; }
-@media (min-width: 1040px) {
-  .fig-cell--feature:first-child:nth-last-child(3) .fig-icon {
-    width: 112px;
-    height: 112px;
-    padding: 24px;
-  }
-}
 .fig-cell .format-highlight {
   max-width: 48ch;
   margin-top: 8px;

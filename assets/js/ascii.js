@@ -7,6 +7,7 @@
      contour   A top-down topographic map drawn with - | / \ (page heroes, bands)
      race      The tracks racing down the screen, driven by scroll (homepage)
      poster    A poster session: posters with live charts, presenters, visitors (homepage)
+     speaker   A paper presentation: a speaker in front of a live projection
 
    Canvas attributes
      data-seed="23"          Any number gives a different landscape
@@ -39,7 +40,7 @@
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var MONO = '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace';
-  var IDLE_MS = { terrain: 0, contour: 33, race: 33, poster: 50 };   // frame spacing when nothing is moving it
+  var IDLE_MS = { terrain: 0, contour: 33, race: 33, poster: 50, speaker: 50 };   // frame spacing when nothing is moving it
   var WAKE = 9;            // points in the pointer's wake
   var WAKE_MS = 45;        // a new point every this many ms
   var WAKE_PX = 70;        // reach of each point
@@ -400,6 +401,7 @@
     if (this.scene === "terrain") this.terrain();
     else if (this.scene === "race") this.raceScene();
     else if (this.scene === "poster") this.posterScene();
+    else if (this.scene === "speaker") this.speakerScene();
     else this.contour();
     this.post();
     this.render();
@@ -641,6 +643,65 @@
       var you = k === 0;
       put(x, floor - 2, 111, you ? 1 : 0.62, you ? 1 : 0);
       put(x, floor - 1, (tick + k * 5) % 16 < 8 ? 65 : 72, you ? 0.9 : 0.5, you ? 0.9 : 0);
+    }
+  };
+
+  /* Scene: a paper presentation ------------------------------------------- */
+  Field.prototype.speakerScene = function () {
+    var cols = this.cols, rows = this.rows, field = this;
+    if (cols < 20 || rows < 12) return;
+    var floor = rows - 2, top = 1, bottom = floor - 4;
+    var left = Math.max(2, Math.round(cols * 0.07)), right = cols - left - 1;
+    var split = left + Math.round((right - left) * 0.45);
+    var put = function (c, r, char, light, accent) {
+      var i = r * cols + c;
+      field.chars[i] = char;
+      field.bright[i] = light;
+      field.acc[i] = accent || 0;
+    };
+    var c, r;
+
+    // The projection screen, with a title, text, and a live data plot.
+    for (c = left; c <= right; c++) {
+      var edge = c === left || c === right;
+      put(c, top, edge ? 43 : DASH, 0.56);
+      put(c, bottom, edge ? 43 : DASH, 0.56);
+      if (!edge && c < right - 1) put(c, top + 1, EQUALS, 0.8, 0.9);
+    }
+    for (r = top + 1; r < bottom; r++) {
+      put(left, r, BAR, 0.53);
+      put(right, r, BAR, 0.53);
+    }
+    for (r = top + 3; r < bottom - 1; r++) {
+      var end = left + Math.round((split - left) * (0.45 + hash(r, this.seed) * 0.45));
+      for (c = left + 2; c < end; c++) {
+        if ((c - left) % 6 !== 0) put(c, r, r === top + 3 ? DASH : COLON, 0.31);
+      }
+    }
+    var plotLeft = split + 1, plotRight = right - 3;
+    var plotBottom = bottom - 2, plotHeight = Math.max(1, plotBottom - top - 3);
+    for (r = top + 3; r < plotBottom; r++) put(plotLeft, r, BAR, 0.38);
+    for (c = plotLeft; c <= plotRight; c++) put(c, plotBottom, DASH, 0.38);
+    for (c = plotLeft + 2; c <= plotRight; c++) {
+      var x = (c - plotLeft) / Math.max(1, plotRight - plotLeft);
+      var y = 0.18 + 0.58 * x + 0.13 * Math.sin(x * 14 - this.t * 1.3);
+      var tip = c === plotRight;
+      put(c, plotBottom - 1 - Math.round(y * (plotHeight - 1)), tip ? HASH : DOT, tip ? 1 : 0.83, 0.96);
+    }
+
+    // The speaker is drawn last so their silhouette sits in front of the screen.
+    for (c = 0; c < cols; c++) put(c, floor, c % 3 ? DOT : UNDER, 0.19);
+    var speaker = left + Math.round((right - left) * 0.33);
+    var pointing = (this.tick >> 3) % 4 === 1 || (this.tick >> 3) % 4 === 2;
+    var pose = rows >= 28
+      ? ["  ___      ", " (o o)     ", "  \\_/      ", pointing ? " /| |/---- " : " /| |\\     ",
+        "  | |      ", "  |_|      ", "  / \\      ", " /   \\     "]
+      : ["  _     ", " (o)    ", pointing ? " /|/--  " : " /|\\    ", "  |     ", " / \\    "];
+    for (r = 0; r < pose.length; r++) {
+      for (c = 0; c < pose[r].length; c++) {
+        var char = pose[r].charCodeAt(c);
+        put(speaker - 2 + c, floor - pose.length + r, char, char === SPACE ? 0 : 0.94, r === pose.length - 3 ? 0.85 : 0);
+      }
     }
   };
 
