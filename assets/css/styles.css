@@ -1021,12 +1021,96 @@ html:not(.js) .page-hero {
 }
 .fig-cell--feature .fig-label span:first-child { color: var(--accent); }
 .fig-cell--feature h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -0.035em; }
-@media (min-width: 1040px) {
-  .fig-cell--feature:first-child:nth-last-child(3) .fig-icon {
-    width: 112px;
-    height: 112px;
-    padding: 24px;
+.fig-cell .paper-path {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: clamp(178px, 23vw, 340px);
+  margin-inline: 0;
+  padding: clamp(12px, 2vw, 28px);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(236, 235, 232, 0.12) 1px, transparent 1.3px) 0 0 / 18px 18px,
+    radial-gradient(ellipse at 50% 85%, rgba(140, 21, 21, 0.22), transparent 72%),
+    #100d0d;
+  font-family: var(--font-mono);
+}
+.paper-path figcaption {
+  color: var(--fg-2);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.paper-path ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  margin: 0;
+  padding: 20px 0 4px;
+  list-style: none;
+}
+.paper-path ol::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 11px);
+  inset-inline: 16.67%;
+  border-top: 1px dashed var(--accent);
+  opacity: 0.65;
+}
+.paper-path__stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  text-align: center;
+}
+.paper-path__stage pre {
+  z-index: 1;
+  min-width: 9ch;
+  margin: 0;
+  padding: 0.6em 0.35em;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #1b1414;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: clamp(0.68rem, 1.7vw, 1.35rem);
+  line-height: 1;
+}
+.paper-path__stage span {
+  max-width: 14ch;
+  font-size: clamp(0.68rem, 1vw, 0.875rem);
+  line-height: 1.3;
+  color: var(--fg);
+}
+.paper-path__stage:last-child pre {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fig-grid.is-visible .paper-path ol::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 13px);
+    left: 16.67%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--fg);
+    box-shadow: 0 0 10px 3px var(--accent);
+    animation: paper-signal 2.8s ease-in-out 0.6s both;
   }
+  .fig-grid.is-visible .paper-path__stage:last-child pre {
+    animation: paper-arrival 0.9s ease-out 3s both;
+  }
+}
+@keyframes paper-signal {
+  0% { left: 16.67%; opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { left: 83.33%; opacity: 0; }
+}
+@keyframes paper-arrival {
+  35% { box-shadow: 0 0 32px rgba(240, 70, 75, 0.5); }
 }
 .fig-cell .format-highlight {
   max-width: 48ch;
