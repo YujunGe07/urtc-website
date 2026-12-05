@@ -33,4 +33,4 @@ A super-wide panorama of layered wireframe mountains: peaks behind the title, st
 
 - Board photos: `about.html#board`. Save square photos in `images/board/` and change each `src`.
 - `class="tbc"` marks unconfirmed details. Remove one only once that detail is confirmed.
-- The sponsor list appears on both `index.html#sponsors` and `sponsors.html#our-sponsors`, as a row of logos (white, from `images/sponsors/`). Update both, and `basic/`. MathWorks and CircuitMess show their marks with the name beside them (their sites block downloads, so the marks came from their GitHub organisations); PCBWay's logo is a small 141×41 image cut from its site, so swap in sharper files when the sponsors send them.
+- The sponsor list appears on both `index.html#sponsors` and `sponsors.html#our-sponsors`, as a row of logos (white, from `images/sponsors/`). Update both, and `basic/`. MathWorks and CircuitMess show their marks with the name beside them (their sites block downloads, so the marks came from their GitHub organisations); PCBWay's logo comes from its GitHub profile picture with the white background taken out. Swap in the sponsors' own files when they send them.
