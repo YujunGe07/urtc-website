@@ -354,7 +354,7 @@ body > footer p a:hover { color: var(--accent-hi); }
 /* logos in white so the row reads as one set; a badge already drawn light-on-dark only loses its colour */
 .sponsor-logo { display: block; width: auto; height: clamp(34px, 3vw, 44px); filter: brightness(0) invert(1); }
 .sponsor-logo.is-badge { height: clamp(64px, 5.5vw, 80px); filter: grayscale(1); }
-.sponsor-logo.is-small { height: clamp(28px, 2.4vw, 34px); }   /* a small source image, kept near its own size so it stays crisp */
+.sponsor-logo.is-tall { height: clamp(48px, 4.2vw, 60px); }   /* a logo whose badge is much taller than its name: a little taller, so the name reads at the others' size */
 
 /* ---------- board: the chair featured, then the chairs, then the advisor ---------- */
 .board .board-lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 0 36px; align-items: end; }
