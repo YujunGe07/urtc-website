@@ -153,6 +153,35 @@ SKY_INNER = r'''
           <ellipse cx="1820" cy="230" rx="700" ry="100" fill="#D2DED8" opacity=".08"/>
         </g>
       '''
+# A huge planet in the upper-left sky, behind the far range: lit red on the side facing the fire in the valley,
+# a cool night side, faint bands. It sits between the sky and the far range in the "back" image.
+PX, PY, PR = 760, 420, 380   # upper left
+PLANET = f"""
+<defs>
+  <radialGradient id="pl-body" cx=".7" cy=".8" r=".95">
+    <stop offset="0" stop-color="#FF9A6A"/><stop offset=".12" stop-color="#E0482E"/><stop offset=".3" stop-color="#8C1A20"/>
+    <stop offset=".52" stop-color="#3A1020"/><stop offset=".78" stop-color="#1A0C1C"/><stop offset="1" stop-color="#110A17"/>
+  </radialGradient>
+  <linearGradient id="pl-night" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16304A" stop-opacity=".75"/><stop offset=".55" stop-color="#16304A" stop-opacity="0"/></linearGradient>
+  <clipPath id="pl-clip"><circle cx="{PX}" cy="{PY}" r="{PR}"/></clipPath>
+  <filter id="pl-b40" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+  <filter id="pl-b5" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<circle cx="{PX}" cy="{PY}" r="{PR + 40}" fill="#E8492E" opacity=".28" filter="url(#pl-b40)"/>
+<circle cx="{PX}" cy="{PY}" r="{PR}" fill="url(#pl-body)"/>
+<g clip-path="url(#pl-clip)" fill="none" filter="url(#pl-b5)">
+  <path d="M{PX - PR} {PY - 120} C{PX - 200} {PY - 150} {PX + 200} {PY - 160} {PX + PR} {PY - 130}" stroke="#FFB08A" stroke-opacity=".14" stroke-width="22"/>
+  <path d="M{PX - PR} {PY - 20} C{PX - 180} {PY - 40} {PX + 220} {PY - 50} {PX + PR} {PY - 25}" stroke="#2A0E1A" stroke-opacity=".5" stroke-width="40"/>
+  <path d="M{PX - PR} {PY + 90} C{PX - 160} {PY + 70} {PX + 200} {PY + 60} {PX + PR} {PY + 85}" stroke="#FFB08A" stroke-opacity=".18" stroke-width="16"/>
+  <path d="M{PX - PR} {PY + 200} C{PX - 140} {PY + 185} {PX + 180} {PY + 178} {PX + PR} {PY + 196}" stroke="#2A0E1A" stroke-opacity=".45" stroke-width="30"/>
+</g>
+<circle cx="{PX}" cy="{PY}" r="{PR}" fill="url(#pl-night)"/>
+<path d="M{PX + PR * 0.96} {PY + PR * 0.28} A{PR} {PR} 0 0 1 {PX - PR * 0.28} {PY + PR * 0.96}" fill="none" stroke="#FFC6A0" stroke-opacity=".7" stroke-width="3" filter="url(#pl-b5)"/>
+"""
+# the planet goes in after the sky's fire glow and before the light rays
+_FIRE = '<rect width="2400" height="1000" fill="url(#hx-fire)" style="mix-blend-mode:screen"/>'
+assert _FIRE in SKY_INNER
+SKY_INNER = SKY_INNER.replace(_FIRE, _FIRE + PLANET)
 SKY_INNER = SKY_INNER.replace(' style="mix-blend-mode:screen"', '')
 SKY = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % (W, H, OUT_W, OUT_H)) + SKY_INNER + '</svg>'
 

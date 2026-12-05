@@ -270,8 +270,7 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 
 /* ---------- roadmap / program: timeline rows ---------- */
 .roadmap { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
-.roadmap li { display: grid; grid-template-columns: 32px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2fr); gap: 8px 28px; align-items: baseline; padding: 26px 0; border-top: 1px solid var(--line); }
-.roadmap li > .ico { align-self: start; width: 28px; height: 28px; margin-top: -2px; }
+.roadmap li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2fr); gap: 8px 40px; align-items: baseline; padding: 28px 0; border-top: 1px solid var(--line); }
 .roadmap h3 { font-size: clamp(26px, 2.2vw, 30px); }
 .roadmap li > p { margin: 0; color: var(--text-2); }
 .status { justify-self: end; display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
@@ -332,7 +331,7 @@ dl:not([class]) dd { margin: 4px 0 0; }
 body > footer {
   position: relative; isolation: isolate; overflow: hidden;
   display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-content: start;
-  padding: clamp(72px, 8vw, 112px) var(--pad-x) clamp(120px, 12vw, 180px);
+  padding: clamp(72px, 8vw, 112px) var(--pad-x) calc(clamp(220px, 26vw, 400px) + 24px); /* room for the canyon strip */
   border-top: 1px solid var(--line);
   background:
     radial-gradient(80% 55% at 50% 122%, #FF8A2A 0%, var(--cardinal-hi) 32%, rgba(59, 11, 14, .9) 62%, transparent 88%),
@@ -340,6 +339,11 @@ body > footer {
   background-blend-mode: screen;
 }
 body > footer::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--noise) 0 0 / 200px; mix-blend-mode: overlay; opacity: .6; }
+body > footer::before { /* the canyon strip and its rider, built from the hero's own images */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; height: clamp(220px, 26vw, 400px); pointer-events: none;
+  background: url(images/hero-rider.png) 30% 58% / auto 30% no-repeat, url(images/mtn-near.webp) 50% 100% / 100% auto no-repeat,
+              url(images/mtn-mid.webp) 50% 100% / 100% auto no-repeat, url(images/mtn-back.webp) 50% 100% / 100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, #000 42%); mask-image: linear-gradient(transparent, #000 42%); }
 body > footer > p:first-child { grid-column: 1; grid-row: 1 / span 2; max-width: 14ch; margin: 0; font: 800 clamp(38px, 4vw, 56px)/.92 var(--f-title); text-transform: uppercase; letter-spacing: -.012em; color: var(--title); text-shadow: var(--fuzz); }
 body > footer > h2 { margin: 6px 0 14px; font-size: 24px; line-height: 1; }
 body > footer > h2:nth-of-type(1) { grid-column: 2; grid-row: 1; }
@@ -425,7 +429,7 @@ main > section:nth-of-type(3n+4):not(.hero):not(.page-head):not(.wash):not(.glow
   background: radial-gradient(130% 100% at 50% 62%, transparent 52%, rgba(0, 0, 0, .55) 100%), var(--grain-d) 0 0 / 200px, var(--grain-l) 0 0 / 200px;
   -webkit-mask-image: linear-gradient(#000 68%, transparent 100%); mask-image: linear-gradient(#000 68%, transparent 100%); }
 
-.hero-title { position: absolute; left: 0; right: 0; bottom: 54%; padding: 0 var(--gut); text-align: center; pointer-events: none; }
+.hero-title { position: absolute; left: 0; right: 0; bottom: 58%; padding: 0 var(--gut); text-align: center; pointer-events: none; }
 .hero h1 {
   font-size: clamp(64px, min(10.6vw, 18vh), 232px); line-height: .84; letter-spacing: -.016em; color: #FBF3E8;
   text-shadow: 0 0 .015em rgba(255, 236, 214, .6), 0 0 .06em rgba(240, 90, 92, .28), 0 0 .22em rgba(229, 56, 59, .16);
@@ -459,14 +463,14 @@ main > section:nth-of-type(3n+4):not(.hero):not(.page-head):not(.wash):not(.glow
     .hero-title { animation-name: hx-title; }
     .hero .layer-mid { animation-name: hx-mid; }
     .hero .layer-near { animation-name: hx-near; }
-    .hero-rider { animation-name: hx-rider; }   /* just the photo; the wind band follows it in ascii.js */
+    .hero-rider { animation-name: hx-rider; animation-range: 0 160vh; }   /* just the photo (the wind band follows it); runs until he is off screen */
     .hero-copy { animation-name: hx-copy; animation-range: 0 22vh; } /* gone before the title comes down to meet it */
     /* while the scene is pinned: the sky drifts, the title sinks, and the mid and near ranges rise over it */
     @keyframes hx-back { to { transform: translateY(-3vh); } }
     @keyframes hx-title { to { transform: translateY(12vh); } }
     @keyframes hx-mid { to { transform: translateY(-20vh); } }
     @keyframes hx-near { to { transform: translateY(-32vh); } }
-    @keyframes hx-rider { to { transform: translate(-42vw, -20vh); } }
+    @keyframes hx-rider { 37.5% { transform: translate(-42vw, -20vh); } to { transform: translate(-112vw, -20vh); } }   /* 37.5% = the end of the pin (60vh of 160vh), same pace after */
     @keyframes hx-copy { to { transform: translateY(-6vh); opacity: 0; } }
   }
 }
@@ -504,8 +508,8 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rows-3 > div { grid-template-columns: 170px minmax(0, 1fr); }
   .rows-3 dd + dd { grid-column: 2; }
-  .roadmap li { grid-template-columns: 32px minmax(0, 2fr) minmax(0, 3fr); }
-  .roadmap li > .status { grid-column: 3; justify-self: start; }
+  .roadmap li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .roadmap li > .status { grid-column: 2; justify-self: start; }
 }
 @media (max-width: 900px) {
   .sponsor-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -546,10 +550,8 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   .tracks li { display: grid; grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
   .tracks p { margin-top: 10px; }
   .numbered { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-      .roadmap li, .program li { grid-template-columns: 28px minmax(0, 1fr); gap: 8px 16px; padding: 22px 0; }
-  .roadmap li > :not(.ico) { grid-column: 2; }
-  .roadmap li > .ico { grid-row: 1 / span 3; width: 24px; height: 24px; margin-top: 0; }
-  .roadmap li > .status { grid-column: 2; margin-top: 6px; }
+  .roadmap li, .program li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 22px 0; }
+  .roadmap li > .status { grid-column: 1; margin-top: 6px; }
   .card-plate { height: 200px; }
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .board .card { border-radius: 18px; }
