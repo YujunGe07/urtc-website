@@ -36,15 +36,15 @@
     // Desert floor up close, flat-topped buttes with stepped cliffs further out, a jagged range on the horizon
     function land(x, z) {
       var dunes = n(x * 1.3 + 3.1, z * 1.3 + 17.9) * 0.1;
-      var butte = terrace(sm(0.57, 0.66, n(x * 0.42 + 31.7, z * 0.42 + 5.3)), 2) * sm(3, 3.8, z) * 1.3;
+      var butte = terrace(sm(0.57, 0.66, n(x * 0.42 + 31.7, z * 0.42 + 5.3)), 2) * sm(3, 3.8, z) * 1.15;
       var r = 1 - Math.abs(2 * n(x * 0.3 + 7.7, z * 0.3 + 1.3) - 1);
-      return dunes + butte + (r * r * 0.85 + n(x * 1.4, z * 1.4) * 0.15) * 3 * sm(4.5, 7.5, z);
+      return dunes + butte + (r * r * 0.85 + n(x * 1.4, z * 1.4) * 0.15) * 2.6 * sm(4.5, 7.5, z);   // every peak stays below the canvas top, so nothing is cut off
     }
 
     function draw() {
       if (!w || !h) return;
       // the camera trucks sideways along the valley (drift), so near ground slides past faster than the buttes
-      var HY = h * 0.42, CAM = 0.5, F = (h * 1.02 - HY) / CAM, D = 40 / F, Z0 = 1, Z1 = 9, frac = drift % D;
+      var HY = h * 0.5, CAM = 0.5, F = (h * 1.02 - HY) / CAM, D = 40 / F, Z0 = 0.7, Z1 = 9, frac = drift % D;   // the nearest row lies below the bottom edge, so the mesh never shows an end
       var half = w / 2 / F * 1.06, rows = [], z, i, j, k;
       for (z = Z0; z < Z1; z += D) {
         var lo = Math.floor(-half * z / D) - 1, pts = [];
