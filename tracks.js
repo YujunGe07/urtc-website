@@ -1,6 +1,8 @@
 /* Stanford URTC: the tracks as a horizontal strip (homepage).
    The Tracks section pins to the screen and scrolling down slides its strip sideways: first the intro, then one
    track after another. A sideways swipe or trackpad scroll counts the same as scrolling down (and back as up).
+   The hand-off between directions is eased both ways: the strip holds for a moment after the section pins, starts
+   slowly, slows to a stop at the last track and holds again before the page scrolls on.
    Links straight to a track (index.html#track-d, from the call for research) land on its panel.
    Phones, "reduce motion" and no JS keep the plain grid. */
 (function () {
@@ -9,7 +11,10 @@
   if (!sec || !window.matchMedia) return;
   var pin = sec.querySelector(".tracks-pin"), strip = sec.querySelector(".tracks-strip");
   var wide = matchMedia("(min-width: 721px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-  var on = false, travel = 0;
+  var on = false, travel = 0, hold = 0, run = 0;
+  var HOLD = 0.16;    // scrolling (as a share of the screen's height) with the strip held still, as it pins and before it lets go
+  var STRETCH = 1.3;  // scrolling per pixel of strip, so the eased middle doesn't rush
+  function ease(u) { return u * u * (3 - 2 * u); }   // ease in and out
 
   function setup() {
     on = wide.matches && !calm.matches;
@@ -18,13 +23,15 @@
     strip.style.transform = "";
     if (!on) return;
     travel = Math.max(0, strip.scrollWidth - pin.clientWidth);
-    sec.style.height = window.innerHeight + travel + "px";   // as much scrolling down as there is strip to slide
+    hold = HOLD * window.innerHeight;
+    run = travel * STRETCH;
+    sec.style.height = window.innerHeight + run + 2 * hold + "px";   // a hold, the eased slide, another hold
     update();
   }
   function update() {
     if (!on) return;
-    var p = Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / (travel || 1)));
-    strip.style.transform = "translate3d(" + (-p * travel).toFixed(1) + "px,0,0)";
+    var u = Math.min(1, Math.max(0, (-sec.getBoundingClientRect().top - hold) / (run || 1)));
+    strip.style.transform = "translate3d(" + (-ease(u) * travel).toFixed(1) + "px,0,0)";
   }
   function pinned() {
     var r = sec.getBoundingClientRect();
@@ -53,7 +60,9 @@
     var t = location.hash && document.getElementById(location.hash.slice(1));
     if (!on || !t || !strip.contains(t)) return;
     var x = t.getBoundingClientRect().left - strip.getBoundingClientRect().left - (pin.clientWidth - t.offsetWidth) / 2;
-    window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY + Math.max(0, Math.min(travel, x)), behavior: "instant" });
+    var want = Math.max(0, Math.min(1, x / (travel || 1))), lo = 0, hi = 1;
+    for (var i = 0; i < 30; i++) { var mid = (lo + hi) / 2; if (ease(mid) < want) lo = mid; else hi = mid; }   // undo the easing
+    window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY + hold + lo * run, behavior: "instant" });
   }
 
   addEventListener("scroll", update, { passive: true });
