@@ -1,7 +1,7 @@
 /* Stanford URTC: custom cursor (mouse only).
    A small white dot trails the pointer. Over anything you can click it is absorbed into it, like a drop of
-   water: the dot flows into a soft highlight the shape of the element, and the element leans a little toward
-   the pointer as it moves. Pull the pointer far enough past the edge and it breaks free; the element springs
+   water: into a button it sinks and disappears, over a text link it spreads into a soft pill, and the element
+   leans a little toward the pointer as it moves. Pull the pointer far enough past the edge and it breaks free; the element springs
    back. Text links also go bold while the pointer is in them.
    Touch and pen keep their own behaviour; with JS off the normal cursor stays (CSS keys off .has-cursor). */
 (function () {
@@ -42,10 +42,11 @@
     still = getComputedStyle(t).display === "inline";   // transforms don't apply to inline boxes, so links in running text don't lean
     var r = rest(t), solid = filled(t);
     t.classList.add(solid ? "is-absorbed" : "is-absorbed-text");
+    if (solid) { blob.style.width = blob.style.height = "0px"; return; }   // into a button the drop just sinks in: no highlight
     el.classList.add("is-absorbed");
-    blob.style.width = r.w + (solid ? 0 : 16) + "px";
-    blob.style.height = r.h + (solid ? 0 : 10) + "px";
-    blob.style.borderRadius = solid ? getComputedStyle(t).borderRadius : "10px";
+    blob.style.width = r.w + 16 + "px";
+    blob.style.height = r.h + 10 + "px";
+    blob.style.borderRadius = "10px";
   }
   function release() {
     var t = host;
