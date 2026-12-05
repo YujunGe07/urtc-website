@@ -182,14 +182,18 @@
       var lx = R.rx * p.k * Math.cos(a), ly = R.ry * p.k * Math.sin(a);
       return [R.cx + lx * tc - ly * ts, R.cy + lx * ts + ly * tc, lx, ly];
     }
+    // behind the planet (the far half of the ring, inside the disk and its glowing rim) or behind the far peaks
+    function hidden(q) {
+      var dx = q[0] - R.cx, dy = q[1] - R.cy;
+      if (q[3] < 0 && dx * dx + dy * dy < (R.r + 6) * (R.r + 6)) return true;
+      return q[1] > top[Math.max(0, Math.min(top.length - 1, Math.round(q[0] / 8)))] - 3;
+    }
     function draw(t) {
       if (!w) return;
       g.clearRect(bx - 10, by - 10, hw * 2 + 20, hh * 2 + 20);
       for (i = 0; i < P.length; i++) {
-        var p = P[i], a = p.a + t * p.sp, q = at(p, a), x = q[0], y = q[1];
-        if (q[3] < 0 && (x - R.cx) * (x - R.cx) + (y - R.cy) * (y - R.cy) < R.r * R.r) continue;   // behind the planet
-        if (y > top[Math.max(0, Math.min(top.length - 1, Math.round(x / 8)))] - 3) continue;        // behind the far peaks
-        var tail = at(p, a - 0.035);
+        var p = P[i], a = p.a + t * p.sp, q = at(p, a), x = q[0], y = q[1], tail = at(p, a - 0.035);
+        if (hidden(q) || hidden(tail)) continue;   // the whole streak shows only once it is clear of the planet and the peaks
         g.globalAlpha = 0.18 + 0.6 * (q[2] / (R.rx * p.k) + 1) / 2;   // lit from the right, like the bands
         g.lineWidth = p.w;
         g.beginPath(); g.moveTo(tail[0], tail[1]); g.lineTo(x, y); g.stroke();
