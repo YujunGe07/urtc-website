@@ -57,7 +57,7 @@
       queue.push(e.target);
     });
     if (!flushing && queue.length) { flushing = true; requestAnimationFrame(flush); }
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  }, { rootMargin: "0px 0px -18% 0px", threshold: 0.08 });   // arrive a little above the bottom edge, where they can be seen
   // Whatever arrives together comes in a beat apart, top to bottom
   function flush() {
     flushing = false;
@@ -72,7 +72,7 @@
   }
   rise.forEach(function (el) { io.observe(el); });
 
-  // Titles light up from when their top crosses 92% of the screen until a third of a screen later
+  // Titles light up from when their top crosses 84% of the screen until a third of a screen later
   var lit = [];
   document.querySelectorAll(WORDS).forEach(function (el) {
     if (el.closest(".hero")) return;
@@ -86,7 +86,7 @@
     lit.forEach(function (t) {
       var r = t.el.getBoundingClientRect();
       if (r.bottom < -vh || r.top > vh * 2) return;
-      var n = Math.round(Math.max(0, Math.min(1, (vh * 0.92 - r.top) / (vh * 0.32))) * t.words.length);
+      var n = Math.round(Math.max(0, Math.min(1, (vh * 0.84 - r.top) / (vh * 0.32))) * t.words.length);
       t.words.forEach(function (w, i) { w.classList.toggle("is-lit", i < n); });
     });
   }

@@ -124,10 +124,10 @@ body > header > p > a::before { /* placeholder conference logo (pixel rider): sw
   filter: drop-shadow(0 0 4px rgba(229, 56, 59, .7));
 }
 body > header > p > a:hover { color: var(--accent-pale); }
-body > header nav ul { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
-body > header nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--text); font-size: 15px; text-decoration: none; }
+body > header nav ul { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+body > header nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 15px; border-radius: 999px; background: var(--pill); box-shadow: var(--pill-edge); color: var(--text); font-size: 15px; text-decoration: none; }
 body > header nav a:hover { color: var(--accent-hi); }
-body > header nav a[aria-current="page"] { color: var(--title); box-shadow: inset 0 -2px 0 var(--accent); }
+body > header nav a[aria-current="page"] { color: var(--title); box-shadow: inset 0 0 0 1px rgba(229, 56, 59, .75); }
 body > header nav li:last-child a { margin-left: 10px; padding: 0 20px; border-radius: 999px; }
 
 /* ---------- buttons ---------- */
@@ -138,7 +138,7 @@ body > header nav li:last-child a { margin-left: 10px; padding: 0 20px; border-r
 .btn-primary, body > header nav li:last-child a {
   color: #fff; background: var(--cardinal); /* flat: no bevel highlight or drop shadow */
 }
-body > header nav li:last-child a { min-height: 44px; padding: 0 18px; font-size: 17px; } /* same width as before the caps face, so the bar doesn't wrap sooner */
+body > header nav li:last-child a { min-height: 40px; padding: 0 18px; font-size: 17px; box-shadow: none; } /* same width as before the caps face, so the bar doesn't wrap sooner */
 .btn-primary:hover, body > header nav li:last-child a:hover { color: #fff; background: var(--cardinal-hi); }
 .btn-ghost { color: var(--title); background: rgba(0, 98, 155, .14); box-shadow: inset 0 0 0 1.5px rgba(90, 184, 238, .55); }
 .btn-ghost:hover { color: #fff; background: var(--ieee); }
@@ -147,7 +147,11 @@ body > header nav li:last-child a { min-height: 44px; padding: 0 18px; font-size
 .btn-ghost:hover .ico { color: #fff; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
 
-.arrow-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--title); font-weight: 700; text-decoration: none; border-bottom: 1px solid var(--line-2); }
+/* every control has a shape (the cursor is absorbed into it): standalone links are small dark pills */
+:root { --pill: rgba(6, 8, 13, .55); --pill-edge: inset 0 0 0 1px rgba(245, 237, 226, .1); }
+.arrow-link, .link-pill { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--pill); box-shadow: var(--pill-edge); color: var(--title); font-weight: 700; text-decoration: none; }
+.link-pill:hover { color: var(--accent-hi); }
+li:has(> .link-pill) { list-style: none; margin-bottom: 8px; }
 .arrow-link::after { content: "\2192" / ""; color: var(--accent-hi); transition: transform .2s; }
 .arrow-link:hover { color: var(--accent-hi); }
 .arrow-link:hover::after { transform: translateX(4px); }
@@ -245,14 +249,14 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .program li { grid-template-columns: 32px minmax(0, 2fr) minmax(0, 3fr); }
 
 /* ---------- FAQ ---------- */
-.faq { margin-top: 48px; border-bottom: 1px solid var(--line); }
-details { border-top: 1px solid var(--line); }
-summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 68px; padding: 14px 0; cursor: pointer; list-style: none; font-size: 19px; font-weight: 700; line-height: 1.35; color: var(--title); }
+.faq { margin-top: 48px; }
+details + details { margin-top: 8px; }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; padding: 14px 22px; border-radius: 18px; background: rgba(245, 237, 226, .035); box-shadow: var(--pill-edge); cursor: pointer; list-style: none; font-size: 19px; font-weight: 700; line-height: 1.35; color: var(--title); }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "+" / ""; flex: none; font: 400 26px/1 var(--f-mono); color: var(--accent-hi); }
 details[open] > summary::after { content: "\2212" / ""; }
 summary:hover { color: var(--accent-hi); }
-details > p { max-width: 64ch; margin: 0; padding: 0 0 26px; color: var(--text-2); }
+details > p { max-width: 64ch; margin: 0; padding: 16px 22px 18px; color: var(--text-2); }
 
 /* ---------- board: square photos with names under them, no boxes ---------- */
 .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; margin: 0; padding: 0; list-style: none; }
@@ -296,7 +300,7 @@ body > footer > h2:nth-of-type(2) { grid-column: 3; grid-row: 1; }
 body > footer > ul { margin: 0; padding: 0; list-style: none; }
 body > footer > ul:nth-of-type(1) { grid-column: 2; grid-row: 2; }
 body > footer > ul:nth-of-type(2) { grid-column: 3; grid-row: 2; }
-body > footer ul a { display: flex; align-items: center; min-height: 44px; color: var(--title); text-decoration: none; }
+body > footer ul a { display: inline-flex; align-items: center; min-height: 38px; margin: 0 0 8px -15px; padding: 0 15px; border-radius: 999px; background: var(--pill); box-shadow: var(--pill-edge); color: var(--title); text-decoration: none; }
 body > footer ul a:hover { color: var(--accent-hi); }
 body > footer > p:nth-last-of-type(2) { grid-column: 1 / -1; grid-row: 3; max-width: 78ch; margin: 40px 0 0; padding-top: 20px; border-top: 1px solid rgba(245, 237, 226, .2); font-size: 15px; color: #DAD6CF; }
 body > footer > p:last-of-type { grid-column: 1 / -1; grid-row: 4; margin: 10px 0 0; font: 500 12px/1.4 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #DAD6CF; }
@@ -430,11 +434,14 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
 .has-cursor input, .has-cursor textarea { cursor: text !important; }
 .cursor { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .cursor.is-on { opacity: 1; }
-/* the dot; over a link or button it swells into a soft highlight the element's shape (sizes set by cursor.js), with a little overshoot like a drop */
+/* the drop; cursor.js stretches it toward a button that is drawing it in, then flattens it against the button's border as it goes in */
 .cursor-blob { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 999px; transform: translate(-50%, -50%);
   background: #fff; box-shadow: 0 0 0 1px rgba(6, 8, 13, .35), 0 0 12px rgba(255, 255, 255, .45);
-  transition: width .42s cubic-bezier(.25, 1.35, .45, 1), height .42s cubic-bezier(.25, 1.35, .45, 1), border-radius .42s, background-color .3s, box-shadow .3s, scale .2s; }
-.cursor.is-absorbed .cursor-blob { background: rgba(255, 255, 255, .1); box-shadow: none; }
+  transition: opacity .15s, box-shadow .3s, scale .2s; }
+.cursor.is-absorbed .cursor-blob { opacity: 0; box-shadow: none; transition: opacity .28s .1s, box-shadow .2s, scale .2s; }   /* flattened against the border (cursor.js), then gone into it */
+/* the control swallows the drop: a small swell as it lands */
+.is-gulp { animation: gulp .42s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes gulp { 35% { scale: 1.06; } }
 .cursor.is-down .cursor-blob { scale: .92; }
 .is-absorbed-text { -webkit-text-stroke: .035em currentColor; } /* text goes bold under the pointer, without reflowing */
 

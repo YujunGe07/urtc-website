@@ -1,8 +1,9 @@
 /* Stanford URTC: custom cursor (mouse only).
-   A small white dot trails the pointer. Over anything you can click it is absorbed into it, like a drop of
-   water: into a button it sinks and disappears, over a text link it spreads into a soft pill, and the element
-   leans a little toward the pointer as it moves. Pull the pointer far enough past the edge and it breaks free; the element springs
-   back. Text links also go bold while the pointer is in them.
+   A small white dot trails the pointer, and every control is a shape it can be absorbed into, like a drop of water.
+   As the dot comes near a button, the button draws it in: the dot is pulled toward the button's edge and stretches
+   toward it, and the button leans out to meet it. On contact the dot flattens against the button's border and
+   disappears into it, and the button gulps; inside, the button leans after the pointer. Pull far enough past the
+   edge and the drop re-forms at the border and breaks free as the button springs back. Links inside running text simply take the dot and go bold.
    Touch and pen keep their own behaviour; with JS off the normal cursor stays (CSS keys off .has-cursor). */
 (function () {
   "use strict";
@@ -10,8 +11,10 @@
 
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var SEL = "a[href], button, summary, label[for], select";
+  var SHAPED = ".btn, body > header nav a, body > footer ul a, .arrow-link, .link-pill, summary";   // the controls with a shape
   var EASE = 0.28;     // how quickly the dot catches up with the pointer, per frame
-  var BREAK = 24;      // how far past an element's edge the pointer can pull before it breaks free (px)
+  var REACH = 64;      // how near the dot comes before a button starts drawing it in (px)
+  var BREAK = 24;      // how far past a button's edge the pointer can pull before the drop breaks free (px)
   var SPRING = "transform .55s cubic-bezier(.3, 1.6, .5, 1)";
 
   var el = document.createElement("div");
@@ -22,75 +25,115 @@
   el.appendChild(blob);
   document.body.appendChild(el);
   document.documentElement.classList.add("has-cursor");
+  var shapes = Array.prototype.slice.call(document.querySelectorAll(SHAPED));
 
   var x = -100, y = -100, tx = -100, ty = -100, px = -100, py = -100, raf = 0;
-  var host = null, still = false, nx = 0, ny = 0, tnx = 0, tny = 0;
+  var host = null, near = null, mover = null, still = false;
+  var nx = 0, ny = 0, tnx = 0, tny = 0;   // how far the moving control leans: now, and where it's heading
+  var st = 1, ts = 1, ang = 0;            // the drop's stretch toward a button: now, target, and direction
 
   function clamp(v, a) { return v < -a ? -a : v > a ? a : v; }
-  function filled(t) {   // a button with its own fill gets tinted; plain text gets a soft pill behind it
-    var cs = getComputedStyle(t);
-    return cs.backgroundImage !== "none" || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
+  // The point on r's border nearest (px, py), and the direction pointing into r there
+  function border(r, px, py) {
+    var cx = Math.max(r.l, Math.min(px, r.l + r.w)), cy = Math.max(r.t, Math.min(py, r.t + r.h));
+    var d = [cx - r.l, r.l + r.w - cx, cy - r.t, r.t + r.h - cy], m = Math.min.apply(null, d);
+    if (m === d[0]) return [r.l, cy, 0];
+    if (m === d[1]) return [r.l + r.w, cy, Math.PI];
+    if (m === d[2]) return [cx, r.t, Math.PI / 2];
+    return [cx, r.t + r.h, -Math.PI / 2];
   }
-  function rest(t) {     // where the element sits without our nudge
-    var r = t.getBoundingClientRect();
-    return { l: r.left - nx, t: r.top - ny, w: r.width, h: r.height };
+  function rest(t) {   // where an element sits without our lean
+    var r = t.getBoundingClientRect(), mx = t === mover ? nx : 0, my = t === mover ? ny : 0;
+    return { l: r.left - mx, t: r.top - my, w: r.width, h: r.height };
+  }
+  function letGo(t) {  // spring an element back into place
+    if (!t) return;
+    t.style.transition = reduce ? "" : SPRING;
+    t.style.transform = "";
+    setTimeout(function () { if (t !== mover) t.style.transition = ""; }, 600);
+  }
+  function grab(t) {   // this element is the one that leans now
+    if (mover === t) return;
+    letGo(mover);
+    mover = t; nx = ny = tnx = tny = 0;
+    t.style.transition = "none";
   }
 
   function absorb(t) {
-    host = t; nx = ny = tnx = tny = 0;
-    t.style.transition = "none";
-    still = getComputedStyle(t).display === "inline";   // transforms don't apply to inline boxes, so links in running text don't lean
-    var r = rest(t), solid = filled(t);
-    t.classList.add(solid ? "is-absorbed" : "is-absorbed-text");
-    if (solid) { blob.style.width = blob.style.height = "0px"; return; }   // into a button the drop just sinks in: no highlight
-    el.classList.add("is-absorbed");
-    blob.style.width = r.w + 16 + "px";
-    blob.style.height = r.h + 10 + "px";
-    blob.style.borderRadius = "10px";
+    host = t; near = null;
+    var shaped = t.matches(SHAPED);
+    still = reduce || !shaped || getComputedStyle(t).display === "inline";
+    if (still) { letGo(mover); mover = null; } else grab(t);
+    t.classList.add(shaped ? "is-absorbed" : "is-absorbed-text");
+    el.classList.add("is-absorbed");   // the drop fades into the border it has flattened against
+    if (shaped && !reduce) { t.classList.remove("is-gulp"); void t.offsetWidth; t.classList.add("is-gulp"); }
   }
   function release() {
     var t = host;
-    host = null; nx = ny = tnx = tny = 0;
-    t.classList.remove("is-absorbed", "is-absorbed-text");
-    t.style.transition = reduce ? "" : SPRING;   // it springs back into place
-    t.style.transform = "";
-    setTimeout(function () { if (t !== host) t.style.transition = ""; }, 600);
-    el.classList.remove("is-absorbed");
-    blob.style.width = blob.style.height = blob.style.borderRadius = "";
+    host = null;
+    t.classList.remove("is-absorbed", "is-absorbed-text", "is-gulp");
+    if (t === mover) { letGo(t); mover = null; }
+    el.classList.remove("is-absorbed");   // and the drop re-forms at the border and springs back out
   }
 
-  // Work out where the dot (or highlight) should be for the pointer at px, py
+  // Work out where the drop, its stretch and the leaning control should head for the pointer at px, py
   function update() {
     var hit = document.elementFromPoint(px, py), t = hit && hit.closest ? hit.closest(SEL) : null;
-    if (host && t && t !== host) release();   // straight onto a neighbouring link: hand over at once
+    if (host && t && t !== host) release();   // straight onto a neighbouring control: hand over at once
+    tx = px; ty = py; ts = 1; tnx = tny = 0;
     if (host) {
-      var r = rest(host), cx = r.l + r.w / 2, cy = r.t + r.h / 2, ox = px - cx, oy = py - cy;
+      var r = rest(host), cx = r.l + r.w / 2, cy = r.t + r.h / 2;
       var outX = Math.max(r.l - px, 0, px - r.l - r.w), outY = Math.max(r.t - py, 0, py - r.t - r.h);
       if (!host.isConnected || Math.sqrt(outX * outX + outY * outY) > BREAK) release();
       else {
-        if (!reduce && !still) {
-          tnx = clamp(ox * (r.w > 360 ? 0.02 : 0.12), 6);   // wide rows barely move sideways
-          tny = clamp(oy * 0.18, 4);
+        if (!still) {
+          tnx = clamp((px - cx) * (r.w > 360 ? 0.02 : 0.12), 6);   // wide rows barely move sideways
+          tny = clamp((py - cy) * 0.18, 4);
         }
-        // the highlight sits on the element, stretched a little toward the pointer, like surface tension
-        tx = cx + tnx * 1.5 + (ox < 0 ? -outX : outX) * 0.35;
-        ty = cy + tny * 1.5 + (oy < 0 ? -outY : outY) * 0.35;
+        // the drop stays flattened against the nearest stretch of border, so it can break free from there
+        var e = border(r, px, py);
+        tx = e[0] + nx; ty = e[1] + ny; ang = e[2]; ts = reduce ? 1 : 0.15;
         return;
       }
     }
-    tx = px; ty = py;
-    if (t) { absorb(t); update(); }
+    if (t) { absorb(t); update(); return; }
+    if (reduce) return;
+
+    // Nothing under the pointer: is a button near enough to draw the drop in?
+    var best = null, bd = REACH, ex = 0, ey = 0, vh = window.innerHeight;
+    for (var i = 0; i < shapes.length; i++) {
+      var s = shapes[i], q = rest(s);
+      if (!q.w || q.t > vh + REACH || q.t + q.h < -REACH) continue;
+      var qx = Math.max(q.l, Math.min(px, q.l + q.w)), qy = Math.max(q.t, Math.min(py, q.t + q.h));
+      var d = Math.sqrt((px - qx) * (px - qx) + (py - qy) * (py - qy));
+      if (d < bd) { bd = d; best = s; ex = qx; ey = qy; }
+    }
+    if (best !== near) { near = best; if (best) grab(best); else { letGo(mover); mover = null; } }
+    if (!near) return;
+    var k = 1 - bd / REACH;
+    k = k * k * (3 - 2 * k);
+    var b = rest(near), dx = px - (b.l + b.w / 2), dy = py - (b.t + b.h / 2), dl = Math.sqrt(dx * dx + dy * dy) || 1;
+    tx = px + (ex - px) * 0.45 * k;        // the drop is pulled toward the button's edge
+    ty = py + (ey - py) * 0.45 * k;
+    ang = Math.atan2(ey - py, ex - px);    // and stretches toward it
+    ts = 1 + 1.1 * k;
+    tnx = dx / dl * 5 * k;                 // while the button leans out to meet it
+    tny = dy / dl * 3 * k;
   }
 
   function frame() {
     var k = reduce ? 1 : EASE;
     x += (tx - x) * k; y += (ty - y) * k;
+    st += (ts - st) * (reduce ? 1 : 0.3);
     el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
-    if (host) {
+    // stretched along the pull and thinned across it, keeping its volume like a drop
+    blob.style.transform = "translate(-50%, -50%) rotate(" + ang.toFixed(3) + "rad) scale(" + st.toFixed(3) + "," + (1 / Math.sqrt(st)).toFixed(3) + ")";
+    if (mover) {
       nx += (tnx - nx) * k; ny += (tny - ny) * k;
-      host.style.transform = nx || ny ? "translate(" + nx.toFixed(2) + "px," + ny.toFixed(2) + "px)" : "";
+      mover.style.transform = Math.abs(nx) + Math.abs(ny) > 0.01 ? "translate(" + nx.toFixed(2) + "px," + ny.toFixed(2) + "px)" : "";
     }
-    raf = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tnx - nx) + Math.abs(tny - ny) > 0.3 ? requestAnimationFrame(frame) : 0;
+    var busy = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tnx - nx) + Math.abs(tny - ny) > 0.3 || Math.abs(ts - st) > 0.005;
+    raf = busy ? requestAnimationFrame(frame) : 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
@@ -110,5 +153,6 @@
   document.documentElement.addEventListener("mouseleave", function () {
     el.classList.remove("is-on");
     if (host) release();
+    near = null; letGo(mover); mover = null;
   });
 })();
