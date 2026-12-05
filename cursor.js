@@ -1,84 +1,111 @@
 /* Stanford URTC: custom cursor (mouse only).
-   A small white dot that trails the pointer. Over anything you can click it turns into a short label,
-   decoding in like the ASCII art. The label is the element's data-cursor, or a word for the kind of link.
+   A small white dot trails the pointer. Over anything you can click it is absorbed into it, like a drop of
+   water: the dot flows into a soft highlight the shape of the element, and the element leans a little toward
+   the pointer as it moves. Pull the pointer far enough past the edge and it breaks free; the element springs
+   back. Text links also go bold while the pointer is in them.
    Touch and pen keep their own behaviour; with JS off the normal cursor stays (CSS keys off .has-cursor). */
 (function () {
   "use strict";
   if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var SEL = "a[href], button, summary, label[for], select, [data-cursor]";
-  var GLYPHS = "#%&*+=-:/<>01";
-  var EASE = 0.28;   // how quickly the dot catches up with the pointer, per frame
+  var SEL = "a[href], button, summary, label[for], select";
+  var EASE = 0.28;     // how quickly the dot catches up with the pointer, per frame
+  var BREAK = 24;      // how far past an element's edge the pointer can pull before it breaks free (px)
+  var SPRING = "transform .55s cubic-bezier(.3, 1.6, .5, 1)";
 
   var el = document.createElement("div");
   el.className = "cursor";
   el.setAttribute("aria-hidden", "true");
-  var label = document.createElement("span");
-  label.className = "cursor-label";
-  el.appendChild(label);
+  var blob = document.createElement("span");
+  blob.className = "cursor-blob";
+  el.appendChild(blob);
   document.body.appendChild(el);
   document.documentElement.classList.add("has-cursor");
 
-  var x = -100, y = -100, tx = -100, ty = -100, raf = 0, current = null, timer = 0;
+  var x = -100, y = -100, tx = -100, ty = -100, px = -100, py = -100, raf = 0;
+  var host = null, nx = 0, ny = 0, tnx = 0, tny = 0;
 
-  function word(t) {
-    if (t.hasAttribute("data-cursor")) return t.getAttribute("data-cursor");
-    if (t.matches("summary")) return t.parentElement && t.parentElement.open ? "close" : "open";
-    var href = t.getAttribute("href") || "";
-    if (t.getAttribute("data-config-href") === "interestFormUrl") return "sign up ↗";
-    if (/^mailto:/i.test(href) || t.getAttribute("data-config-href") === "contactEmail") return "email";
-    if (t.closest("body > header > p")) return "home";
-    if (t.target === "_blank") return "open ↗";
-    if (href.charAt(0) === "#") return "jump";
-    return "view";
+  function clamp(v, a) { return v < -a ? -a : v > a ? a : v; }
+  function filled(t) {   // a button with its own fill gets tinted; plain text gets a soft pill behind it
+    var cs = getComputedStyle(t);
+    return cs.backgroundImage !== "none" || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
+  }
+  function rest(t) {     // where the element sits without our nudge
+    var r = t.getBoundingClientRect();
+    return { l: r.left - nx, t: r.top - ny, w: r.width, h: r.height };
   }
 
-  // The label decodes in: random glyphs settle into the word from left to right
-  function show(text) {
-    el.classList.add("is-text");
-    clearInterval(timer);
-    if (reduce) { label.textContent = text; return; }
-    var n = 0, steps = 11;   // about 0.35 s from glyphs to the word
-    timer = setInterval(function () {
-      n++;
-      var out = "";
-      for (var i = 0; i < text.length; i++) {
-        out += text[i] === " " || i < (n / steps) * text.length ? text[i] : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+  function absorb(t) {
+    host = t; nx = ny = tnx = tny = 0;
+    t.style.transition = "none";
+    var r = rest(t), solid = filled(t);
+    t.classList.add(solid ? "is-absorbed" : "is-absorbed-text");
+    el.classList.add("is-absorbed");
+    blob.style.width = r.w + (solid ? 0 : 16) + "px";
+    blob.style.height = r.h + (solid ? 0 : 10) + "px";
+    blob.style.borderRadius = solid ? getComputedStyle(t).borderRadius : "10px";
+  }
+  function release() {
+    var t = host;
+    host = null; nx = ny = tnx = tny = 0;
+    t.classList.remove("is-absorbed", "is-absorbed-text");
+    t.style.transition = reduce ? "" : SPRING;   // it springs back into place
+    t.style.transform = "";
+    setTimeout(function () { if (t !== host) t.style.transition = ""; }, 600);
+    el.classList.remove("is-absorbed");
+    blob.style.width = blob.style.height = blob.style.borderRadius = "";
+  }
+
+  // Work out where the dot (or highlight) should be for the pointer at px, py
+  function update() {
+    if (host) {
+      var r = rest(host), cx = r.l + r.w / 2, cy = r.t + r.h / 2, ox = px - cx, oy = py - cy;
+      var outX = Math.max(r.l - px, 0, px - r.l - r.w), outY = Math.max(r.t - py, 0, py - r.t - r.h);
+      if (!host.isConnected || Math.sqrt(outX * outX + outY * outY) > BREAK) release();
+      else {
+        if (!reduce) {
+          tnx = clamp(ox * (r.w > 360 ? 0.02 : 0.12), 6);   // wide rows barely move sideways
+          tny = clamp(oy * 0.18, 4);
+        }
+        // the highlight sits on the element, stretched a little toward the pointer, like surface tension
+        tx = cx + tnx * 1.5 + (ox < 0 ? -outX : outX) * 0.35;
+        ty = cy + tny * 1.5 + (oy < 0 ? -outY : outY) * 0.35;
+        return;
       }
-      label.textContent = out;
-      if (n >= steps) clearInterval(timer);
-    }, 32);
-  }
-  function hide() {
-    el.classList.remove("is-text");
-    clearInterval(timer);
+    }
+    tx = px; ty = py;
+    var hit = document.elementFromPoint(px, py), t = hit && hit.closest ? hit.closest(SEL) : null;
+    if (t) { absorb(t); update(); }
   }
 
   function frame() {
-    x += (tx - x) * (reduce ? 1 : EASE);
-    y += (ty - y) * (reduce ? 1 : EASE);
+    var k = reduce ? 1 : EASE;
+    x += (tx - x) * k; y += (ty - y) * k;
     el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
-    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(frame) : 0;
+    if (host) {
+      nx += (tnx - nx) * k; ny += (tny - ny) * k;
+      host.style.transform = nx || ny ? "translate(" + nx.toFixed(2) + "px," + ny.toFixed(2) + "px)" : "";
+    }
+    raf = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tnx - nx) + Math.abs(tny - ny) > 0.3 ? requestAnimationFrame(frame) : 0;
   }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
   addEventListener("pointermove", function (e) {
     if (e.pointerType && e.pointerType !== "mouse") return;
-    tx = e.clientX;
-    ty = e.clientY;
-    if (x < -50) { x = tx; y = ty; }   // appear under the pointer, don't sweep in from the corner
+    px = e.clientX; py = e.clientY;
+    if (x < -50) { x = tx = px; y = ty = py; }   // appear under the pointer, don't sweep in from the corner
     el.classList.add("is-on");
-    if (!raf) raf = requestAnimationFrame(frame);
-    var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
-    if (t !== current) {
-      current = t;
-      if (t) show(word(t)); else hide();
-    }
+    update();
+    kick();
   }, { passive: true });
+  // Scrolling moves the page under a still pointer: absorb into, or break free of, whatever is now under it
+  addEventListener("scroll", function () { if (px > -50) { update(); kick(); } }, { passive: true });
 
-  // A FAQ answer opening or closing flips its label straight away
-  addEventListener("click", function () { if (current && current.matches("summary")) setTimeout(function () { show(word(current)); }, 0); });
   addEventListener("pointerdown", function () { el.classList.add("is-down"); });
   addEventListener("pointerup", function () { el.classList.remove("is-down"); });
-  document.documentElement.addEventListener("mouseleave", function () { el.classList.remove("is-on"); });
+  document.documentElement.addEventListener("mouseleave", function () {
+    el.classList.remove("is-on");
+    if (host) release();
+  });
 })();

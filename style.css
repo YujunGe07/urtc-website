@@ -414,22 +414,18 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   }
 }
 
-/* ---------- custom cursor (cursor.js, mouse only): a dot that turns into a label over anything clickable ---------- */
+/* ---------- custom cursor (cursor.js, mouse only): a dot that is absorbed into anything clickable ---------- */
 .has-cursor, .has-cursor * { cursor: none !important; }
 .has-cursor input, .has-cursor textarea { cursor: text !important; }
 .cursor { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .cursor.is-on { opacity: 1; }
-.cursor::before { content: ""; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
-  background: #fff; box-shadow: 0 0 0 1px rgba(6, 8, 13, .35), 0 0 12px rgba(255, 255, 255, .45); transition: transform .32s cubic-bezier(.2, .8, .2, 1); }
-.cursor-label { position: absolute; left: 0; top: 0; padding: 7px 11px 6px; /* centred on the pointer */ border-radius: 999px; background: var(--title); color: var(--ink);
-  font: 600 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
-  box-shadow: 0 6px 22px -6px rgba(0, 0, 0, .6); opacity: 0; transform: translate(-50%, -50%) scale(.4); transform-origin: 50% 50%;
-  transition: opacity .24s, transform .36s cubic-bezier(.2, .8, .2, 1); }
-.cursor.is-text::before { transform: scale(0); }            /* the dot becomes the text */
-.cursor.is-text .cursor-label { opacity: 1; transform: translate(-50%, -50%); }
-.cursor.is-down::before { transform: scale(.86); }
-.cursor.is-down .cursor-label { transform: translate(-50%, -50%) scale(.9); }
-@media (prefers-reduced-motion: reduce) { .cursor::before, .cursor-label { transition: none; } }
+/* the dot; over a link or button it swells into a soft highlight the element's shape (sizes set by cursor.js), with a little overshoot like a drop */
+.cursor-blob { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 999px; transform: translate(-50%, -50%);
+  background: #fff; box-shadow: 0 0 0 1px rgba(6, 8, 13, .35), 0 0 12px rgba(255, 255, 255, .45);
+  transition: width .42s cubic-bezier(.25, 1.35, .45, 1), height .42s cubic-bezier(.25, 1.35, .45, 1), border-radius .42s, background-color .3s, box-shadow .3s, scale .2s; }
+.cursor.is-absorbed .cursor-blob { background: rgba(255, 255, 255, .1); box-shadow: none; }
+.cursor.is-down .cursor-blob { scale: .92; }
+.is-absorbed-text { -webkit-text-stroke: .035em currentColor; } /* text goes bold under the pointer, without reflowing */
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
