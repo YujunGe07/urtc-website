@@ -13,6 +13,7 @@
   <script src="site.js" defer></script>
   <script src="cursor.js" defer></script>
   <script src="ascii.js" defer></script>
+  <script src="wire.js" defer></script>
 </head>
 <body class="home">
   <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-scroll" viewBox="0 0 16 16"><path d="M3 1h11v1h-11zM2 2h1v1h-1zM4 2h1v1h-1zM13 2h1v1h-1zM2 3h3v1h-3zM13 3h1v1h-1zM4 4h1v1h-1zM6 4h6v1h-6zM13 4h1v1h-1zM4 5h1v1h-1zM13 5h1v1h-1zM4 6h1v1h-1zM6 6h5v1h-5zM13 6h1v1h-1zM4 7h1v1h-1zM13 7h1v1h-1zM4 8h1v1h-1zM6 8h6v1h-6zM13 8h1v1h-1zM4 9h1v1h-1zM13 9h1v1h-1zM4 10h1v1h-1zM6 10h3v1h-3zM13 10h1v1h-1zM4 11h1v1h-1zM13 11h3v1h-3zM4 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM4 13h11v1h-11z"/></symbol><symbol id="i-bolt" viewBox="0 0 16 16"><path d="M9 0h4v1h-4zM8 1h4v1h-4zM7 2h4v1h-4zM6 3h4v1h-4zM5 4h4v1h-4zM4 5h10v1h-10zM3 6h10v1h-10zM8 7h4v1h-4zM7 8h4v1h-4zM6 9h4v1h-4zM5 10h3v1h-3zM4 11h2v1h-2zM3 12h1v1h-1z"/></symbol><symbol id="i-easel" viewBox="0 0 16 16"><path d="M7 0h2v1h-2zM2 1h12v1h-12zM2 2h1v1h-1zM13 2h1v1h-1zM2 3h1v1h-1zM10 3h2v1h-2zM13 3h1v1h-1zM2 4h1v1h-1zM10 4h2v1h-2zM13 4h1v1h-1zM2 5h1v1h-1zM7 5h2v1h-2zM10 5h2v1h-2zM13 5h1v1h-1zM2 6h1v1h-1zM4 6h2v1h-2zM7 6h2v1h-2zM10 6h2v1h-2zM13 6h1v1h-1zM2 7h1v1h-1zM4 7h2v1h-2zM7 7h2v1h-2zM10 7h2v1h-2zM13 7h1v1h-1zM2 8h12v1h-12zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h1v1h-1zM3 10h1v1h-1zM7 10h2v1h-2zM12 10h1v1h-1zM3 11h1v1h-1zM7 11h2v1h-2zM12 11h1v1h-1zM2 12h1v1h-1zM7 12h2v1h-2zM13 12h1v1h-1zM2 13h1v1h-1zM13 13h1v1h-1zM1 14h1v1h-1zM14 14h1v1h-1z"/></symbol></svg>
@@ -337,10 +338,9 @@
     </ul>
     <p>Stanford URTC, the Stanford Undergraduate Research Technology Conference, is a student-run conference. Inspired by <a href="https://urtc.mit.edu" rel="noopener">MIT URTC</a>; not an official MIT event. Details marked <span class="tbc">(Tentative)</span> are not yet confirmed.</p>
     <p>© <span data-year>2026</span> Stanford URTC</p>
-    <!-- the footer's land: an open plain drawn in characters (ascii.js terrain scene) with a lone rider crossing it -->
-    <div class="footer-land" aria-hidden="true" data-ascii-host>
-      <canvas data-ascii="terrain" data-seed="41" data-intensity="0.75"></canvas>
-      <img class="footer-rider" src="images/hero-rider.png" alt="" width="700" height="590" loading="lazy">
+    <!-- the footer's land: rolling hills drawn as a wireframe (wire.js) -->
+    <div class="footer-land" aria-hidden="true">
+      <canvas data-wire data-seed="41"></canvas>
     </div>
   </footer>
 </body>

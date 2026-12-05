@@ -7,7 +7,7 @@ point light at the fire in the valley), craggy edges, rim light and haze, then r
 headless Chrome. Baking keeps the heavy SVG lighting filters out of visitors' browsers.
 Change a seed or a number below and rerun to get a different range.
 """
-import base64, json, os, random, re, subprocess, sys
+import base64, json, math, os, random, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
@@ -58,8 +58,75 @@ def cap(d, y):
     return y if y >= floor_ else y + (floor_ - y) * w
 
 
-far = build([(1 - abs(2 * v - 1)) ** 1.25 for v in blur(mdp(3, 0.6), 4)],
-            lambda x, d, v: 610 - (90 + 280 * v) * (0.72 + 0.28 * d))
+def value_noise(seed):
+    r = random.Random(seed)
+    perm = list(range(256))
+    r.shuffle(perm)
+    perm += perm
+    vals = [r.random() for _ in range(256)]
+
+    def n(x, y):
+        xi, yi = math.floor(x), math.floor(y)
+        tx, ty = x - xi, y - yi
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+        xi, yi = xi & 255, yi & 255
+        a, b = vals[perm[perm[xi] + yi]], vals[perm[perm[xi + 1] + yi]]
+        c, d = vals[perm[perm[xi] + yi + 1]], vals[perm[perm[xi + 1] + yi + 1]]
+        return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty
+    return n
+
+
+def wire_range():
+    """The far range as a wireframe landscape: a grid draped over ridged-noise peaks that rise on both sides of
+    the valley, seen in perspective. Strips are painted far to near, each filled dark so it hides what is behind
+    it, and the lines catch the fire's light toward the valley."""
+    n = value_noise(5)
+
+    def ridge(x, z):
+        s, a, f, tot = 0.0, 1.0, 1.0, 0.0
+        for _ in range(4):
+            v = 1 - abs(2 * n(x * f + 17.3, z * f + 3.1) - 1)
+            s, tot, a, f = s + v * v * a, tot + a, a * 0.5, f * 2.03
+        return s / tot
+
+    HY, F, CAM = 560, 1200, 0.3           # horizon (viewBox y), focal length, camera height above the valley floor
+    Z0, Z1, D = 1.0, 9.0, 0.1             # nearest and farthest grid rows, grid spacing (world units)
+    zs = [Z0 + i * D for i in range(int((Z1 - Z0) / D) + 1)]
+    xs = [-Z1 * 1.15 + i * D for i in range(int(Z1 * 2.3 / D) + 1)]
+
+    def height(x, z):
+        u = abs(x) / z                    # where it lands across the screen: 0 middle, 1 edge
+        peaks = sm(0.12, 0.9, u) * sm(1.4, 3.6, z) * (0.3 + 0.3 * z)   # no big peaks close by, so the grid stays fine
+        return (0.05 + peaks) * ridge(x * 1.1, z * 1.1)
+
+    proj = lambda x, z: (W / 2 + F * x / z, HY - F * (height(x, z) - CAM) / z)
+    rows = []
+    for z in zs:   # only the columns that land on screen
+        lo = next(i for i, x in enumerate(xs) if x > -z * 1.1) - 1
+        rows.append((lo, [proj(x, z) for x in xs[lo:len(xs) - lo]]))
+    pt = lambda p: "%.1f %.1f" % p
+    out = []
+    for k in range(len(rows) - 2, -1, -1):   # far to near
+        (lf, far_), (ln, near_) = rows[k + 1], rows[k]
+        far_ = far_[ln - lf:len(far_) - (ln - lf)]   # trim the far row to the near row's columns
+        t = k / (len(rows) - 1)              # 0 near, 1 far
+        shade = "#%02x%02x%02x" % tuple(round(a + (b - a) * t) for a, b in zip((16, 10, 13), (52, 34, 38)))
+        out.append('<path d="M%s L%s Z" fill="%s" stroke="none"/>' % (" L".join(map(pt, far_)), " L".join(map(pt, reversed(near_))), shade))
+        cols = " ".join("M%s L%s" % (pt(a), pt(b)) for a, b in zip(far_, near_))
+        out.append('<path d="M%s %s" stroke-opacity="%.2f"/>' % (" L".join(map(pt, rows[k + 1][1])), cols, 0.3 + 0.35 * (1 - t)))
+    out.append('<path d="M%s" stroke-opacity=".65"/>' % " L".join(map(pt, rows[0][1])))
+    floor_ = '<path d="M%s L%d %d L0 %d Z" fill="#100A0D"/>' % (" L".join(map(pt, rows[0][1])), W, H, H)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{OUT_W}" height="{OUT_H}">
+  <defs>
+    <radialGradient id="wire-lit" gradientUnits="userSpaceOnUse" cx="1200" cy="660" r="1250">
+      <stop offset="0" stop-color="#FFC59E"/><stop offset=".4" stop-color="#E9A893"/><stop offset="1" stop-color="#B9A7A6"/>
+    </radialGradient>
+  </defs>
+  {floor_}
+  <g stroke="url(#wire-lit)" stroke-width="1.5" stroke-linejoin="round" fill="none">{"".join(out)}</g>
+</svg>'''
+
+
 mid = build([terrace(v) for v in blur(mdp(11, 0.58), 2)],
             lambda x, d, v: cap(d, 660 - 360 * (0.72 + 0.28 * d ** 1.2) * (0.2 + 0.8 * v)))
 near = build([terrace(v, 3, 0.25) for v in blur(mdp(29, 0.55), 1)],
@@ -202,12 +269,8 @@ SKY_INNER = SKY_INNER.replace(' style="mix-blend-mode:screen"', '')
 SKY = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % (W, H, OUT_W, OUT_H)) + SKY_INNER + '</svg>'
 
 LAYERS = {
-    # pale alpine peaks behind the title: soft relief, catching the last light
-    "far": layer("far", far,
-                 [("0", "#A1B6B0"), (".55", "#778D89"), ("1", "#53666A")],
-                 ("0.007 0.014", "0.03 0.008", 3, 7), (1200, 1400, 1100, "#FFFFFF", 1.06),
-                 (760, 1100, ".38", ".1"), ("#F2E6DC", ".16", ".3"), 6,
-                 '<ellipse cx="1200" cy="610" rx="1500" ry="100" fill="#CFDDD8" opacity=".42" filter="url(#haze)"/>'),
+    # the far range behind the title: a dark wireframe landscape (see wire_range)
+    "far": wire_range(),
     # the buttes: horizontal rock strata, lit hard from the fire below
     "mid": layer("mid", mid,
                  [("0", "#74483F"), (".45", "#3A2124"), ("1", "#160D0F")],
