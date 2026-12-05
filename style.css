@@ -256,7 +256,6 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .tracks h3 { font-size: clamp(30px, 2.8vw, 40px); }
 .tracks li::before { content: counter(tr, decimal-leading-zero) / ""; display: block; margin-bottom: 14px; font: 500 12px/1 var(--f-mono); letter-spacing: .14em; color: var(--accent-hi); }
 .tracks p { margin-top: 16px; font-size: 15px; color: var(--text-2); }
-.tracks p.track-topics { margin-top: 10px; font-size: 13px; line-height: 1.55; color: var(--text-2); opacity: .75; }   /* related topics, quieter than the description */
 
 /* ---------- impact: numbered rows ---------- */
 .impact-group { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 6vw, 96px); padding-top: 40px; border-top: 1px solid; border-image: var(--fmt-line) 1; }
