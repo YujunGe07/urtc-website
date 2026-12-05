@@ -257,7 +257,7 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 /* each track's icon: thin lines like the wireframes, one part in red; it draws itself in as the track arrives (reveal.js) */
 .track-ico { display: block; width: 56px; height: 56px; margin: 0 0 18px -4px; overflow: visible; fill: none; stroke: var(--title); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .track-ico .hi { stroke: var(--accent-hi); }
-.track-ico .dot { fill: var(--bg); }
+.track-ico .dot, .track-ico .solid { fill: var(--bg); }
 .track-ico .dot.hi { fill: var(--accent-hi); }
 .has-reveal .tracks li.rv .track-ico * { stroke-dasharray: 100; stroke-dashoffset: 100; }
 .has-reveal .tracks li.rv.is-in .track-ico * { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(.4, 0, .2, 1) .2s; }
