@@ -2,9 +2,9 @@
 
 usage: python3 tools/build-mountains.py        (run from the site folder, the one with index.html; needs Google Chrome)
 
-Each range is a generated ridge profile drawn as SVG with rock relief (fractal noise lit by a
-point light at the fire in the valley), craggy edges, rim light and haze, then rasterised once in
-headless Chrome. Baking keeps the heavy SVG lighting filters out of visitors' browsers.
+Every range is a wireframe: a grid draped over a generated heightfield, seen in perspective from the valley
+floor, its lines lit by the fire in the valley. Each layer is a band of depth (far peaks, buttes, canyon walls),
+so the bands can slide past each other in the parallax. The SVG is rasterised once in headless Chrome.
 Change a seed or a number below and rerun to get a different range.
 """
 import base64, json, math, os, random, re, subprocess, sys
@@ -17,25 +17,6 @@ OUT_W, OUT_H = 2880, 1200  # pixels per image (1.2x the viewBox, enough for most
 TITLE_BOTTOM = 461         # where the title's baseline sits in viewBox units; ridges under it bite ~a fifth
 
 
-def mdp(seed, rough, n=1024):
-    r = random.Random(seed)
-    ys = [0.0] * (n + 1)
-    ys[0], ys[n] = r.uniform(-1, 1), r.uniform(-1, 1)
-    step, s = n, 1.0
-    while step > 1:
-        h = step // 2
-        for i in range(h, n, step):
-            ys[i] = (ys[i - h] + ys[i + h]) / 2 + r.uniform(-1, 1) * s
-        s *= rough
-        step = h
-    lo, hi = min(ys), max(ys)
-    return [(v - lo) / (hi - lo) for v in ys]
-
-
-def blur(v, k):
-    return [sum(v[max(0, i - k):i + k + 1]) / len(v[max(0, i - k):i + k + 1]) for i in range(len(v))]
-
-
 def sm(a, b, x):
     t = min(1, max(0, (x - a) / (b - a)))
     return t * t * (3 - 2 * t)
@@ -45,11 +26,6 @@ def terrace(v, steps=4, sharp=0.18):
     s = v * steps
     i = int(s)
     return min(1, (i + sm(1 - sharp, 1, s - i)) / steps)
-
-
-def build(vals, f):
-    n = len(vals) - 1
-    return [(i * W / n, f(i * W / n, abs(i * W / n - W / 2) / (W / 2), v)) for i, v in enumerate(vals)]
 
 
 def cap(d, y):
@@ -76,108 +52,92 @@ def value_noise(seed):
     return n
 
 
-def wire_range():
-    """The far range as a wireframe landscape: a grid draped over ridged-noise peaks that rise on both sides of
-    the valley, seen in perspective. Strips are painted far to near, each filled dark so it hides what is behind
-    it, and the lines catch the fire's light toward the valley."""
-    n = value_noise(5)
+HY, F, CAM = 560, 1200, 0.3   # camera: horizon (viewBox y), focal length, height above the valley floor
 
-    def ridge(x, z):
-        s, a, f, tot = 0.0, 1.0, 1.0, 0.0
-        for _ in range(4):
-            v = 1 - abs(2 * n(x * f + 17.3, z * f + 3.1) - 1)
-            s, tot, a, f = s + v * v * a, tot + a, a * 0.5, f * 2.03
-        return s / tot
 
-    HY, F, CAM = 560, 1200, 0.3           # horizon (viewBox y), focal length, camera height above the valley floor
-    Z0, Z1, D = 1.0, 9.0, 0.1             # nearest and farthest grid rows, grid spacing (world units)
-    zs = [Z0 + i * D for i in range(int((Z1 - Z0) / D) + 1)]
+def world(z, sy):
+    """The height at depth z that lands on screen row sy."""
+    return CAM + z * (HY - sy) / F
+
+
+def fbm(n, x, z, ridged=False, octaves=4):
+    s, a, f, tot = 0.0, 1.0, 1.0, 0.0
+    for _ in range(octaves):
+        v = n(x * f + 17.3, z * f + 3.1)
+        if ridged:
+            v = (1 - abs(2 * v - 1)) ** 2
+        s, tot, a, f = s + v * a, tot + a, a * 0.5, f * 2.03
+    return s / tot
+
+
+def wire(height, Z0, Z1, D, shade, lit, op, extra="", defs=""):
+    """height(x, z) drawn as a wireframe grid between depths Z0 and Z1 (grid spacing D). Strips are painted far
+    to near, each filled with shade(t) (t: 0 nearest, 1 farthest) so it hides what is behind it, then stroked
+    with the radial gradient lit = (cx, cy, r, stops), at an opacity running from op[0] (near) to op[1] (far)."""
+    zs = [Z0 + i * D for i in range(int(round((Z1 - Z0) / D)) + 1)]
     xs = [-Z1 * 1.15 + i * D for i in range(int(Z1 * 2.3 / D) + 1)]
-
-    def height(x, z):
-        u = abs(x) / z                    # where it lands across the screen: 0 middle, 1 edge
-        peaks = sm(0.12, 0.9, u) * sm(1.4, 3.6, z) * (0.3 + 0.3 * z)   # no big peaks close by, so the grid stays fine
-        return (0.05 + peaks) * ridge(x * 1.1, z * 1.1)
-
     proj = lambda x, z: (W / 2 + F * x / z, HY - F * (height(x, z) - CAM) / z)
     rows = []
     for z in zs:   # only the columns that land on screen
         lo = next(i for i, x in enumerate(xs) if x > -z * 1.1) - 1
         rows.append((lo, [proj(x, z) for x in xs[lo:len(xs) - lo]]))
     pt = lambda p: "%.1f %.1f" % p
+    line = lambda r: " L".join(map(pt, r))
     out = []
     for k in range(len(rows) - 2, -1, -1):   # far to near
         (lf, far_), (ln, near_) = rows[k + 1], rows[k]
-        far_ = far_[ln - lf:len(far_) - (ln - lf)]   # trim the far row to the near row's columns
-        t = k / (len(rows) - 1)              # 0 near, 1 far
-        shade = "#%02x%02x%02x" % tuple(round(a + (b - a) * t) for a, b in zip((16, 10, 13), (52, 34, 38)))
-        out.append('<path d="M%s L%s Z" fill="%s" stroke="none"/>' % (" L".join(map(pt, far_)), " L".join(map(pt, reversed(near_))), shade))
+        far_ = far_[ln - lf:len(far_) - (ln - lf)]   # the far row, trimmed to the near row's columns
+        t = k / (len(rows) - 1)
+        out.append('<path d="M%s L%s Z" fill="%s" stroke="none"/>' % (line(far_), line(near_[::-1]), shade(t)))
         cols = " ".join("M%s L%s" % (pt(a), pt(b)) for a, b in zip(far_, near_))
-        out.append('<path d="M%s %s" stroke-opacity="%.2f"/>' % (" L".join(map(pt, rows[k + 1][1])), cols, 0.3 + 0.35 * (1 - t)))
-    out.append('<path d="M%s" stroke-opacity=".65"/>' % " L".join(map(pt, rows[0][1])))
-    floor_ = '<path d="M%s L%d %d L0 %d Z" fill="#100A0D"/>' % (" L".join(map(pt, rows[0][1])), W, H, H)
+        out.append('<path d="M%s %s" stroke-opacity="%.2f"/>' % (line(rows[k + 1][1]), cols, op[0] + (op[1] - op[0]) * t))
+    out.append('<path d="M%s" stroke-opacity="%.2f"/>' % (line(rows[0][1]), op[0]))
+    ground = '<path d="M%s L%d %d L0 %d Z" fill="%s"/>' % (line(rows[0][1]), W, H, H, shade(0))
+    cx, cy, r, stops = lit
+    stops = "".join('<stop offset="%s" stop-color="%s"/>' % s for s in stops)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{OUT_W}" height="{OUT_H}">
   <defs>
-    <radialGradient id="wire-lit" gradientUnits="userSpaceOnUse" cx="1200" cy="660" r="1250">
-      <stop offset="0" stop-color="#FFC59E"/><stop offset=".4" stop-color="#E9A893"/><stop offset="1" stop-color="#B9A7A6"/>
-    </radialGradient>
+    <radialGradient id="wire-lit" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{r}">{stops}</radialGradient>
+    <filter id="wire-haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="46"/></filter>
+    {defs}
   </defs>
-  {floor_}
+  {ground}
   <g stroke="url(#wire-lit)" stroke-width="1.5" stroke-linejoin="round" fill="none">{"".join(out)}</g>
-</svg>'''
-
-
-mid = build([terrace(v) for v in blur(mdp(11, 0.58), 2)],
-            lambda x, d, v: cap(d, 660 - 360 * (0.72 + 0.28 * d ** 1.2) * (0.2 + 0.8 * v)))
-near = build([terrace(v, 3, 0.25) for v in blur(mdp(29, 0.55), 1)],
-             lambda x, d, v: 830 - 620 * sm(0.28, 0.72, d) * (0.6 + 0.4 * v) - 26 * v)
-
-fill = lambda pts: "M0 %d L%s L%d %d Z" % (H, " L".join("%.1f %.1f" % p for p in pts), W, H)
-edge = lambda pts: "M" + " L".join("%.1f %.1f" % p for p in pts)
-
-
-def layer(name, pts, base, rock, light, glow, rim, crag, extra="", inner=""):
-    """base: gradient stops; rock: (strata freq, crack freq, surfaceScale, seed); light: (x, y, z, colour, gain)."""
-    stops = "".join('<stop offset="%s" stop-color="%s"/>' % s for s in base)
-    (f1, f2, scale, seed), (lx, ly, lz, lc, gain) = rock, light
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{OUT_W}" height="{OUT_H}">
-  <defs>
-    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">{stops}</linearGradient>
-    <filter id="rock" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">
-      <feTurbulence type="fractalNoise" baseFrequency="{f1}" numOctaves="5" seed="{seed}" result="strata"/>
-      <feTurbulence type="fractalNoise" baseFrequency="{f2}" numOctaves="4" seed="{seed + 1}" result="cracks"/>
-      <feComposite in="strata" in2="cracks" operator="arithmetic" k2=".62" k3=".38" result="height"/>
-      <feDiffuseLighting in="height" surfaceScale="{scale}" diffuseConstant="1.15" lighting-color="{lc}" result="lit">
-        <fePointLight x="{lx}" y="{ly}" z="{lz}"/>
-      </feDiffuseLighting>
-      <feComposite in="SourceGraphic" in2="lit" operator="arithmetic" k1="{gain}" result="shaded"/>
-      <feComposite in="shaded" in2="SourceAlpha" operator="in"/>
-    </filter>
-    <filter id="crag" filterUnits="userSpaceOnUse" x="-50" y="-50" width="{W + 100}" height="{H + 100}">
-      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="{seed + 7}" result="t"/>
-      <feDisplacementMap in="SourceGraphic" in2="t" scale="{crag}" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
-    <filter id="haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="46"/></filter>
-    <radialGradient id="fire" gradientUnits="userSpaceOnUse" cx="1200" cy="{glow[0]}" r="{glow[1]}" gradientTransform="translate(0 {glow[0]}) scale(1 .55) translate(0 -{glow[0]})">
-      <stop offset="0" stop-color="#FF9A5A" stop-opacity="{glow[2]}"/>
-      <stop offset=".38" stop-color="#C8141C" stop-opacity="{glow[3]}"/>
-      <stop offset="1" stop-color="#8C1515" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="shape"><path d="{fill(pts)}"/></clipPath>
-  </defs>
-  <g filter="url(#crag)">
-    <path d="{fill(pts)}" fill="url(#base)" filter="url(#rock)"/>
-    <rect width="{W}" height="{H}" fill="url(#fire)" clip-path="url(#shape)" style="mix-blend-mode:screen"/>
-    <path d="{edge(pts)}" fill="none" stroke="{rim[0]}" stroke-opacity="{rim[1]}" stroke-width="9" filter="url(#soft)"/>
-    <path d="{edge(pts)}" fill="none" stroke="{rim[0]}" stroke-opacity="{rim[2]}" stroke-width="2.2"/>
-    {inner}
-  </g>
   {extra}
 </svg>'''
 
 
-SIDES = '''<defs><linearGradient id="sides" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#070406" stop-opacity=".8"/><stop offset=".3" stop-color="#070406" stop-opacity="0"/><stop offset=".7" stop-color="#070406" stop-opacity="0"/><stop offset="1" stop-color="#070406" stop-opacity=".8"/></linearGradient></defs><rect width="2400" height="1000" fill="url(#sides)" clip-path="url(#shape)"/>'''
+def mix(c0, c1):
+    """shade(t) for a fill that fades from colour c0 (near) to c1 (far)."""
+    return lambda t: "#%02x%02x%02x" % tuple(round(a + (b - a) * t) for a, b in zip(c0, c1))
+
+
+n_far, n_mid, n_near = value_noise(5), value_noise(11), value_noise(29)
+
+
+def far_h(x, z):
+    """Peaks rising on both sides of the valley, none close by, so the grid stays fine."""
+    u = abs(x) / z                    # where it lands across the screen: 0 middle, 1 edge
+    return (0.05 + sm(0.12, 0.9, u) * sm(1.4, 3.6, z) * (0.3 + 0.3 * z)) * fbm(n_far, x * 1.1, z * 1.1, ridged=True)
+
+
+def mid_h(x, z):
+    """Flat-topped buttes: stepped cliffs rising off the valley floor to the old buttes' skyline,
+    never above the title's baseline in the middle (cap)."""
+    u = abs(x) / z
+    v = terrace(sm(0.4, 0.62, fbm(n_mid, x * 0.8 + 2.3, z * 0.5)))   # separate buttes with gaps between them
+    top = cap(u, 660 - 360 * (0.72 + 0.28 * u ** 1.2) * (0.2 + 0.8 * v))
+    front = 1.75 + 0.6 * n_mid(x * 1.2 + 2.3, 40.5)         # where each butte's cliff begins
+    return world(z, top) * terrace(sm(front, front + 0.5, z), 3, 0.4)
+
+
+def near_h(x, z):
+    """Canyon walls: a floor with a little relief, walls climbing steeply toward both edges of the screen."""
+    u = abs(x) / z
+    v = fbm(n_near, x * 2.2, z * 0.7, ridged=True)   # slow in depth, so the crests vary along the skyline
+    wall = sm(0.3, 0.85, u) * (0.3 + 0.7 * min(1, max(0, (v - 0.15) / 0.5)))
+    return world(z, 230) * wall + 0.03 * v       # world(z, 230): tall enough to reach high up at the screen's edge
+
 
 # The sky (teal to fire, light rays and the sun's glow behind the buttes) is baked too,
 # so no blur filters or blend modes run in the page.
@@ -269,20 +229,22 @@ SKY_INNER = SKY_INNER.replace(' style="mix-blend-mode:screen"', '')
 SKY = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % (W, H, OUT_W, OUT_H)) + SKY_INNER + '</svg>'
 
 LAYERS = {
-    # the far range behind the title: a dark wireframe landscape (see wire_range)
-    "far": wire_range(),
-    # the buttes: horizontal rock strata, lit hard from the fire below
-    "mid": layer("mid", mid,
-                 [("0", "#74483F"), (".45", "#3A2124"), ("1", "#160D0F")],
-                 ("0.0045 0.06", "0.035 0.006", 11, 4), (1200, 1020, 210, "#FFC2A2", 1.8),
-                 (820, 900, ".75", ".34"), ("#FFD2B2", ".42", ".85"), 14,
-                 '<ellipse cx="1200" cy="740" rx="1400" ry="100" fill="#E8775A" opacity=".2" filter="url(#haze)"/>', inner=SIDES),
-    # the canyon walls: vertical cracks, deep shadow, a red edge where the fire reaches them
-    "near": layer("near", near,
-                  [("0", "#2E1613"), (".4", "#150B0C"), ("1", "#06080D")],
-                  ("0.03 0.007", "0.009 0.022", 12, 9), (1200, 990, 230, "#FF9E80", 1.75),
-                  (960, 820, ".6", ".26"), ("#FF9A7A", ".3", ".5"), 18,
-                  f'<rect y="{H - 170}" width="{W}" height="170" fill="url(#floor)"/><defs><linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06080D" stop-opacity="0"/><stop offset="1" stop-color="#06080D"/></linearGradient></defs>'),
+    # the far peaks behind the title
+    "far": wire(far_h, 1.0, 9.0, 0.1, mix((16, 10, 13), (52, 34, 38)),
+                (1200, 660, 1250, (("0", "#FFC59E"), (".4", "#E9A893"), ("1", "#B9A7A6"))), (0.65, 0.3)),
+    # the buttes the title sinks into, glowing red from the fire below
+    "mid": wire(mid_h, 1.55, 3.4, 0.04, lambda t: "url(#mid-fill)",
+                (1200, 780, 1250, (("0", "#FFD6B0"), (".45", "#F09078"), ("1", "#8E6467"))), (0.75, 0.4),
+                '<ellipse cx="1200" cy="760" rx="1400" ry="90" fill="#E8775A" opacity=".18" filter="url(#wire-haze)"/>',
+                '<radialGradient id="mid-fill" gradientUnits="userSpaceOnUse" cx="1200" cy="820" r="1300">'
+                '<stop offset="0" stop-color="#5C1D1A"/><stop offset=".45" stop-color="#2A1316"/><stop offset="1" stop-color="#110A0D"/></radialGradient>'),
+    # the canyon walls at both edges, a red edge where the fire reaches them
+    "near": wire(near_h, 0.45, 1.55, 0.016, lambda t: "url(#near-fill)",
+                 (1200, 840, 1300, (("0", "#FFB49A"), (".45", "#D9604E"), ("1", "#5E2E30"))), (0.8, 0.45),
+                 f'<rect y="{H - 170}" width="{W}" height="170" fill="url(#floor)"/>',
+                 '<radialGradient id="near-fill" gradientUnits="userSpaceOnUse" cx="1200" cy="700" r="1400">'
+                 '<stop offset="0" stop-color="#2A1312"/><stop offset=".5" stop-color="#140B0C"/><stop offset="1" stop-color="#07080C"/></radialGradient>'
+                 '<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06080D" stop-opacity="0"/><stop offset="1" stop-color="#06080D"/></linearGradient>'),
 }
 
 PAGE = """<!doctype html><meta charset="utf-8"><body>%s<script>
