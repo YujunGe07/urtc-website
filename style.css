@@ -368,6 +368,9 @@ body > footer p a:hover { color: var(--accent-hi); }
 }
 .sponsor-wall li::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--noise) 0 0 / 180px; mix-blend-mode: overlay; opacity: .6; }
 .sponsor-name { font: 800 clamp(30px, 3vw, 44px)/.95 var(--f-title); text-transform: uppercase; letter-spacing: -.012em; color: var(--title); text-shadow: var(--fuzz); }
+/* logos in white so the wall reads as one set; a badge already drawn light-on-dark only loses its colour */
+.sponsor-logo { display: block; width: auto; max-width: 100%; height: clamp(38px, 3.6vw, 52px); object-fit: contain; object-position: left bottom; filter: brightness(0) invert(1); }
+.sponsor-logo.is-badge { height: clamp(72px, 7vw, 100px); filter: grayscale(1); }
 .sponsor-gift { font: 500 12px/1.45 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-hi); }
 
 /* ---------- board: the chair featured, then the chairs, then the advisor ---------- */
