@@ -168,8 +168,6 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 
 .sec-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px clamp(32px, 6vw, 96px); align-items: end; margin-bottom: clamp(40px, 5vw, 64px); }
 .sec-head > p { max-width: 54ch; margin: 0; font-size: 19px; line-height: 1.55; color: var(--text); }
-.sub-head { margin-top: clamp(72px, 8vw, 112px); }
-.sub-head h3 { font-size: clamp(34px, 3.4vw, 48px); line-height: .95; }
 .sec-cta { margin: 40px 0 0; }
 
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(32px, 6vw, 96px); align-items: start; }
@@ -215,29 +213,22 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
   background: radial-gradient(42% 26% at 50% 72%, rgba(255, 156, 80, .26), rgba(229, 56, 59, .13) 50%, transparent 100%),
               radial-gradient(40% 32% at 50% 38%, rgba(126, 176, 166, .12), transparent 100%); }   /* both stay inside the box: no straight edges */
 .plate-ico { position: absolute; inset: 28px; width: auto; height: auto; fill: currentColor; color: var(--accent-hi); shape-rendering: crispEdges; }
-/* Format as a bento grid, ranked by importance and selectivity: papers take the wide tile on top,
-   posters two thirds of the row below, lightning talks the last third */
-.formats { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.formats .card { position: relative; isolation: isolate; overflow: hidden; padding: clamp(24px, 3vw, 40px);
-  border: 1px solid rgba(245, 237, 226, .14); border-image: none; border-radius: 24px; background: #0B0E15; }
-/* a low fire glow along each tile's foot, strongest on the paper tile */
-.formats .card::after { content: ""; position: absolute; inset: auto 0 0; height: 60%; z-index: -1; pointer-events: none;
-  background: radial-gradient(60% 70% at 50% 110%, rgba(255, 138, 42, .16), rgba(229, 56, 59, .08) 45%, transparent 75%); }
+/* Format as a bento grid, ranked by importance and selectivity: papers take the wide tile on top, posters two thirds
+   of the row below, lightning talks the last third, and Sunday's sessions three small tiles underneath. The rank shows in
+   the tile and icon sizes; the type is the same in every tile. */
+.formats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.formats .card { position: relative; overflow: hidden; padding: clamp(24px, 3vw, 40px); border: 1px solid rgba(245, 237, 226, .14); border-image: none; border-radius: 24px; background: #0B0E15; }
+.formats h3 { font-size: clamp(30px, 2.8vw, 40px); }
+.formats .card-body p { max-width: 46ch; font-size: 17px; }
+.formats .note-ieee { font-size: 15px; }
+.formats .fmt-2 { grid-column: span 4; } .formats .fmt-3, .formats .fmt-sun { grid-column: span 2; }
+.formats .fmt-day { margin: 0 0 12px; font: 500 12px/1.3 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--accent-hi); }
 .formats .fmt-1 { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: clamp(32px, 5vw, 72px); min-height: 340px; }
-.formats .fmt-1::after { height: 75%; background: radial-gradient(55% 70% at 30% 115%, rgba(255, 138, 42, .26), rgba(229, 56, 59, .12) 45%, transparent 75%); }
-.formats .fmt-1 .card-plate { width: 260px; height: 260px; margin: -20px 0 -20px -20px; }
-.formats .fmt-1 h3 { font-size: clamp(48px, 5.4vw, 80px); line-height: .9; }
-.formats .fmt-1 .card-body p { max-width: 44ch; font-size: clamp(18px, 1.5vw, 21px); }
-.formats .fmt-1 .note-ieee { font-size: 16px; }
+.formats .fmt-1 .card-plate { width: 270px; height: 270px; margin: -20px 0 -20px -20px; }
 .formats .fmt-2 .card-plate { width: 180px; height: 180px; margin: -16px 0 8px -16px; }
-.formats .fmt-2 h3 { font-size: clamp(34px, 3.2vw, 48px); }
-.formats .fmt-2 .card-body p { max-width: 46ch; font-size: 17px; }
-.formats .fmt-3 .card-plate { width: 130px; height: 130px; margin: -10px 0 8px -10px; }
-.formats .fmt-3 h3 { font-size: clamp(26px, 2.2vw, 32px); }
-.formats .fmt-3 .card-body p { font-size: 15px; color: var(--text-2); }
-.formats .fmt-2::after { opacity: .75; }
-.formats .fmt-3::after, .formats .fmt-3 .card-plate::before { opacity: .5; }
+.formats .fmt-3 .card-plate { width: 120px; height: 120px; margin: -10px 0 8px -10px; }
 .formats .fmt-2 .card-plate::before { opacity: .75; }
+.formats .fmt-3 .card-plate::before { opacity: .5; }
 
 /* the characters get room beyond the icon (data-shape-scale keeps the icon its size) and fade out toward the edge, never cut off */
 .plate-ascii { position: absolute; inset: -40px; z-index: 1; width: calc(100% + 80px); height: calc(100% + 80px);
@@ -505,6 +496,7 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   .split > h2, .split > .split-head { position: static; }
   .split, .sec-head, #mission, .impact-group { grid-template-columns: minmax(0, 1fr); }
   .cards, .cards-2 { grid-template-columns: minmax(0, 1fr); }
+  .formats .card { grid-column: 1 / -1; }
   .formats .fmt-1 { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .formats .fmt-1 .card-plate { width: 200px; height: 200px; margin: -14px 0 4px -14px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
