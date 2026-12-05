@@ -350,7 +350,9 @@ main > section.hero + section.grain::after { -webkit-mask-image: linear-gradient
 .hero img.layer { object-fit: cover; object-position: 50% 100%; } /* same crop as the SVG sky: xMidYMax slice */
 /* The near range rises furthest while the hero is pinned, so it carries a solid strip of ground below it
    (padding filled with the page colour) that keeps covering the bottoms of the layers behind it */
-.hero img.layer-near { height: calc(100% + 45vh); padding-bottom: 45vh; background: linear-gradient(var(--bg), var(--bg)) 0 100% / 100% 45vh no-repeat; }
+.hero .layer-near { height: calc(100% + 45vh); padding-bottom: 45vh; background: linear-gradient(var(--bg), var(--bg)) 0 100% / 100% 45vh no-repeat; }
+/* hero-mesh.js: the ring's orbiting particles, in a canvas sized and placed over the ring (it sets the box) */
+.hero-ring { position: absolute; z-index: 1; pointer-events: none; }
 .layer-back { z-index: 0; } .hero-title { z-index: 2; } .layer-mid { z-index: 3; } .layer-near { z-index: 4; }
 .hero-rider { z-index: 6; } .hero-copy { z-index: 8; }
 .hero-pin::before { /* scrim behind the copy, bottom left */
@@ -390,8 +392,8 @@ main > section.hero + section.grain::after { -webkit-mask-image: linear-gradient
    photo moves; his wind is drawn in a still band, because a big moving layer was sometimes left blank by Chrome. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    .hero .layer, .hero-title, .hero-rider, .hero-copy { animation: linear both; animation-timeline: scroll(root block); animation-range: 0 60vh; }
-    .hero .layer-back { animation-name: hx-back; }   /* ".hero" keeps these above ".hero .layer", which resets the name */
+    .hero .layer, .hero-ring, .hero-title, .hero-rider, .hero-copy { animation: linear both; animation-timeline: scroll(root block); animation-range: 0 60vh; }
+    .hero .layer-back, .hero .hero-ring { animation-name: hx-back; }   /* ".hero" keeps these above ".hero .layer", which resets the name */
     .hero-title { animation-name: hx-title; animation-range: 0 160vh; }   /* keeps sinking at the same rate after the pin lets go, until the hero is gone */
     .hero .layer-mid { animation-name: hx-mid; }
     .hero .layer-near { animation-name: hx-near; }
@@ -486,7 +488,7 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   /* hero: the panorama is cropped to its centre; the copy sits on the dark ground below the ranges */
   main > section.hero { margin-top: 0; height: auto; overflow: hidden; }
   .hero-pin { position: relative; height: auto; min-height: max(100svh, 900px); display: flex; flex-direction: column; justify-content: flex-end; }
-  .hero .layer, .hero-title, .hero-rider, .hero-copy { animation: none !important; }
+  .hero .layer, .hero-ring, .hero-title, .hero-rider, .hero-copy { animation: none !important; }
   /* the stacked phone header (about 205px, not sticky) lies over the top of the hero sky instead of above it */
   body:has(main > .hero) > header { position: absolute; top: 0; left: 0; right: 0; }
   body:has(main > .hero) > header::before { display: none; }

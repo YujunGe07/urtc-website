@@ -7,7 +7,7 @@ floor, its lines lit by the fire in the valley. Each layer is a band of depth (f
 so the bands can slide past each other in the parallax. The SVG is rasterised once in headless Chrome.
 Change a seed or a number below and rerun to get a different range.
 """
-import base64, json, math, os, random, re, subprocess, sys
+import base64, json, math, os, random, re, struct, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
@@ -70,17 +70,35 @@ def fbm(n, x, z, ridged=False, octaves=4):
     return s / tot
 
 
-def wire(height, Z0, Z1, D, shade, lit, op, extra="", defs=""):
-    """height(x, z) drawn as a wireframe grid between depths Z0 and Z1 (grid spacing D). Strips are painted far
-    to near, each filled with shade(t) (t: 0 nearest, 1 farthest) so it hides what is behind it, then stroked
-    with the radial gradient lit = (cx, cy, r, stops), at an opacity running from op[0] (near) to op[1] (far)."""
+def grid(height, Z0, Z1, D):
+    """The heightfield sampled on a grid between depths Z0 and Z1 (spacing D): the depths, the x columns, and per
+    row (index of its first column, heights of the columns that land on screen)."""
     zs = [Z0 + i * D for i in range(int(round((Z1 - Z0) / D)) + 1)]
     xs = [-Z1 * 1.15 + i * D for i in range(int(Z1 * 2.3 / D) + 1)]
-    proj = lambda x, z: (W / 2 + F * x / z, HY - F * (height(x, z) - CAM) / z)
     rows = []
-    for z in zs:   # only the columns that land on screen
+    for z in zs:
         lo = next(i for i, x in enumerate(xs) if x > -z * 1.1) - 1
-        rows.append((lo, [proj(x, z) for x in xs[lo:len(xs) - lo]]))
+        rows.append((lo, [height(x, z) for x in xs[lo:len(xs) - lo]]))
+    return zs, xs, rows
+
+
+def screen(g):
+    """A grid's rows as viewBox points."""
+    zs, xs, rows = g
+    return [(lo, [(W / 2 + F * x / z, HY - F * (h - CAM) / z) for x, h in zip(xs[lo:], hs)]) for z, (lo, hs) in zip(zs, rows)]
+
+
+def radial(id_, spec):
+    cx, cy, r, stops = spec
+    return '<radialGradient id="%s" gradientUnits="userSpaceOnUse" cx="%s" cy="%s" r="%s">%s</radialGradient>' % (
+        id_, cx, cy, r, "".join('<stop offset="%s" stop-color="%s"/>' % st for st in stops))
+
+
+def wire(g, shade, lit, op, extra="", defs=""):
+    """A grid drawn as a wireframe in perspective. Strips are painted far to near, each filled with shade(t)
+    (t: 0 nearest, 1 farthest) so it hides what is behind it, then stroked with the radial gradient
+    lit = (cx, cy, r, stops), at an opacity running from op[0] (near) to op[1] (far)."""
+    rows = screen(g)
     pt = lambda p: "%.1f %.1f" % p
     line = lambda r: " L".join(map(pt, r))
     out = []
@@ -93,11 +111,9 @@ def wire(height, Z0, Z1, D, shade, lit, op, extra="", defs=""):
         out.append('<path d="M%s %s" stroke-opacity="%.2f"/>' % (line(rows[k + 1][1]), cols, op[0] + (op[1] - op[0]) * t))
     out.append('<path d="M%s" stroke-opacity="%.2f"/>' % (line(rows[0][1]), op[0]))
     ground = '<path d="M%s L%d %d L0 %d Z" fill="%s"/>' % (line(rows[0][1]), W, H, H, shade(0))
-    cx, cy, r, stops = lit
-    stops = "".join('<stop offset="%s" stop-color="%s"/>' % s for s in stops)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{OUT_W}" height="{OUT_H}">
   <defs>
-    <radialGradient id="wire-lit" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{r}">{stops}</radialGradient>
+    {radial("wire-lit", lit)}
     <filter id="wire-haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="46"/></filter>
     {defs}
   </defs>
@@ -230,24 +246,55 @@ SKY_INNER = SKY_INNER.replace(_FIRE, _FIRE + PLANET)
 SKY_INNER = SKY_INNER.replace(' style="mix-blend-mode:screen"', '')
 SKY = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % (W, H, OUT_W, OUT_H)) + SKY_INNER + '</svg>'
 
-LAYERS = {
+# Each range's look, shared by the baked images and the live hero (hero-mesh.js reads images/mtn-mesh.json)
+SPEC = {
     # the far peaks behind the title
-    "far": wire(far_h, 1.0, 9.0, 0.1, mix((16, 10, 13), (52, 34, 38)),
-                (1200, 660, 1250, (("0", "#FFC59E"), (".4", "#E9A893"), ("1", "#B9A7A6"))), (0.65, 0.3)),
+    "far": dict(grid=(far_h, 1.0, 9.0, 0.1), lit=(1200, 660, 1250, (("0", "#FFC59E"), (".4", "#E9A893"), ("1", "#B9A7A6"))), op=(0.65, 0.3)),
     # the buttes the title sinks into, glowing red from the fire below
-    "mid": wire(mid_h, 1.55, 3.4, 0.04, lambda t: "url(#mid-fill)",
-                (1200, 780, 1250, (("0", "#FFD6B0"), (".45", "#F09078"), ("1", "#8E6467"))), (0.75, 0.4),
-                '<ellipse cx="1200" cy="760" rx="1400" ry="90" fill="#E8775A" opacity=".18" filter="url(#wire-haze)"/>',
-                '<radialGradient id="mid-fill" gradientUnits="userSpaceOnUse" cx="1200" cy="820" r="1300">'
-                '<stop offset="0" stop-color="#5C1D1A"/><stop offset=".45" stop-color="#2A1316"/><stop offset="1" stop-color="#110A0D"/></radialGradient>'),
+    "mid": dict(grid=(mid_h, 1.55, 3.4, 0.04), lit=(1200, 780, 1250, (("0", "#FFD6B0"), (".45", "#F09078"), ("1", "#8E6467"))), op=(0.75, 0.4),
+                fill=(1200, 820, 1300, (("0", "#5C1D1A"), (".45", "#2A1316"), ("1", "#110A0D"))),
+                haze=(1200, 760, 1400, 90, "#E8775A", 0.18)),   # a blurred glow along the buttes' feet: cx, cy, rx, ry, colour, opacity
     # the canyon walls at both edges, a red edge where the fire reaches them
-    "near": wire(near_h, 0.45, 1.55, 0.016, lambda t: "url(#near-fill)",
-                 (1200, 840, 1300, (("0", "#FFB49A"), (".45", "#D9604E"), ("1", "#5E2E30"))), (0.8, 0.45),
-                 f'<rect y="{H - 170}" width="{W}" height="170" fill="url(#floor)"/>',
-                 '<radialGradient id="near-fill" gradientUnits="userSpaceOnUse" cx="1200" cy="700" r="1400">'
-                 '<stop offset="0" stop-color="#2A1312"/><stop offset=".5" stop-color="#140B0C"/><stop offset="1" stop-color="#07080C"/></radialGradient>'
+    "near": dict(grid=(near_h, 0.45, 1.55, 0.016), lit=(1200, 840, 1300, (("0", "#FFB49A"), (".45", "#D9604E"), ("1", "#5E2E30"))), op=(0.8, 0.45),
+                 fill=(1200, 700, 1400, (("0", "#2A1312"), (".5", "#140B0C"), ("1", "#07080C"))),
+                 floor=H - 170),   # fades into the page colour from here down
+}
+GRID = {k: grid(*v["grid"]) for k, v in SPEC.items()}
+_mid, _near = SPEC["mid"], SPEC["near"]
+LAYERS = {
+    "far": wire(GRID["far"], mix((16, 10, 13), (52, 34, 38)), SPEC["far"]["lit"], SPEC["far"]["op"]),
+    "mid": wire(GRID["mid"], lambda t: "url(#mid-fill)", _mid["lit"], _mid["op"],
+                '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s" opacity="%s" filter="url(#wire-haze)"/>' % _mid["haze"],
+                radial("mid-fill", _mid["fill"])),
+    "near": wire(GRID["near"], lambda t: "url(#near-fill)", _near["lit"], _near["op"],
+                 f'<rect y="{_near["floor"]}" width="{W}" height="{H - _near["floor"]}" fill="url(#floor)"/>',
+                 radial("near-fill", _near["fill"]) +
                  '<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06080D" stop-opacity="0"/><stop offset="1" stop-color="#06080D"/></linearGradient>'),
 }
+
+
+def mesh():
+    """What the live hero needs: the camera, the buttes' and walls' heights (uint16, (h + 1) * 10000, base64),
+    their looks, the ring, and the far range's skyline (highest point per 8 viewBox units) to hide ring
+    particles behind."""
+    out = {"view": dict(W=W, H=H, HY=HY, F=F, CAM=CAM), "layers": {}}
+    for k in ("mid", "near"):
+        zs, xs, rows = GRID[k]
+        vals = [round((h + 1) * 10000) for _, hs in rows for h in hs]
+        assert 0 <= min(vals) and max(vals) < 65536
+        layer = {key: v for key, v in SPEC[k].items() if key != "grid"}
+        layer.update(Z0=zs[0], D=SPEC[k]["grid"][3], X0=xs[0], rows=[[lo, len(hs)] for lo, hs in rows],
+                     h=base64.b64encode(struct.pack("<%dH" % len(vals), *vals)).decode())
+        out["layers"][k] = layer
+    top = [H] * (W // 8 + 1)
+    for _, pts in screen(GRID["far"]):
+        for x, y in pts:
+            if 0 <= x <= W:
+                top[int(x // 8)] = min(top[int(x // 8)], round(y))
+    out["farTop"] = top
+    out["ring"] = dict(cx=PX, cy=PY, r=PR, rx=RX, ry=RY, tilt=TILT)
+    return out
+
 
 PAGE = """<!doctype html><meta charset="utf-8"><body>%s<script>
 var jobs = %s, done = 0;
@@ -279,6 +326,10 @@ def main():
         out = os.path.join(SITE, "images", "mtn-%s.webp" % name)
         open(out, "wb").write(base64.b64decode(m.group(1)))
         print("wrote", os.path.relpath(out, SITE), os.path.getsize(out) // 1024, "KB")
+    out = os.path.join(SITE, "images", "mtn-mesh.json")
+    with open(out, "w") as f:
+        json.dump(mesh(), f, separators=(",", ":"))
+    print("wrote", os.path.relpath(out, SITE), os.path.getsize(out) // 1024, "KB")
 
 
 # The sky and the far range share one image ("back"): they scroll at almost the same speed, and
