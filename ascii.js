@@ -361,7 +361,8 @@
     var lens = this.lens;
     if (lens.ts === 0 || this.cx == null) return;
     var r = this.canvas.getBoundingClientRect();
-    if (this.cx < r.left || this.cx > r.right || this.cy < r.top || this.cy > r.bottom) lens.ts = 0;
+    // the wind gallops off with the rider as the page scrolls, so its wake always lets go of a still pointer
+    if (this.scene === "wind" || this.cx < r.left || this.cx > r.right || this.cy < r.top || this.cy > r.bottom) lens.ts = 0;
     else { lens.tx = this.cx - r.left; lens.ty = this.cy - r.top; }
   };
 

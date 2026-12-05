@@ -24,7 +24,7 @@
   document.documentElement.classList.add("has-cursor");
 
   var x = -100, y = -100, tx = -100, ty = -100, px = -100, py = -100, raf = 0;
-  var host = null, nx = 0, ny = 0, tnx = 0, tny = 0;
+  var host = null, still = false, nx = 0, ny = 0, tnx = 0, tny = 0;
 
   function clamp(v, a) { return v < -a ? -a : v > a ? a : v; }
   function filled(t) {   // a button with its own fill gets tinted; plain text gets a soft pill behind it
@@ -39,6 +39,7 @@
   function absorb(t) {
     host = t; nx = ny = tnx = tny = 0;
     t.style.transition = "none";
+    still = getComputedStyle(t).display === "inline";   // transforms don't apply to inline boxes, so links in running text don't lean
     var r = rest(t), solid = filled(t);
     t.classList.add(solid ? "is-absorbed" : "is-absorbed-text");
     el.classList.add("is-absorbed");
@@ -59,12 +60,14 @@
 
   // Work out where the dot (or highlight) should be for the pointer at px, py
   function update() {
+    var hit = document.elementFromPoint(px, py), t = hit && hit.closest ? hit.closest(SEL) : null;
+    if (host && t && t !== host) release();   // straight onto a neighbouring link: hand over at once
     if (host) {
       var r = rest(host), cx = r.l + r.w / 2, cy = r.t + r.h / 2, ox = px - cx, oy = py - cy;
       var outX = Math.max(r.l - px, 0, px - r.l - r.w), outY = Math.max(r.t - py, 0, py - r.t - r.h);
       if (!host.isConnected || Math.sqrt(outX * outX + outY * outY) > BREAK) release();
       else {
-        if (!reduce) {
+        if (!reduce && !still) {
           tnx = clamp(ox * (r.w > 360 ? 0.02 : 0.12), 6);   // wide rows barely move sideways
           tny = clamp(oy * 0.18, 4);
         }
@@ -75,7 +78,6 @@
       }
     }
     tx = px; ty = py;
-    var hit = document.elementFromPoint(px, py), t = hit && hit.closest ? hit.closest(SEL) : null;
     if (t) { absorb(t); update(); }
   }
 
