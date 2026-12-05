@@ -444,14 +444,14 @@ main > section.hero + section.grain::after { -webkit-mask-image: linear-gradient
   @supports (animation-timeline: scroll()) {
     .hero .layer, .hero-title, .hero-rider, .hero-copy { animation: linear both; animation-timeline: scroll(root block); animation-range: 0 60vh; }
     .hero .layer-back { animation-name: hx-back; }   /* ".hero" keeps these above ".hero .layer", which resets the name */
-    .hero-title { animation-name: hx-title; }
+    .hero-title { animation-name: hx-title; animation-range: 0 160vh; }   /* keeps sinking at the same rate after the pin lets go, until the hero is gone */
     .hero .layer-mid { animation-name: hx-mid; }
     .hero .layer-near { animation-name: hx-near; }
     .hero-rider { animation-name: hx-rider; animation-range: 0 160vh; }   /* just the photo (the wind band follows it); runs until he is off screen */
     .hero-copy { animation-name: hx-copy; animation-range: 0 22vh; } /* gone before the title comes down to meet it */
     /* while the scene is pinned: the sky drifts, the title sinks, and the mid and near ranges rise over it */
     @keyframes hx-back { to { transform: translateY(-3vh); } }
-    @keyframes hx-title { to { transform: translateY(12vh); } }
+    @keyframes hx-title { to { transform: translateY(32vh); } }
     @keyframes hx-mid { to { transform: translateY(-20vh); } }
     @keyframes hx-near { to { transform: translateY(-32vh); } }
     @keyframes hx-rider { 37.5% { transform: translate(-42vw, -20vh); } to { transform: translate(-112vw, -20vh); } }   /* 37.5% = the end of the pin (60vh of 160vh), same pace after */

@@ -136,7 +136,9 @@ def near_h(x, z):
     u = abs(x) / z
     v = fbm(n_near, x * 2.2, z * 0.7, ridged=True)   # slow in depth, so the crests vary along the skyline
     wall = sm(0.3, 0.85, u) * (0.3 + 0.7 * min(1, max(0, (v - 0.15) / 0.5)))
-    return world(z, 230) * wall + 0.03 * v       # world(z, 230): tall enough to reach high up at the screen's edge
+    rises = (1 - sm(0.22, 0.5, u)) * sm(0.7, 1.2, z) * 0.26 * fbm(n_near, x * 1.4 + 9.7, z * 1.4, ridged=True)
+    # rises: low rocky ground mid-canyon, so this layer visibly slides over the buttes in the parallax
+    return world(z, 230) * wall + 0.03 * v + rises   # world(z, 230): tall enough to reach high up at the screen's edge
 
 
 # The sky (teal to fire, light rays and the sun's glow behind the buttes) is baked too,
