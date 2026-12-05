@@ -163,7 +163,7 @@ li:has(> .link-pill) { list-style: none; margin-bottom: 8px; }
 .arrow-link:hover::after { transform: translateX(4px); }
 
 /* ---------- sections ---------- */
-main > section { position: relative; padding: clamp(80px, 9vw, 136px) var(--pad-x); border-top: 1px solid var(--line); }
+main > section { position: relative; padding: clamp(80px, 9vw, 136px) var(--pad-x); }   /* no dividing lines between sections */
 main > section > :is(h1, h2) { margin-bottom: 28px; }
 
 .sec-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px clamp(32px, 6vw, 96px); align-items: end; margin-bottom: clamp(40px, 5vw, 64px); }
@@ -200,7 +200,7 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .mission-text .areas-line { grid-column: 1 / -1; max-width: 88ch; color: var(--text-2); } /* stated, not showcased */
 .stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin: clamp(48px, 6vw, 88px) 0 0; }
 .stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 14px; padding-top: 22px; border-top: 1px solid; border-image: var(--fmt-line) 1; }
-.stats dd { margin: 0; font: 800 clamp(84px, 9vw, 136px)/.82 var(--f-title); letter-spacing: -.015em; color: #F3A46A; background: var(--fmt-type); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 .12em rgba(229, 56, 59, .35)); }
+.stats dd { margin: -.14em 0 -.06em; padding: .14em 0 .06em; /* room for the gradient fill above and below the tight line height, so the tops aren't cut */ font: 800 clamp(84px, 9vw, 136px)/.82 var(--f-title); letter-spacing: -.015em; color: #F3A46A; background: var(--fmt-type); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 .12em rgba(229, 56, 59, .35)); }
 .stats dt { max-width: 28ch; font-size: 15px; line-height: 1.45; color: var(--text-2); }
 
 /* ---------- card groups: plain columns under a rule, no boxes ---------- */
@@ -215,7 +215,9 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
   background: radial-gradient(42% 30% at 50% 84%, rgba(255, 156, 80, .26), rgba(229, 56, 59, .13) 50%, transparent 100%),
               radial-gradient(40% 44% at 50% 34%, rgba(126, 176, 166, .12), transparent 100%); }
 .plate-ico { position: absolute; inset: 28px; width: auto; height: auto; fill: currentColor; color: var(--accent-hi); shape-rendering: crispEdges; }
-.plate-ascii { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; }
+/* the characters get room beyond the icon (data-shape-scale keeps the icon its size) and fade out toward the edge, never cut off */
+.plate-ascii { position: absolute; inset: -40px; z-index: 1; width: calc(100% + 80px); height: calc(100% + 80px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); }
 .has-ascii-shape .plate-ico { visibility: hidden; }
 .card-body { display: flex; flex-direction: column; flex: 1; }
 .card-body h3 { margin-bottom: 14px; }
@@ -293,7 +295,6 @@ body > footer {
   position: relative; isolation: isolate; overflow: hidden;
   display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-content: start;
   padding: clamp(56px, 6vw, 88px) var(--pad-x) calc(var(--land-h) * .6);
-  border-top: 1px solid var(--line);
   background: var(--bg);
 }
 body > footer::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--noise) 0 0 / 200px; mix-blend-mode: overlay; opacity: .6; }
@@ -440,15 +441,11 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
 .has-cursor input, .has-cursor textarea { cursor: text !important; }
 .cursor { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .cursor.is-on { opacity: 1; }
-/* the drop; cursor.js stretches it toward a button that is drawing it in, then flattens it against the button's border as it goes in */
-.cursor-blob { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 999px; transform: translate(-50%, -50%);
-  background: #fff; box-shadow: 0 0 0 1px rgba(6, 8, 13, .35), 0 0 12px rgba(255, 255, 255, .45);
-  transition: opacity .15s, box-shadow .3s, scale .2s; }
-.cursor.is-absorbed .cursor-blob { opacity: 0; box-shadow: none; transition: opacity .28s .1s, box-shadow .2s, scale .2s; }   /* flattened against the border (cursor.js), then gone into it */
+/* the drop, drawn as liquid by cursor.js in a small canvas that travels with it */
+.cursor-drop { position: absolute; }
 /* the control swallows the drop: a small swell as it lands */
 .is-gulp { animation: gulp .42s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes gulp { 35% { scale: 1.06; } }
-.cursor.is-down .cursor-blob { scale: .92; }
 .is-absorbed-text { -webkit-text-stroke: .035em currentColor; } /* text goes bold under the pointer, without reflowing */
 
 /* ---------- responsive ---------- */

@@ -21,6 +21,7 @@
                              The host gets .has-ascii-word, so CSS can hide the real text.
      data-intensity="0.7"    Overall brightness, 0–1
      data-shape-from="#id"   An SVG <symbol> whose paths are set in characters, centred (glyph scene)
+    data-shape-scale="0.78" How much of the canvas the shape spans (leave room around it for the wake to fade)
      data-cell="7"           Character size in px, for small canvases (default: from the width), set bold
      data-ascii-ink="dark"   Dark characters, for a bright plate
      data-track="#id"        Wind scene: the element the trail streams off (followed every frame)
@@ -181,6 +182,7 @@
     this.wordFrom = from ? document.querySelector(from) : null;
     var shape = canvas.getAttribute("data-shape-from");
     this.shapeFrom = shape ? document.querySelector(shape) : null;
+    this.shapeScale = parseFloat(canvas.getAttribute("data-shape-scale")) || 0.78;
     this.cell = parseInt(canvas.getAttribute("data-cell"), 10) || 0;
     this.styles = canvas.getAttribute("data-ascii-ink") === "dark" ? INK_DARK : STYLES;
     var track = canvas.getAttribute("data-track");
@@ -296,7 +298,7 @@
     // A shape: the symbol's paths, centred and scaled to most of the canvas height
     if (this.shapeFrom) {
       var vb = (this.shapeFrom.getAttribute("viewBox") || "0 0 16 16").split(/[\s,]+/).map(Number);
-      var s = (Math.min(mw, mh) * 0.78) / Math.max(vb[2], vb[3]);
+      var s = (Math.min(mw, mh) * this.shapeScale) / Math.max(vb[2], vb[3]);
       g.setTransform(s, 0, 0, s, (mw - vb[2] * s) / 2 - vb[0] * s, (mh - vb[3] * s) / 2 - vb[1] * s);
       g.fillStyle = "rgb(0, 0, 255)";
       slice(this.shapeFrom.querySelectorAll("path")).forEach(function (p) { g.fill(new Path2D(p.getAttribute("d"))); });
