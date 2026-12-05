@@ -80,7 +80,7 @@
       last = now;
       drift += dt * 0.00009;   // the land comes toward you slowly
       lift += (liftTo - lift) * Math.min(1, dt / 140);
-      if (now - lastDraw > 32 || lift > 0.01) { draw(); lastDraw = now; }   // 30 fps unless the pointer is lifting it
+      if (now - lastDraw > 32) { draw(); lastDraw = now; }   // 30 fps is plenty for a background, and keeps it light
       raf = requestAnimationFrame(frame);
     }
     function run() { if (!raf && visible && !reduce) { last = 0; raf = requestAnimationFrame(frame); } }
