@@ -99,6 +99,7 @@ main h2::before {
 .grain { position: relative; isolation: isolate; overflow: hidden; }
 .grain::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--noise) 0 0 / 200px; mix-blend-mode: overlay; opacity: .55; }
 .grain > * { position: relative; z-index: 1; }
+:where(main > section.grain) { background-color: var(--bg); } /* the grain overlay needs something opaque to blend into */
 
 /* ---------- skip link ---------- */
 body > a[href="#main"] { position: absolute; left: 12px; top: -100px; z-index: 100; padding: 12px 18px; border-radius: 8px; background: var(--accent-hi); color: var(--ink); font-weight: 700; text-decoration: none; }
@@ -183,14 +184,6 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 
 /* research areas: quiet grid of rules */
 
-/* mission: the FMT-01 wash (sea-glass high, ember low) */
-.wash {
-  background:
-    radial-gradient(60% 70% at 88% 112%, rgba(255, 128, 40, .2), transparent 60%),
-    radial-gradient(85% 90% at 80% 120%, rgba(177, 4, 14, .3), transparent 64%),
-    linear-gradient(180deg, rgba(74, 110, 104, 0) 0%, rgba(74, 110, 104, .22) 26%, rgba(74, 110, 104, .07) 55%, transparent 80%), /* fades in: no edge under the hero */
-    var(--bg);
-}
 #mission { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(32px, 6vw, 96px); }
 #mission > h2 { margin: 0; }
 .statement { margin: 0 0 36px; font-size: clamp(26px, 2.7vw, 38px); line-height: 1.18; letter-spacing: -.01em; color: var(--title); }
@@ -263,8 +256,6 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .numbered h4 { margin-bottom: 10px; }
 .numbered p { color: var(--text-2); }
 
-/* ---------- details: FMT-03 bottom glow, very low ---------- */
-.glow-floor { background: radial-gradient(70% 38% at 50% 104%, rgba(255, 120, 40, .16), rgba(177, 4, 14, .1) 45%, transparent 75%), var(--bg); }
 
 /* ---------- sponsors ---------- */
 
@@ -329,7 +320,7 @@ dl:not([class]) dd { margin: 4px 0 0; }
 
 /* ---------- footer (same markup on every page): FMT-01 gradient ---------- */
 body > footer {
-  --land-h: clamp(130px, 14vw, 210px); /* the wireframe land along the bottom */
+  --land-h: clamp(140px, 15vw, 230px); /* the wireframe land along the bottom */
   position: relative; isolation: isolate; overflow: hidden;
   display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-content: start;
   padding: clamp(56px, 6vw, 88px) var(--pad-x) calc(var(--land-h) + 16px);
@@ -340,9 +331,9 @@ body > footer {
   background-blend-mode: screen;
 }
 body > footer::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--noise) 0 0 / 200px; mix-blend-mode: overlay; opacity: .6; }
-/* the footer's land: wireframe hills (wire.js) fading up into the footer */
+/* the footer's land: wireframe desert and buttes (wire.js) fading up into the footer */
 .footer-land { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; height: var(--land-h);
-  -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
+  -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); }
 .footer-land canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 body > footer > p:first-child { grid-column: 1; grid-row: 1 / span 2; max-width: 22ch; margin: 0; font: 800 clamp(38px, 4vw, 56px)/.92 var(--f-title); text-transform: uppercase; letter-spacing: -.012em; color: var(--title); text-shadow: var(--fuzz); }
 body > footer > h2 { margin: 6px 0 14px; font-size: 24px; line-height: 1; }
@@ -404,16 +395,6 @@ main > section.hero {
 main > section.hero + section { border-top: 0; padding-top: clamp(32px, 4vw, 64px); }
 main > section.hero + section.grain::after { -webkit-mask-image: linear-gradient(transparent, #000 160px); mask-image: linear-gradient(transparent, #000 160px); }
 
-/* soft, grainy light behind the sections on every page, alternating cool and warm, so nothing reads flat */
-main > section:nth-of-type(3n+2):not(.hero):not(.page-head):not(.wash):not(.glow-floor) {
-  background: radial-gradient(55% 50% at 100% 0%, rgba(0, 98, 155, .16), transparent 70%), radial-gradient(45% 45% at 0% 100%, rgba(229, 56, 59, .1), transparent 72%);
-}
-main > section:nth-of-type(3n):not(.hero):not(.page-head):not(.wash):not(.glow-floor) {
-  background: radial-gradient(60% 50% at 0% 0%, rgba(92, 127, 120, .17), transparent 70%), radial-gradient(50% 45% at 100% 100%, rgba(229, 56, 59, .12), transparent 72%);
-}
-main > section:nth-of-type(3n+4):not(.hero):not(.page-head):not(.wash):not(.glow-floor) {
-  background: radial-gradient(70% 45% at 50% 0%, rgba(229, 56, 59, .11), transparent 70%);
-}
 .hero .layer { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
 .hero img.layer { object-fit: cover; object-position: 50% 100%; } /* same crop as the SVG sky: xMidYMax slice */
 /* The near range rises furthest while the hero is pinned, so it carries a solid strip of ground below it

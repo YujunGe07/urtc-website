@@ -1,5 +1,5 @@
 /* Stanford URTC: wireframe land for <canvas data-wire> (the footer).
-   A grid draped over rolling hills, seen in perspective and drifting slowly toward you. The pointer lifts the
+   A grid draped over desert, buttes and a far range, seen in perspective, panning slowly as if riding past. The pointer lifts the
    mesh a little where it passes. Strips are drawn far to near; each one first erases the lines it hides
    (destination-out), so the footer's glow behind the canvas still shows through the mesh.
    With reduced motion it draws one still frame. Optional data-seed picks the hills. */
@@ -30,18 +30,26 @@
     var w = 0, h = 0, dpr = 1, drift = 0, visible = true, raf = 0, last = 0, lastDraw = 0;
     var px = -1e4, py = -1e4, lift = 0, liftTo = 0, ink = null;
 
-    function hill(x, z) {
-      return n(x * 0.8 + 31.7, z * 0.8 + 5.3) * 0.6 + n(x * 1.9 + 3.1, z * 1.9 + 17.9) * 0.3 + n(x * 4.1, z * 4.1) * 0.1;
+    function sm(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+    function terrace(v, steps) { var s = v * steps, i = Math.floor(s); return Math.min(1, (i + sm(0.65, 1, s - i)) / steps); }
+
+    // Desert floor up close, flat-topped buttes with stepped cliffs further out, a jagged range on the horizon
+    function land(x, z) {
+      var dunes = n(x * 1.3 + 3.1, z * 1.3 + 17.9) * 0.1;
+      var butte = terrace(sm(0.57, 0.66, n(x * 0.42 + 31.7, z * 0.42 + 5.3)), 2) * sm(3, 3.8, z) * 1.3;
+      var r = 1 - Math.abs(2 * n(x * 0.3 + 7.7, z * 0.3 + 1.3) - 1);
+      return dunes + butte + (r * r * 0.85 + n(x * 1.4, z * 1.4) * 0.15) * 3 * sm(4.5, 7.5, z);
     }
 
     function draw() {
       if (!w || !h) return;
-      var HY = h * 0.06, CAM = 0.5, F = (h - HY) * 1.08 / CAM, D = 40 / F, Z0 = 1, Z1 = 8;
+      // the camera trucks sideways along the valley (drift), so near ground slides past faster than the buttes
+      var HY = h * 0.42, CAM = 0.5, F = (h * 1.02 - HY) / CAM, D = 40 / F, Z0 = 1, Z1 = 9, frac = drift % D;
       var half = w / 2 / F * 1.06, rows = [], z, i, j, k;
-      for (z = Z0 - drift % D; z < Z1; z += D) {
-        var lo = Math.floor(-half * z / D), pts = [];
+      for (z = Z0; z < Z1; z += D) {
+        var lo = Math.floor(-half * z / D) - 1, pts = [];
         for (i = lo; i <= -lo; i++) {
-          var x = i * D, sx = w / 2 + F * x / z, sy = HY + F * (CAM - 0.22 * hill(x, z + drift)) / z;
+          var x = i * D - frac, sx = w / 2 + F * x / z, sy = HY + F * (CAM - land(x + drift, z)) / z;
           if (lift > 0.01) { var dx = sx - px, dy = sy - py; sy -= lift * 14 * Math.exp(-(dx * dx + dy * dy) / 7000); }
           pts.push(sx, sy);
         }
@@ -65,7 +73,7 @@
           g.globalCompositeOperation = "source-over";
         }
         var t = (far.z - Z0) / (Z1 - Z0);
-        g.globalAlpha = 0.06 + 0.5 * Math.pow(1 - t, 1.4) * Math.min(1, (Z1 - far.z) * 2);   // dim with distance
+        g.globalAlpha = 0.12 + 0.45 * Math.pow(1 - t, 1.2);   // dim with distance
         g.beginPath();
         for (j = 0; j < far.pts.length; j += 2) g.lineTo(far.pts[j], far.pts[j + 1]);
         if (near) for (j = 0; j < near.pts.length; j += 2) { g.moveTo(far.pts[s + j], far.pts[s + j + 1]); g.lineTo(near.pts[j], near.pts[j + 1]); }
@@ -78,7 +86,7 @@
       if (!visible || reduce) return;
       var dt = last ? Math.min(100, now - last) : 16;
       last = now;
-      drift += dt * 0.00009;   // the land comes toward you slowly
+      drift += dt * 0.00009;   // ride slowly along the valley
       lift += (liftTo - lift) * Math.min(1, dt / 140);
       if (now - lastDraw > 32) { draw(); lastDraw = now; }   // 30 fps is plenty for a background, and keeps it light
       raf = requestAnimationFrame(frame);

@@ -5,7 +5,7 @@ The `basic/` content, restyled: a teal-to-fire, grainy, space-western look for a
 - Preview: `python3 -m http.server 4321` in this folder, then open http://localhost:4321.
 - `style.css` holds every style. Colors, fonts and spacing are variables at the top.
 - `ascii.js` is the original site's live ASCII engine (`assets/js/ascii.js`), with cream ink and a cardinal-red pointer trail. On the homepage it draws the wind streaming off the rider (the "wind" scene). The pointer drags it and lights it red, and scrolling down gusts it faster. The three Format card icons are drawn in characters too (the "glyph" scene, `data-shape-from` pointing at the icon's `<symbol>`), with the SVG icon kept as the fallback when JavaScript is off. The pointer's reach is `WAKE_PX` at the top of `ascii.js`. With "reduce motion" on it draws one still frame.
-- `wire.js` draws the footer's land on every page: rolling hills as a wireframe grid in perspective, drifting slowly toward you; the pointer lifts the mesh a little. With "reduce motion" on it draws one still frame.
+- `wire.js` draws the footer's land on every page: desert, stepped buttes and a far range as a wireframe grid in perspective, panning slowly as if riding past; the pointer lifts the mesh a little. With "reduce motion" on it draws one still frame.
 - `site.js` and `config.js` are the same as in `basic/`.
 - `cursor.js` replaces the mouse pointer with a small white dot that trails it. Over anything clickable, the dot turns into a centred label that decodes in ("view", "sign up ↗", "email", "home", "open"/"close" on FAQ questions). Give any element `data-cursor="your word"` to set its label. It's mouse-only; touch and pens keep their normal behaviour, and the label doesn't scramble with "reduce motion" on.
 
