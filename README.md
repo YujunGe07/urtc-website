@@ -4,7 +4,7 @@ The `basic/` content, restyled: a teal-to-fire, grainy, space-western look for a
 
 - Preview: `python3 -m http.server 4321` in this folder, then open http://localhost:4321.
 - `style.css` holds every style. Colors, fonts and spacing are variables at the top.
-- `ascii.js` is the original site's live ASCII engine (`assets/js/ascii.js`), with cream ink and a cardinal-red pointer trail. On the homepage it draws the wind streaming off the rider (the "wind" scene). The pointer drags it and lights it red, and scrolling down gusts it faster. The three Format card icons are drawn in characters too (the "glyph" scene, `data-shape-from` pointing at the icon's `<symbol>`), with the SVG icon kept as the fallback when JavaScript is off. The pointer's reach is `WAKE_PX` at the top of `ascii.js`. With "reduce motion" on it draws one still frame.
+- `ascii.js` is the original site's live ASCII engine (`assets/js/ascii.js`), with cream ink and a cardinal-red pointer trail. On the homepage it draws the wind streaming off the rider (the "wind" scene). The pointer drags it and lights it red, and scrolling down gusts it faster. The three Format icons are drawn in characters too (the "glyph" scene, `data-shape-from` pointing at the icon's `<symbol>`), with the SVG icon kept as the fallback when JavaScript is off. The pointer's reach is `WAKE_PX` at the top of `ascii.js`. With "reduce motion" on it draws one still frame.
 - `wire.js` draws the footer's land on every page: desert, stepped buttes and a far range as a wireframe grid in perspective, panning slowly as if riding past; the pointer lifts the mesh a little. With "reduce motion" on it draws one still frame.
 - `site.js` and `config.js` are the same as in `basic/`.
 - `cursor.js` replaces the mouse pointer with a small white dot that trails it. Over anything clickable, the dot turns into a centred label that decodes in ("view", "sign up ↗", "email", "home", "open"/"close" on FAQ questions). Give any element `data-cursor="your word"` to set its label. It's mouse-only; touch and pens keep their normal behaviour, and the label doesn't scramble with "reduce motion" on.
@@ -22,7 +22,7 @@ A super-wide panorama of layered wireframe mountains: peaks behind the title, st
 - The hero is three images (`images/mtn-back.webp` with the sky and far range, `mtn-mid.webp`, `mtn-near.webp`, about 850 KB in total), rendered by `tools/build-mountains.py`. Each layer is a band of depth from one wireframe landscape seen in perspective, so the bands can slide past each other. To change them, edit the numbers in that script and run `python3 tools/build-mountains.py` (it needs Google Chrome). Baking them keeps thousands of SVG paths out of the page. The film grain over the hero is two small repeating tiles in `style.css`.
 - The interactive wind area fades out at its edges (a CSS mask on `.hero-wind`) and idles at 30 frames per second, speeding up only while you point at it or scroll.
 - On the homepage the top bar is see-through over the hero and turns solid once you've scrolled past it. On phones it lies over the top of the hero instead.
-- Highlights (the "2027", links, markers, labels) are cardinal red, set as `--accent` at the top of `style.css`. The orange "fire" inside the gradients and card panels is `--fire`.
+- Highlights (the "2027", links, markers, labels) are cardinal red, set as `--accent` at the top of `style.css`. Buttons are flat (no bevel or shadow), and content sits straight on the page: no cards or boxes unless something needs one (the board photos).
 - The motion uses CSS scroll timelines (see "hero parallax" in `style.css`), with no JavaScript. It runs in Chrome, Edge and recent Safari. Elsewhere the hero just stays still. With "reduce motion" on, nothing moves.
 - `images/hero-rider.png` is a placeholder, cut out of a reference photo. **Replace it with an image you have the rights to before launch.**
 - The pixel rider next to "Stanford URTC" in the header is a placeholder logo. It's drawn in `style.css` (search for "placeholder conference logo").
@@ -31,4 +31,4 @@ A super-wide panorama of layered wireframe mountains: peaks behind the title, st
 
 - Board photos: `about.html#board`. Save square photos in `images/board/` and change each `src`.
 - `class="tbc"` marks unconfirmed details. Remove one only once that detail is confirmed.
-- The sponsor list appears on both `index.html#sponsors` and `sponsors.html#our-sponsors`. Update both, and `basic/`.
+- The sponsor list appears on both `index.html#sponsors` and `sponsors.html#our-sponsors`, as a row of logos (white, from `images/sponsors/`). Update both, and `basic/`. MathWorks, PCBWay and CircuitMess show their names until their logo files are added.

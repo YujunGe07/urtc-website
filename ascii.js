@@ -342,6 +342,7 @@
     var self = this, host = this.host, lens = this.lens;
     host.addEventListener("pointermove", function (e) {
       var r = self.canvas.getBoundingClientRect();
+      self.cx = e.clientX; self.cy = e.clientY;   // kept so a scroll can tell where the pointer now is (rescroll)
       lens.tx = e.clientX - r.left;
       lens.ty = e.clientY - r.top;
       if (lens.s < 0.02) { lens.x = lens.tx; lens.y = lens.ty; }   // appear under the pointer, don't sweep in
@@ -352,6 +353,16 @@
     host.addEventListener("pointerup", function (e) {
       if (e.pointerType !== "mouse") lens.ts = 0;
     });
+  };
+
+  // Scrolling moves the art under a still pointer without any pointer event: follow the pointer if it is
+  // still over the art, and let the wake fade out if the art has scrolled out from under it.
+  Field.prototype.rescroll = function () {
+    var lens = this.lens;
+    if (lens.ts === 0 || this.cx == null) return;
+    var r = this.canvas.getBoundingClientRect();
+    if (this.cx < r.left || this.cx > r.right || this.cy < r.top || this.cy > r.bottom) lens.ts = 0;
+    else { lens.tx = this.cx - r.left; lens.ty = this.cy - r.top; }
   };
 
   Field.prototype.busy = function () {
@@ -1225,6 +1236,8 @@
       var now = performance.now(), y = window.scrollY, v = (y - lastY) / Math.max(16, now - lastT);
       lastY = y; lastT = now;
       if (v > 0) scrollBoost = Math.min(3, scrollBoost + v * 0.9);
+      fields.forEach(function (f) { f.rescroll(); });
+      wake();
     }, { passive: true });
   }
 
