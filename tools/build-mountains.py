@@ -1,0 +1,219 @@
+"""Render the homepage hero layers to images/mtn-{back,mid,near}.webp (back = sky + far range).
+
+usage: python3 tools/build-mountains.py        (run from the site folder, the one with index.html; needs Google Chrome)
+
+Each range is a generated ridge profile drawn as SVG with rock relief (fractal noise lit by a
+point light at the fire in the valley), craggy edges, rim light and haze, then rasterised once in
+headless Chrome. Baking keeps the heavy SVG lighting filters out of visitors' browsers.
+Change a seed or a number below and rerun to get a different range.
+"""
+import base64, json, os, random, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.dirname(HERE)
+CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+W, H = 2400, 1000          # the viewBox every hero layer shares
+OUT_W, OUT_H = 2880, 1200  # pixels per image (1.2x the viewBox, enough for most laptop screens)
+TITLE_BOTTOM = 461         # where the title's baseline sits in viewBox units; ridges under it bite ~a fifth
+
+
+def mdp(seed, rough, n=1024):
+    r = random.Random(seed)
+    ys = [0.0] * (n + 1)
+    ys[0], ys[n] = r.uniform(-1, 1), r.uniform(-1, 1)
+    step, s = n, 1.0
+    while step > 1:
+        h = step // 2
+        for i in range(h, n, step):
+            ys[i] = (ys[i - h] + ys[i + h]) / 2 + r.uniform(-1, 1) * s
+        s *= rough
+        step = h
+    lo, hi = min(ys), max(ys)
+    return [(v - lo) / (hi - lo) for v in ys]
+
+
+def blur(v, k):
+    return [sum(v[max(0, i - k):i + k + 1]) / len(v[max(0, i - k):i + k + 1]) for i in range(len(v))]
+
+
+def sm(a, b, x):
+    t = min(1, max(0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def terrace(v, steps=4, sharp=0.18):
+    s = v * steps
+    i = int(s)
+    return min(1, (i + sm(1 - sharp, 1, s - i)) / steps)
+
+
+def build(vals, f):
+    n = len(vals) - 1
+    return [(i * W / n, f(i * W / n, abs(i * W / n - W / 2) / (W / 2), v)) for i, v in enumerate(vals)]
+
+
+def cap(d, y):
+    floor_ = TITLE_BOTTOM - 34
+    w = 1 - sm(0.5, 0.62, d)
+    return y if y >= floor_ else y + (floor_ - y) * w
+
+
+far = build([(1 - abs(2 * v - 1)) ** 1.25 for v in blur(mdp(3, 0.6), 4)],
+            lambda x, d, v: 610 - (90 + 280 * v) * (0.72 + 0.28 * d))
+mid = build([terrace(v) for v in blur(mdp(11, 0.58), 2)],
+            lambda x, d, v: cap(d, 660 - 360 * (0.72 + 0.28 * d ** 1.2) * (0.2 + 0.8 * v)))
+near = build([terrace(v, 3, 0.25) for v in blur(mdp(29, 0.55), 1)],
+             lambda x, d, v: 830 - 620 * sm(0.28, 0.72, d) * (0.6 + 0.4 * v) - 26 * v)
+
+fill = lambda pts: "M0 %d L%s L%d %d Z" % (H, " L".join("%.1f %.1f" % p for p in pts), W, H)
+edge = lambda pts: "M" + " L".join("%.1f %.1f" % p for p in pts)
+
+
+def layer(name, pts, base, rock, light, glow, rim, crag, extra="", inner=""):
+    """base: gradient stops; rock: (strata freq, crack freq, surfaceScale, seed); light: (x, y, z, colour, gain)."""
+    stops = "".join('<stop offset="%s" stop-color="%s"/>' % s for s in base)
+    (f1, f2, scale, seed), (lx, ly, lz, lc, gain) = rock, light
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{OUT_W}" height="{OUT_H}">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">{stops}</linearGradient>
+    <filter id="rock" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">
+      <feTurbulence type="fractalNoise" baseFrequency="{f1}" numOctaves="5" seed="{seed}" result="strata"/>
+      <feTurbulence type="fractalNoise" baseFrequency="{f2}" numOctaves="4" seed="{seed + 1}" result="cracks"/>
+      <feComposite in="strata" in2="cracks" operator="arithmetic" k2=".62" k3=".38" result="height"/>
+      <feDiffuseLighting in="height" surfaceScale="{scale}" diffuseConstant="1.15" lighting-color="{lc}" result="lit">
+        <fePointLight x="{lx}" y="{ly}" z="{lz}"/>
+      </feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="lit" operator="arithmetic" k1="{gain}" result="shaded"/>
+      <feComposite in="shaded" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="crag" filterUnits="userSpaceOnUse" x="-50" y="-50" width="{W + 100}" height="{H + 100}">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="{seed + 7}" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="{crag}" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="46"/></filter>
+    <radialGradient id="fire" gradientUnits="userSpaceOnUse" cx="1200" cy="{glow[0]}" r="{glow[1]}" gradientTransform="translate(0 {glow[0]}) scale(1 .55) translate(0 -{glow[0]})">
+      <stop offset="0" stop-color="#FF9A5A" stop-opacity="{glow[2]}"/>
+      <stop offset=".38" stop-color="#C8141C" stop-opacity="{glow[3]}"/>
+      <stop offset="1" stop-color="#8C1515" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="shape"><path d="{fill(pts)}"/></clipPath>
+  </defs>
+  <g filter="url(#crag)">
+    <path d="{fill(pts)}" fill="url(#base)" filter="url(#rock)"/>
+    <rect width="{W}" height="{H}" fill="url(#fire)" clip-path="url(#shape)" style="mix-blend-mode:screen"/>
+    <path d="{edge(pts)}" fill="none" stroke="{rim[0]}" stroke-opacity="{rim[1]}" stroke-width="9" filter="url(#soft)"/>
+    <path d="{edge(pts)}" fill="none" stroke="{rim[0]}" stroke-opacity="{rim[2]}" stroke-width="2.2"/>
+    {inner}
+  </g>
+  {extra}
+</svg>'''
+
+
+SIDES = '''<defs><linearGradient id="sides" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#070406" stop-opacity=".8"/><stop offset=".3" stop-color="#070406" stop-opacity="0"/><stop offset=".7" stop-color="#070406" stop-opacity="0"/><stop offset="1" stop-color="#070406" stop-opacity=".8"/></linearGradient></defs><rect width="2400" height="1000" fill="url(#sides)" clip-path="url(#shape)"/>'''
+
+# The sky (teal to fire, light rays and the sun's glow behind the buttes) is baked too,
+# so no blur filters or blend modes run in the page.
+SKY_INNER = r'''
+        <defs>
+          <linearGradient id="hx-sky" x1="0" y1="0" x2="0" y2="1"><!-- FMT-01 paper plate: faded teal to fire -->
+            <stop offset="0" stop-color="#4F6F69"/>
+            <stop offset=".42" stop-color="#3A4E4F"/>
+            <stop offset=".66" stop-color="#2A1D20"/>
+            <stop offset="1" stop-color="#0A0709"/>
+          </linearGradient>
+          <radialGradient id="hx-fire" gradientUnits="userSpaceOnUse" cx="1200" cy="700" r="1350" gradientTransform="translate(0 700) scale(1 .42) translate(0 -700)">
+            <stop offset="0" stop-color="#FF9A5A"/>
+            <stop offset=".22" stop-color="#C8141C"/>
+            <stop offset=".58" stop-color="#3B0B0E"/>
+            <stop offset="1" stop-color="#0A0709" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="hx-sun" gradientUnits="userSpaceOnUse" cx="1200" cy="690" r="300">
+            <stop offset="0" stop-color="#FFF1DC"/>
+            <stop offset=".18" stop-color="#FFC08A" stop-opacity=".9"/>
+            <stop offset=".5" stop-color="#FF6A3D" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#FF6A3D" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="hx-ray" gradientUnits="userSpaceOnUse" x1="1200" y1="700" x2="1200" y2="0">
+            <stop offset="0" stop-color="#FFE2C4" stop-opacity=".9"/>
+            <stop offset=".6" stop-color="#FFC4A0" stop-opacity=".38"/>
+            <stop offset="1" stop-color="#FFB08A" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="hx-b70" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="70"/></filter>
+          <filter id="hx-b14" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter>
+        </defs>
+        <rect width="2400" height="1000" fill="url(#hx-sky)"/>
+        <rect width="2400" height="1000" fill="url(#hx-fire)" style="mix-blend-mode:screen"/>
+        <g fill="url(#hx-ray)" filter="url(#hx-b14)" style="mix-blend-mode:screen">
+          <path d="M1200 700 L-29 474 L-15 406 Z" opacity="0.35"/><path d="M1200 700 L15 303 L54 202 Z" opacity="0.52"/><path d="M1200 700 L82 140 L156 12 Z" opacity="0.70"/><path d="M1200 700 L207 -59 L251 -113 Z" opacity="0.44"/><path d="M1200 700 L324 -192 L405 -265 Z" opacity="0.61"/><path d="M1200 700 L458 -306 L583 -387 Z" opacity="0.35"/><path d="M1200 700 L660 -427 L724 -456 Z" opacity="0.52"/><path d="M1200 700 L824 -492 L929 -520 Z" opacity="0.70"/><path d="M1200 700 L996 -533 L1143 -549 Z" opacity="0.44"/><path d="M1200 700 L1231 -550 L1300 -546 Z" opacity="0.61"/><path d="M1200 700 L1406 -533 L1513 -510 Z" opacity="0.35"/><path d="M1200 700 L1578 -491 L1716 -438 Z" opacity="0.52"/><path d="M1200 700 L1795 -400 L1855 -365 Z" opacity="0.70"/><path d="M1200 700 L1944 -305 L2028 -236 Z" opacity="0.44"/><path d="M1200 700 L2078 -190 L2177 -80 Z" opacity="0.61"/><path d="M1200 700 L2229 -10 L2267 49 Z" opacity="0.35"/><path d="M1200 700 L2319 142 L2363 242 Z" opacity="0.52"/><path d="M1200 700 L2386 305 L2424 449 Z" opacity="0.70"/>
+        </g>
+        <rect width="2400" height="1000" fill="url(#hx-sun)" style="mix-blend-mode:screen"/>
+        <g filter="url(#hx-b70)">
+          <ellipse cx="640" cy="160" rx="760" ry="110" fill="#A9CBC2" opacity=".14"/>
+          <ellipse cx="1820" cy="230" rx="700" ry="100" fill="#D2DED8" opacity=".08"/>
+        </g>
+      '''
+SKY_INNER = SKY_INNER.replace(' style="mix-blend-mode:screen"', '')
+SKY = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % (W, H, OUT_W, OUT_H)) + SKY_INNER + '</svg>'
+
+LAYERS = {
+    # pale alpine peaks behind the title: soft relief, catching the last light
+    "far": layer("far", far,
+                 [("0", "#A1B6B0"), (".55", "#778D89"), ("1", "#53666A")],
+                 ("0.007 0.014", "0.03 0.008", 3, 7), (1200, 1400, 1100, "#FFFFFF", 1.06),
+                 (760, 1100, ".38", ".1"), ("#F2E6DC", ".16", ".3"), 6,
+                 '<ellipse cx="1200" cy="610" rx="1500" ry="100" fill="#CFDDD8" opacity=".42" filter="url(#haze)"/>'),
+    # the buttes: horizontal rock strata, lit hard from the fire below
+    "mid": layer("mid", mid,
+                 [("0", "#74483F"), (".45", "#3A2124"), ("1", "#160D0F")],
+                 ("0.0045 0.06", "0.035 0.006", 11, 4), (1200, 1020, 210, "#FFC2A2", 1.8),
+                 (820, 900, ".75", ".34"), ("#FFD2B2", ".42", ".85"), 14,
+                 '<ellipse cx="1200" cy="740" rx="1400" ry="100" fill="#E8775A" opacity=".2" filter="url(#haze)"/>', inner=SIDES),
+    # the canyon walls: vertical cracks, deep shadow, a red edge where the fire reaches them
+    "near": layer("near", near,
+                  [("0", "#2E1613"), (".4", "#150B0C"), ("1", "#06080D")],
+                  ("0.03 0.007", "0.009 0.022", 12, 9), (1200, 990, 230, "#FF9E80", 1.75),
+                  (960, 820, ".6", ".26"), ("#FF9A7A", ".3", ".5"), 18,
+                  f'<rect y="{H - 170}" width="{W}" height="170" fill="url(#floor)"/><defs><linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06080D" stop-opacity="0"/><stop offset="1" stop-color="#06080D"/></linearGradient></defs>'),
+}
+
+PAGE = """<!doctype html><meta charset="utf-8"><body>%s<script>
+var jobs = %s, done = 0;
+Object.keys(jobs).forEach(function (name) {
+  var img = new Image();
+  img.onload = function () {
+    var c = document.createElement("canvas"); c.width = %d; c.height = %d;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    var pre = document.createElement("pre"); pre.id = "out-" + name; pre.textContent = c.toDataURL("image/webp", 0.82);
+    document.body.appendChild(pre);
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(jobs[name]);
+});
+</script>"""
+
+
+def main():
+    page = os.path.join(HERE, "_mountains.html")
+    open(page, "w").write(PAGE % ("", json.dumps(LAYERS), OUT_W, OUT_H))
+    try:
+        dom = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--virtual-time-budget=60000",
+                              "--dump-dom", "file://" + page], capture_output=True, text=True, timeout=300).stdout
+    finally:
+        os.remove(page)
+    for name in LAYERS:
+        m = re.search(r'<pre id="out-%s">data:image/webp;base64,([^<]+)</pre>' % name, dom)
+        if not m:
+            sys.exit("no image for %s (is Chrome at %s?)" % (name, CHROME))
+        out = os.path.join(SITE, "images", "mtn-%s.webp" % name)
+        open(out, "wb").write(base64.b64decode(m.group(1)))
+        print("wrote", os.path.relpath(out, SITE), os.path.getsize(out) // 1024, "KB")
+
+
+# The sky and the far range share one image ("back"): they scroll at almost the same speed, and
+# every full-screen layer costs GPU memory (Chrome draws a layer blank when it runs short).
+_far = LAYERS.pop("far")
+_far_inner = re.search(r"<svg[^>]*>(.*)</svg>", _far, re.S).group(1)
+LAYERS = {"back": SKY.replace("</svg>", '<svg viewBox="0 0 %d %d" width="%d" height="%d">%s</svg></svg>' % (W, H, W, H, _far_inner)), **LAYERS}
+
+if __name__ == "__main__":
+    main()

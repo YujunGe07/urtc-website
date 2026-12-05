@@ -1,5 +1,7 @@
 /* ==========================================================================
-   Stanford URTC — ASCII fields
+   Stanford URTC — ASCII fields (space-western theme: cream ink, a cardinal-red wake)
+   Ported from the original site's assets/js/ascii.js. Changed: the ink, the haze colour and the font,
+   plus a new "wind" scene: the air streaming off the galloping rider in the homepage hero.
    Draws a live field of characters into every <canvas data-ascii="scene">.
 
    Scenes
@@ -8,6 +10,8 @@
      race      The tracks racing down the screen, driven by scroll (homepage)
      poster    A poster session: posters with live charts, presenters, visitors (homepage)
      speaker   A paper presentation: a speaker in front of a live projection
+     wind      Air streaming off a galloping rider; scrolling down whips it faster
+     glyph     Just the shape from data-shape-from, set in characters (the Format card icons)
 
    Canvas attributes
      data-seed="23"          Any number gives a different landscape
@@ -16,6 +20,10 @@
                              own font; data-ascii-run="accent" runs are drawn in cardinal.
                              The host gets .has-ascii-word, so CSS can hide the real text.
      data-intensity="0.7"    Overall brightness, 0–1
+     data-shape-from="#id"   An SVG <symbol> whose paths are set in characters, centred (glyph scene)
+     data-cell="7"           Character size in px, for small canvases (default: from the width), set bold
+     data-ascii-ink="dark"   Dark characters, for a bright plate
+     data-track="#id"        Wind scene: the element the trail streams off (followed every frame)
 
    The host is the closest [data-ascii-host]. Inside it:
      [data-ascii-horizon]    Terrain only: the horizon sits inside this element, and the
@@ -39,22 +47,34 @@
   if (!canvases.length || !window.requestAnimationFrame) return;
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var MONO = '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace';
-  var IDLE_MS = { terrain: 0, contour: 33, race: 33, poster: 50, speaker: 50 };   // frame spacing when nothing is moving it
+  var MONO = '"Geist Mono", ui-monospace, Menlo, Consolas, monospace';
+  var IDLE_MS = { terrain: 0, contour: 33, race: 33, poster: 50, speaker: 50, wind: 33, glyph: 50 };   // wind idles at 30 fps; the pointer or a gust brings it to full rate   // frame spacing when nothing is moving it
   var WAKE = 9;            // points in the pointer's wake
   var WAKE_MS = 45;        // a new point every this many ms
-  var WAKE_PX = 70;        // reach of each point
+  var WAKE_PX = 38;        // reach of each point
+  var scrollBoost = 0;     // the wind scene speeds up while the page scrolls down, then settles
 
-  // Ink: five greys, a dim cardinal, cardinal, then a hot core for the sheen
+  // Ink: five warm creams, a dim cardinal, cardinal, then a hot core for the sheen
   var STYLES = [
-    "rgba(236, 235, 232, 0.13)",
-    "rgba(236, 235, 232, 0.24)",
-    "rgba(236, 235, 232, 0.4)",
-    "rgba(236, 235, 232, 0.62)",
-    "rgba(236, 235, 232, 0.9)",
-    "rgba(240, 70, 75, 0.55)",
-    "#f0464b",
-    "#ffd8d3"
+    "rgba(244, 234, 216, 0.13)",
+    "rgba(244, 234, 216, 0.24)",
+    "rgba(244, 234, 216, 0.4)",
+    "rgba(244, 234, 216, 0.62)",
+    "rgba(244, 234, 216, 0.9)",
+    "rgba(229, 56, 59, 0.55)",
+    "#e5383b",
+    "#ffd6d2"
+  ];
+  // Dark ink, for a shape that sits on a bright plate (data-ascii-ink="dark")
+  var INK_DARK = [
+    "rgba(6, 8, 13, 0.2)",
+    "rgba(6, 8, 13, 0.35)",
+    "rgba(6, 8, 13, 0.55)",
+    "rgba(6, 8, 13, 0.75)",
+    "rgba(6, 8, 13, 0.92)",
+    "rgba(229, 56, 59, 0.55)",
+    "#e5383b",
+    "#ffd6d2"
   ];
   var DIM = 5, ACCENT = 6, HOT = 7;
   var RAMP = codes(" .:-=+*#%@");
@@ -135,8 +155,8 @@
 
   function glow(ctx, x, y, r, alpha) {
     var g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, "rgba(240, 70, 75, " + alpha.toFixed(3) + ")");
-    g.addColorStop(1, "rgba(240, 70, 75, 0)");
+    g.addColorStop(0, "rgba(229, 56, 59, " + alpha.toFixed(3) + ")");
+    g.addColorStop(1, "rgba(229, 56, 59, 0)");
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
@@ -159,6 +179,12 @@
     if (!(this.scene in IDLE_MS)) this.scene = "contour";
     this.seed = parseInt(canvas.getAttribute("data-seed"), 10) || 7;
     this.wordFrom = from ? document.querySelector(from) : null;
+    var shape = canvas.getAttribute("data-shape-from");
+    this.shapeFrom = shape ? document.querySelector(shape) : null;
+    this.cell = parseInt(canvas.getAttribute("data-cell"), 10) || 0;
+    this.styles = canvas.getAttribute("data-ascii-ink") === "dark" ? INK_DARK : STYLES;
+    var track = canvas.getAttribute("data-track");
+    this.trackEl = track ? document.querySelector(track) : null;
     this.horizonEl = this.host.querySelector("[data-ascii-horizon]");
     this.intensity = isNaN(intensity) ? 1 : intensity;
     this.noise = makeNoise(this.seed);
@@ -183,7 +209,7 @@
     var w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return false;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var size = clamp(Math.round(w / 116), 9, 13) + this.sizeBump;
+    var size = (this.cell || clamp(Math.round(w / 116), 9, 13)) + this.sizeBump;
     // Same size as before: keep the buffers and the canvas, just re-measure the layout below
     if (w !== this.w || h !== this.h || dpr !== this.dpr || size !== this.size) {
       this.w = w;
@@ -192,7 +218,7 @@
       this.size = size;
       this.canvas.width = Math.round(w * dpr);     // this resets the context, so set the font after
       this.canvas.height = Math.round(h * dpr);
-      this.ctx.font = "400 " + size + "px " + MONO;
+      this.ctx.font = (this.cell ? "600 " : "400 ") + size + "px " + MONO;   // small cells read better bold
       this.ctx.textBaseline = "top";
       this.cw = this.ctx.measureText("M").width || size * 0.6;
       this.ch = Math.round(size * 1.3);
@@ -231,9 +257,9 @@
   // so each cell also knows whether it belongs to an accent run.
   Field.prototype.buildMask = function () {
     this.mask = null;
-    if (!this.wordFrom) return;
-    var runs = this.wordFrom.querySelectorAll("[data-ascii-run]");
-    if (!runs.length) runs = [this.wordFrom];
+    if (!this.wordFrom && !this.shapeFrom) return;
+    var runs = this.wordFrom ? this.wordFrom.querySelectorAll("[data-ascii-run]") : [];
+    if (this.wordFrom && !runs.length) runs = [this.wordFrom];
     var k = 0.5;
     var mw = Math.max(8, Math.round(this.w * k)), mh = Math.max(8, Math.round(this.h * k));
     var cv = document.createElement("canvas");
@@ -265,6 +291,16 @@
         : top + (rect.height * k + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
       g.fillStyle = run.getAttribute("data-ascii-run") === "accent" ? "rgb(255, 0, 0)" : "rgb(0, 0, 255)";
       g.fillText(text, x, y);
+    }
+
+    // A shape: the symbol's paths, centred and scaled to most of the canvas height
+    if (this.shapeFrom) {
+      var vb = (this.shapeFrom.getAttribute("viewBox") || "0 0 16 16").split(/[\s,]+/).map(Number);
+      var s = (Math.min(mw, mh) * 0.78) / Math.max(vb[2], vb[3]);
+      g.setTransform(s, 0, 0, s, (mw - vb[2] * s) / 2 - vb[0] * s, (mh - vb[3] * s) / 2 - vb[1] * s);
+      g.fillStyle = "rgb(0, 0, 255)";
+      slice(this.shapeFrom.querySelectorAll("path")).forEach(function (p) { g.fill(new Path2D(p.getAttribute("d"))); });
+      g.setTransform(1, 0, 0, 1, 0, 0);
     }
 
     var data = g.getImageData(0, 0, mw, mh).data;
@@ -299,7 +335,7 @@
     this.mask = mask;
     this.maskAccent = accent;
     this.halo = halo;
-    this.host.classList.add("has-ascii-word");
+    this.host.classList.add(this.shapeFrom ? "has-ascii-shape" : "has-ascii-word");
   };
 
   Field.prototype.bind = function () {
@@ -319,7 +355,7 @@
   };
 
   Field.prototype.busy = function () {
-    return this.lens.s > 0 || this.lens.ts > 0 || this.pts.length > 0 || this.intro < 1 ||
+    return this.lens.s > 0 || this.lens.ts > 0 || this.pts.length > 0 || this.intro < 1 || (this.scene === "wind" && scrollBoost > 0.05) ||
       (this.race && (this.race.p !== this.race.target || this.race.entry > 0));
   };
 
@@ -385,7 +421,7 @@
 
   Field.prototype.step = function (dt) {
     this.stepWake(dt);
-    this.t += dt / 1000;
+    this.t += (dt / 1000) * (this.scene === "wind" ? 1 + 0.75 * Math.min(1, scrollBoost) : 1);   // a gust tops out at 1.75x
     this.travel += (dt / 1000) * 0.3;
     this.intro = Math.min(1, this.intro + dt / 1500);
     if (this.race) this.race.update(dt, this);
@@ -402,6 +438,8 @@
     else if (this.scene === "race") this.raceScene();
     else if (this.scene === "poster") this.posterScene();
     else if (this.scene === "speaker") this.speakerScene();
+    else if (this.scene === "wind") this.wind();
+    else if (this.scene === "glyph") { /* only the shape, which post() sets from the mask */ }
     else this.contour();
     this.post();
     this.render();
@@ -463,6 +501,54 @@
           chars[i] = DOT;
           bright[i] = 0.2;
         }
+      }
+    }
+  };
+
+  /* Scene: wind streaming off a galloping rider --------------------------- */
+  // The rider gallops left, so the air streams off his back to the right (data-track names him):
+  // a comet-shaped cone of streaks that widens and thins out behind him, with dust in the gaps.
+  // Scrolling down whips it faster (scrollBoost); the pointer's wake drags it, as in every scene.
+  Field.prototype.wind = function () {
+    var cols = this.cols, rows = this.rows, cw = this.cw, ch = this.ch;
+    var n = this.noise, t = this.t, chars = this.chars, bright = this.bright, acc = this.acc;
+    var awake = this.pts.length > 0, tick = this.tick;
+    // Where the trail starts (his back) and how big it is, from the rider's box this frame,
+    // so the wind stays on him while he moves with the scroll and the canvas stays put
+    var ox = 0, oy = this.h * 0.42, len = this.w, tall = this.h;
+    if (this.trackEl) {
+      var rr = this.trackEl.getBoundingClientRect(), cb = this.canvas.getBoundingClientRect();
+      ox = rr.left - cb.left + rr.width * 0.52;
+      oy = rr.top - cb.top + rr.height * 0.42;
+      len = rr.width * 2.3;
+      tall = rr.height * 1.2;
+    }
+    var STREAK = [DASH, DASH, EQUALS, TILDE, UNDER, DASH, EQUALS];
+    for (var r = 0, i = 0; r < rows; r++) {
+      var py = (r + 0.5) * ch, yN = (py - oy) / tall;
+      if (yN < -0.6 || yN > 0.6) { i += cols; continue; }
+      for (var c = 0; c < cols; c++, i++) {
+        var px = (c + 0.5) * cw, xN = (px - ox) / len;
+        if (xN < 0 || xN > 1) continue;
+        var spread = 0.1 + 0.34 * xN;                     // the cone opens up behind the rider
+        var env = Math.exp(-(yN * yN) / (2 * spread * spread)) * smooth(0, 0.04, xN) * (1 - smooth(0.55, 1, xN));
+        if (env < 0.03) continue;
+        var u = px / 140 - t * 2.2, v = py / 18;           // long horizontal streaks drifting away from him
+        var I = 0;
+        if (awake) {
+          I = this.touch(px, py);
+          if (I > 0.003) { u -= this.fx * 0.0016 * I; v -= this.fy * 0.012 * I; }
+        }
+        var wob = (n(u * 0.35 + 4.1, v * 0.2 - t * 0.3) - 0.5) * 1.2;   // gusts bend up and down
+        var s = (n(u, v + wob) * 0.75 + n(u * 2.7 + 9.3, v * 1.6 + 2.1) * 0.25) * env + I * 0.35;
+        if (s < 0.36) {
+          if (s > 0.18 && hash(i, (tick >> 1) + ((t * 3) | 0)) < 0.05 * env) { chars[i] = DOT; bright[i] = 0.3 * env; }
+          continue;
+        }
+        var dv = n(u, v + wob + 0.18) - n(u, v + wob - 0.18);   // where a gust curls, slant it
+        chars[i] = dv > 0.22 ? BACK : dv < -0.22 ? SLASH : STREAK[(hash(c, r) * STREAK.length) | 0];
+        bright[i] = Math.min(1, 0.36 + (s - 0.36) * 2.1);
+        if (xN < 0.3 && s > 0.64 && hash(i, 7) < 0.35) acc[i] = 0.75;   // red-hot right behind him
       }
     }
   };
@@ -894,7 +980,7 @@
       }
       for (L = 0; L < bufs.length; L++) {
         if (!used[L]) continue;
-        ctx.fillStyle = STYLES[L];
+        ctx.fillStyle = this.styles[L];
         ctx.fillText(String.fromCharCode.apply(null, bufs[L]), 0, r * ch + yOff);
         bufs[L].fill(SPACE);
         used[L] = 0;
@@ -1074,6 +1160,7 @@
 
   function loop(now) {
     var dt = lastNow ? Math.min(250, now - lastNow) : 16;   // slow frames still move time on
+    scrollBoost *= Math.exp(-dt / 450);
     var any = false;
     lastNow = now;
     for (var i = 0; i < fields.length; i++) {
@@ -1132,6 +1219,13 @@
     // Entrance animations move the copy a little; re-measure the wordmark once they settle
     setTimeout(remeasureAll, 1500);
     document.addEventListener("visibilitychange", wake);
+    // Scrolling down gusts the wind: the faster the scroll, the stronger the gust
+    var lastY = window.scrollY, lastT = performance.now();
+    window.addEventListener("scroll", function () {
+      var now = performance.now(), y = window.scrollY, v = (y - lastY) / Math.max(16, now - lastT);
+      lastY = y; lastT = now;
+      if (v > 0) scrollBoost = Math.min(3, scrollBoost + v * 0.9);
+    }, { passive: true });
   }
 
   canvases.forEach(function (canvas) {
@@ -1145,8 +1239,8 @@
   // Measuring needs the faces loaded; don't wait more than a moment for them
   var fontsLoaded = document.fonts && document.fonts.load
     ? Promise.all([
-        document.fonts.load('400 13px "IBM Plex Mono"'),
-        document.fonts.load('500 48px "Inter Tight"')
+        document.fonts.load('400 13px "Geist Mono"'),
+        document.fonts.load('800 48px "Big Shoulders Display"')
       ]).catch(function () {})
     : Promise.resolve();
   Promise.race([fontsLoaded, new Promise(function (done) { setTimeout(done, 1200); })]).then(start);
