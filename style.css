@@ -212,9 +212,23 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .card-plate[data-ascii-host] { position: relative; width: 190px; height: 190px; margin: -10px 0 6px -24px; }
 /* FMT-01 as light around each Format icon: sea-glass haze above, a low fire glow rising from below, no edges */
 .card-plate[data-ascii-host]::before { content: ""; position: absolute; left: -45%; right: -45%; top: -10%; bottom: -14%; pointer-events: none;
-  background: radial-gradient(42% 30% at 50% 84%, rgba(255, 156, 80, .26), rgba(229, 56, 59, .13) 50%, transparent 100%),
-              radial-gradient(40% 44% at 50% 34%, rgba(126, 176, 166, .12), transparent 100%); }
+  background: radial-gradient(42% 26% at 50% 72%, rgba(255, 156, 80, .26), rgba(229, 56, 59, .13) 50%, transparent 100%),
+              radial-gradient(40% 32% at 50% 38%, rgba(126, 176, 166, .12), transparent 100%); }   /* both stay inside the box: no straight edges */
 .plate-ico { position: absolute; inset: 28px; width: auto; height: auto; fill: currentColor; color: var(--accent-hi); shape-rendering: crispEdges; }
+/* Format, ranked by importance and selectivity: papers lead a full row, posters come second, lightning talks are smallest */
+.formats { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px 40px; align-items: end; }
+.formats .fmt-1 { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: clamp(32px, 5vw, 72px); }
+.formats .fmt-1 .card-plate { width: 280px; height: 280px; margin: -20px 0 -20px -30px; }
+.formats .fmt-1 h3 { font-size: clamp(48px, 5.6vw, 84px); line-height: .9; }
+.formats .fmt-1 .card-body p { max-width: 44ch; font-size: clamp(18px, 1.5vw, 21px); }
+.formats .fmt-1 .note-ieee { font-size: 16px; }
+.formats .fmt-2 h3 { font-size: clamp(34px, 3.4vw, 50px); }
+.formats .fmt-2 .card-body p { font-size: 17px; }
+.formats .fmt-3 .card-plate { width: 130px; height: 130px; margin: 0 0 0 -16px; }
+.formats .fmt-3 h3 { font-size: clamp(26px, 2.2vw, 32px); }
+.formats .fmt-3 .card-body p { font-size: 15px; color: var(--text-2); }
+.formats .fmt-2 .card-plate::before { opacity: .7; }
+.formats .fmt-3 .card-plate::before { opacity: .4; }
 /* the characters get room beyond the icon (data-shape-scale keeps the icon its size) and fade out toward the edge, never cut off */
 .plate-ascii { position: absolute; inset: -40px; z-index: 1; width: calc(100% + 80px); height: calc(100% + 80px);
   -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); }
@@ -467,6 +481,8 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   .split > h2, .split > .split-head { position: static; }
   .split, .sec-head, #mission, .impact-group { grid-template-columns: minmax(0, 1fr); }
   .cards, .cards-2 { grid-template-columns: minmax(0, 1fr); }
+  .formats .fmt-1 { grid-template-columns: minmax(0, 1fr); }
+  .formats .fmt-1 .card-plate { width: 220px; height: 220px; margin: -10px 0 4px -24px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       body > footer { grid-template-columns: 1fr 1fr; }
   body > footer > p:first-child { grid-column: 1 / -1; grid-row: 1; margin-bottom: 40px; }
