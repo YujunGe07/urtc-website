@@ -156,6 +156,13 @@ SKY_INNER = r'''
 # A huge planet in the upper-left sky, behind the far range: lit red on the side facing the fire in the valley,
 # a cool night side, faint bands. It sits between the sky and the far range in the "back" image.
 PX, PY, PR = 760, 420, 380   # upper left
+RX, RY, TILT = PR * 1.75, PR * 0.36, -16   # the ring: radii and tilt (degrees)
+_BANDS = "".join(
+    f'<ellipse rx="{RX * k:.1f}" ry="{RY * k:.1f}" fill="none" stroke="{s}" stroke-opacity="{o}" stroke-width="{w}"/>'
+    for k, s, o, w in ((1.0, "#E8794E", ".2", 34), (1.04, "url(#ring-g)", ".45", 2), (0.97, "url(#ring-g)", ".85", 5),
+                       (0.9, "url(#ring-g)", ".55", 10), (0.82, "url(#ring-g)", ".4", 4), (0.76, "#C9A08A", ".22", 2)))
+RING_BACK = f'<g transform="translate({PX} {PY}) rotate({TILT})" filter="url(#ring-soft)">{_BANDS}</g>'
+RING_FRONT = f'<g transform="translate({PX} {PY}) rotate({TILT})" filter="url(#ring-soft)" clip-path="url(#ring-front)">{_BANDS}</g>'
 PLANET = f"""
 <defs>
   <radialGradient id="pl-body" cx=".7" cy=".8" r=".95">
@@ -166,8 +173,16 @@ PLANET = f"""
   <clipPath id="pl-clip"><circle cx="{PX}" cy="{PY}" r="{PR}"/></clipPath>
   <filter id="pl-b40" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
   <filter id="pl-b5" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="ring-soft" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="1.4"/></filter>
+  <!-- lit from the fire: dim on the far (left) side of the ring, bright on the near (right) side -->
+  <linearGradient id="ring-g" gradientUnits="userSpaceOnUse" x1="{-RX}" y1="0" x2="{RX}" y2="0">
+    <stop offset="0" stop-color="#8C5A50"/><stop offset=".55" stop-color="#E8B896"/><stop offset="1" stop-color="#FFE0C6"/>
+  </linearGradient>
+  <!-- the half of the ring nearer the viewer (below its long axis) passes in front of the planet -->
+  <clipPath id="ring-front"><rect x="{-RX * 1.2}" y="0" width="{RX * 2.4}" height="{RY * 1.6}"/></clipPath>
 </defs>
 <circle cx="{PX}" cy="{PY}" r="{PR + 40}" fill="#E8492E" opacity=".28" filter="url(#pl-b40)"/>
+{RING_BACK}
 <circle cx="{PX}" cy="{PY}" r="{PR}" fill="url(#pl-body)"/>
 <g clip-path="url(#pl-clip)" fill="none" filter="url(#pl-b5)">
   <path d="M{PX - PR} {PY - 120} C{PX - 200} {PY - 150} {PX + 200} {PY - 160} {PX + PR} {PY - 130}" stroke="#FFB08A" stroke-opacity=".14" stroke-width="22"/>
@@ -177,6 +192,7 @@ PLANET = f"""
 </g>
 <circle cx="{PX}" cy="{PY}" r="{PR}" fill="url(#pl-night)"/>
 <path d="M{PX + PR * 0.96} {PY + PR * 0.28} A{PR} {PR} 0 0 1 {PX - PR * 0.28} {PY + PR * 0.96}" fill="none" stroke="#FFC6A0" stroke-opacity=".7" stroke-width="3" filter="url(#pl-b5)"/>
+{RING_FRONT}
 """
 # the planet goes in after the sky's fire glow and before the light rays
 _FIRE = '<rect width="2400" height="1000" fill="url(#hx-fire)" style="mix-blend-mode:screen"/>'
