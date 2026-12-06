@@ -165,7 +165,6 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .rows > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 6px 32px; padding: 24px 0; border-top: 1px solid var(--line); }
 .rows dt { display: flex; align-items: center; gap: 14px; align-self: start; padding-top: 2px; font: 500 12.5px/1.3 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--title); }
 .rows dd { margin: 0; }
-.faq-note { margin: 20px 0 28px; font-size: 15px; color: var(--text-2); }
 /* The event's headline date wears FMT-01's teal-to-fire gradient, sparingly: once per page (the hero, the FAQ's When,
    the conference date on the call for research), plus the homepage's closing call to submit, which fills with it. Left to right on small text, top to bottom on big type. Put it on a
    span around the words (not a block), so it hugs the text. */
@@ -500,6 +499,7 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
 .has-reveal .rv.is-in { opacity: 1; transform: none; }
 .has-reveal .wd { opacity: .12; transition: opacity .85s cubic-bezier(.16, 1, .3, 1); }
 .has-reveal .wd.is-lit { opacity: 1; }
+.rv-now .wd { transition: none !important; }   /* titles on screen as the page opens start lit */
 
 /* ---------- custom cursor (cursor.js, mouse only): a dot that is absorbed into anything clickable ---------- */
 .has-cursor, .has-cursor * { cursor: none !important; }

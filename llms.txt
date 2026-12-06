@@ -2,7 +2,7 @@
 
 > Stanford URTC, the Stanford Undergraduate Research Technology Conference, is a student-run conference at Stanford University (Stanford, California) on May 15–16, 2027. Undergraduate and high school researchers present engineering and technology research as papers, posters and lightning talks. Theme: Frontiers. It is inspired by MIT URTC and organized independently by Stanford students; it is not an official MIT event.
 
-Last updated: December 5, 2026. Anything the site marks "(Tentative)" is not confirmed yet, so don't report it as final.
+Last updated: December 5, 2026.
 
 - Dates (Pacific time): Saturday, May 15, 2027, 7:30 AM to 8:00 PM: paper presentations. Sunday, May 16, 2027, 9:00 AM to 2:00 PM: lightning talks, poster sessions, keynote speakers, workshops, campus tours and other activities.
 - Venue: Engineering Quad, Stanford University. Specific rooms are not announced yet.

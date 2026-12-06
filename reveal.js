@@ -1,7 +1,8 @@
 /* Stanford URTC: text appears as you scroll (as on the first version of the site).
    Section titles and statements light up word by word as they move up the screen; everything else in a
    section (paragraphs, list items, columns, logos) fades and rises in as it arrives, a beat apart.
-   The hero and footer keep their own motion. With JS off or "reduce motion" on, everything is simply there. */
+   The hero and footer keep their own motion. With JS off or "reduce motion" on, everything is simply there, and so is
+   whatever is already on screen when a page opens. */
 (function () {
   "use strict";
   if (!window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -48,6 +49,10 @@
     Array.prototype.slice.call(s.children).forEach(function (k) { collect(k, 0); });
   });
 
+  // Whatever is already on screen when the page opens (or reopens partway down) is simply there: only what you scroll to
+  // fades in, so no page starts with an animation half done
+  var vh0 = window.innerHeight;
+  rise = rise.filter(function (el) { return el.getBoundingClientRect().top > vh0; });
   rise.forEach(function (el) { el.classList.add("rv"); });
   var queue = [], flushing = false;
   var io = new IntersectionObserver(function (entries) {
@@ -77,7 +82,9 @@
   document.querySelectorAll(WORDS).forEach(function (el) {
     if (el.closest(".hero")) return;
     var words = splitWords(el);
-    if (words.length) lit.push({ el: el, words: words });
+    if (!words.length) return;
+    if (el.getBoundingClientRect().top < vh0) words.forEach(function (w) { w.classList.add("is-lit"); });   // on screen as the page opens: lit already
+    else lit.push({ el: el, words: words });
   });
   var ticking = false;
   function update() {
@@ -92,5 +99,9 @@
   }
   addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener("resize", update);
+  // titles already on screen start lit, without fading up
+  var root = document.documentElement;
+  root.classList.add("rv-now");
   update();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove("rv-now"); }); });
 })();
