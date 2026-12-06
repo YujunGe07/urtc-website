@@ -2,8 +2,8 @@
    A small white drop trails the pointer, and every control is a shape it can be absorbed into, like water.
    The drop and the controls' borders are drawn as liquid (metaballs): as the drop nears a button, a bead swells
    out of the button's border toward it and the two join with a smooth neck, the way two droplets meet. On contact
-   the drop slides through the border and is gone, and the button gulps; inside, the button leans after the
-   pointer. Pull away and the drop draws back out through the border until the neck pinches off.
+   the drop slides through the border and the button gulps; inside, the drop carries on as a soft light under the
+   button's surface, so you can still see where you're pointing, and the button leans after it. Pull away and the drop draws back out through the border until the neck pinches off.
    Links inside running text simply take the drop and go bold.
    Touch and pen keep their own behaviour; with JS off the normal cursor stays (CSS keys off .has-cursor). */
 (function () {
@@ -18,6 +18,7 @@
   var BREAK = 24;      // how far past a button's edge the pointer can pull before the drop draws back out (px)
   var DROP = 5;        // the drop's radius (px)
   var BEAD = 9;        // the largest the bead on a border grows (px)
+  var GLOW = 18;       // inside a control the drop becomes a soft light this wide (radius, px)
   var SPRING = "transform .55s cubic-bezier(.3, 1.6, .5, 1)";
 
   // The drop is drawn in a small canvas that travels with it, big enough to reach a nearby border
@@ -41,6 +42,7 @@
   var nx = 0, ny = 0, tnx = 0, tny = 0;   // how far the moving control leans: now, and where it's heading
   var r0 = DROP, r0t = DROP, r1 = 0, r1t = 0;   // the drop's and the bead's radius: now and target
   var bead = null, edge = null;           // the shape the bead sits on ({l, t, w, h, rad}), and the bead's place on it
+  var gx = -100, gy = -100, ga = 0, gat = 0, lit = null;   // the light inside a control: where, how bright (now and target), and which control
 
   function clamp(v, a) { return v < -a ? -a : v > a ? a : v; }
   function sm(a, b, v) { var t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
@@ -105,12 +107,13 @@
   function update() {
     var hit = document.elementFromPoint(px, py), t = hit && hit.closest ? hit.closest(SEL) : null;
     if (host && t && t !== host) release();   // straight onto a neighbouring control: hand over at once
-    tx = px; ty = py; r0t = down ? DROP * 0.8 : DROP; r1t = 0; tnx = tny = 0;
+    tx = px; ty = py; r0t = down ? DROP * 0.8 : DROP; r1t = 0; tnx = tny = 0; gat = 0;
     if (host) {
       var r = rest(host);
       var outX = Math.max(r.l - px, 0, px - r.l - r.w), outY = Math.max(r.t - py, 0, py - r.t - r.h);
       if (!host.isConnected || Math.sqrt(outX * outX + outY * outY) > BREAK) release();
       else {
+        gat = down ? 0.7 : 1; lit = host;
         if (!still) {
           tnx = clamp((px - r.l - r.w / 2) * (r.w > 360 ? 0.02 : 0.12), 6);   // wide rows barely move sideways
           tny = clamp((py - r.t - r.h / 2) * 0.18, 4);
@@ -162,7 +165,7 @@
     }
     x0 = Math.max(0, Math.floor(x0 * DPR)); y0 = Math.max(0, Math.floor(y0 * DPR));
     x1 = Math.min(cv.width, Math.ceil(x1 * DPR)); y1 = Math.min(cv.height, Math.ceil(y1 * DPR));
-    if (x1 <= x0 || y1 <= y0) return;
+    if (x1 <= x0 || y1 <= y0) { light(); return; }
     var w = x1 - x0, h = y1 - y0, img = g.createImageData(w, h), p = img.data, o = 0, n = balls.length;
     for (var j = 0; j < h; j++) {
       var qy = (y0 + j + 0.5) / DPR;
@@ -182,6 +185,28 @@
       }
     }
     g.putImageData(img, x0, y0);
+    light();
+  }
+  // The drop inside a control: a soft light under its surface that follows the pointer, kept inside the control's shape
+  function light() {
+    if (ga < 0.01) return;
+    var cx = gx - x + S / 2, cy = gy - y + S / 2;
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    g.save();
+    if (lit && lit.matches(SHAPED)) {   // still the control it was in while it fades on the way out
+      var s = shape(lit);
+      g.beginPath();
+      if (g.roundRect) g.roundRect(s.l - x + S / 2, s.t - y + S / 2, s.w, s.h, s.rad); else g.rect(s.l - x + S / 2, s.t - y + S / 2, s.w, s.h);
+      g.clip();
+    }
+    var gr = g.createRadialGradient(cx, cy, 0, cx, cy, GLOW);
+    gr.addColorStop(0, "rgba(255,255,255," + 0.55 * ga + ")");   // a brighter centre marks the exact spot
+    gr.addColorStop(0.15, "rgba(255,255,255," + 0.38 * ga + ")");
+    gr.addColorStop(0.45, "rgba(255,255,255," + 0.14 * ga + ")");
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr;
+    g.fillRect(cx - GLOW, cy - GLOW, GLOW * 2, GLOW * 2);
+    g.restore();
   }
 
   function frame() {
@@ -189,6 +214,9 @@
     x += (tx - x) * k; y += (ty - y) * k;
     r0 += (r0t - r0) * (reduce ? 1 : 0.25);
     r1 += (r1t - r1) * (reduce ? 1 : 0.2);
+    if (ga < 0.01) { gx = px; gy = py; }   // the light starts right under the pointer
+    gx += (px - gx) * k; gy += (py - gy) * k;
+    ga += (gat - ga) * (reduce ? 1 : 0.18);
     if (r1 < 0.15 && r1t === 0 && !host) bead = null;
     el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
     if (mover) {
@@ -198,7 +226,8 @@
     if (bead && (host || near)) { bead = shape(host || near); edge = border(bead, host ? px : x, host ? py : y); }   // follow the lean
     draw();
     var busy = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tnx - nx) + Math.abs(tny - ny) > 0.3 ||
-      Math.abs(r0t - r0) > 0.05 || Math.abs(r1t - r1) > 0.05 || (bead && r1 > 0.15 && r1t === 0);
+      Math.abs(r0t - r0) > 0.05 || Math.abs(r1t - r1) > 0.05 || (bead && r1 > 0.15 && r1t === 0) ||
+      Math.abs(gat - ga) > 0.01 || (ga > 0.01 && Math.abs(px - gx) + Math.abs(py - gy) > 0.3);
     raf = busy ? requestAnimationFrame(frame) : 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
@@ -210,7 +239,7 @@
     if (arriving) { x = tx = px; y = ty = py; }   // appear under the pointer, don't sweep in from the corner
     el.classList.add("is-on");
     update();
-    if (arriving) { x = tx; y = ty; r0 = r0t; arriving = false; }   // already inside it: no gulp, no drop sinking in
+    if (arriving) { x = tx; y = ty; r0 = r0t; gx = px; gy = py; ga = gat; arriving = false; }   // already inside it: no gulp, no drop sinking in
     kick();
   }, { passive: true });
   // Scrolling moves the page under a still pointer: absorb into, or draw back out of, whatever is now under it
@@ -221,6 +250,6 @@
   document.documentElement.addEventListener("mouseleave", function () {
     el.classList.remove("is-on");
     if (host) release();
-    near = null; letGo(mover); mover = null;
+    gat = 0; near = null; letGo(mover); mover = null;
   });
 })();

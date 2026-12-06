@@ -12,13 +12,13 @@ Last updated: December 5, 2026. Anything the site marks "(Tentative)" is not con
 - Six tracks: Intelligence; Embodied AI; Hardware & Architecture; Secure Systems; Science, Health & Climate; Human-Centered AI.
 - Call for research: dates are not set yet. Submissions will go through Microsoft CMT once it opens. To hear first, join the interest list: https://docs.google.com/forms/d/e/1FAIpQLSdKEIcE6pOFHyZjhuVtExWa-aChYrIekIb4XzzsA6sqv63Jvg/viewform
 - Sponsors: Jane Street, MathWorks, PCBWay, CircuitMess, Tender Greens, Asian Box.
-- Contact: yujunge@stanford.edu (Yujun Amy Ge, Conference Chair).
+- Contact: stanfordurtc@gmail.com.
 
 ## Pages
 
 - [Home](https://yujunge07.github.io/urtc-website/): overview, numbers at a glance, sponsors, presentation formats, the six tracks, dates and venue
 - [Call for Research](https://yujunge07.github.io/urtc-website/submit.html): key dates, eligibility, formats, review and originality, what happens at the conference
-- [About](https://yujunge07.github.io/urtc-website/about.html): mission, what URTC is, the board, impact, relation to MIT URTC, organizers, FAQ
+- [About](https://yujunge07.github.io/urtc-website/about.html): mission, what URTC is, the board, impact, FAQ
 - [Sponsors](https://yujunge07.github.io/urtc-website/sponsors.html): current sponsors, how sponsorship works, packages
 - [Volunteer](https://yujunge07.github.io/urtc-website/volunteer.html): volunteer roles and how to sign up
 - [Contact](https://yujunge07.github.io/urtc-website/contact.html): how to reach the organizing team

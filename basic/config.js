@@ -11,8 +11,8 @@ window.URTC_CONFIG = {
   teamApplicationUrl: "",   // organizing team is full; applications closed
 
   // Public email addresses. Shown as text and used for mailto: links.
-  contactEmail: "yujunge@stanford.edu",
-  sponsorEmail: "yujunge@stanford.edu",
+  contactEmail: "stanfordurtc@gmail.com",
+  sponsorEmail: "stanfordurtc@gmail.com",
 
   // Paper submission portal (Microsoft CMT). Add once the call for papers opens.
   cmtPortalUrl: ""

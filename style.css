@@ -92,11 +92,6 @@ main h2::before {
 
 /* icons: one 16x16 pixel grid (sprite in each page) */
 
-/* grain: an element owns a gradient, ::after lays noise over it */
-.grain { position: relative; isolation: isolate; overflow: hidden; }
-.grain::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--noise) 0 0 / 200px; mix-blend-mode: overlay; opacity: .55; }
-.grain > * { position: relative; z-index: 1; }
-:where(main > section.grain) { background-color: var(--bg); } /* the grain overlay needs something opaque to blend into */
 
 /* ---------- skip link ---------- */
 body > a[href="#main"] { position: absolute; left: 12px; top: -100px; z-index: 100; padding: 12px 18px; border-radius: 8px; background: var(--accent-hi); color: var(--ink); font-weight: 700; text-decoration: none; }
