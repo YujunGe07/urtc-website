@@ -171,8 +171,7 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .sec-cta { margin: 40px 0 0; }
 
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(32px, 6vw, 96px); align-items: start; }
-.split > h2, .split > .split-head { margin: 0; position: sticky; top: calc(var(--header-h) + 40px); }
-.split-head > p { max-width: 40ch; margin-top: 26px; color: var(--text-2); }
+.split > h2 { margin: 0; position: sticky; top: calc(var(--header-h) + 40px); }
 .prose { max-width: 64ch; }
 .prose .lead { font-size: clamp(20px, 1.8vw, 24px); line-height: 1.45; color: var(--title); }
 .prose h3 { margin: 48px 0 14px; }
@@ -203,7 +202,6 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 
 /* ---------- card groups: plain columns under a rule, no boxes ---------- */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 36px; margin: 0; padding: 0; list-style: none; }
-.cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .card { display: flex; flex-direction: column; padding-top: 22px; border-top: 1px solid; border-image: var(--fmt-line) 1; }
 /* the decorative plates are gone; only the Format icons stay, drawn in characters (ascii.js glyph scene) with the SVG as the no-JS fallback */
 .card-plate:not([data-ascii-host]):not(.photo), .plate-tag, .plate-meta, .plate-haze { display: none; }
@@ -287,19 +285,6 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 
 /* ---------- sponsors ---------- */
 
-/* ---------- roadmap / program: timeline rows ---------- */
-.roadmap { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
-.roadmap li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2fr); gap: 8px 40px; align-items: baseline; padding: 28px 0; border-top: 1px solid var(--line); }
-.roadmap h3 { font-size: clamp(26px, 2.2vw, 30px); }
-.roadmap li > p { margin: 0; color: var(--text-2); }
-.status { justify-self: end; display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
-.roadmap li > .status { color: var(--text-2); }
-.status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
-.roadmap li > .status.is-open { color: var(--accent-hi); }
-.status.is-open::before { background: var(--accent); box-shadow: 0 0 8px var(--accent), 0 0 18px rgba(229, 56, 59, .6); }
-.roadmap li > .status.is-done { color: var(--ieee-hi); }
-.status.is-done::before { background: var(--ieee-hi); box-shadow: 0 0 8px rgba(90, 184, 238, .7); }
-.program li { grid-template-columns: 32px minmax(0, 2fr) minmax(0, 3fr); }
 
 /* ---------- FAQ ---------- */
 .faq { margin-top: 48px; }
@@ -483,8 +468,6 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rows-3 > div { grid-template-columns: 170px minmax(0, 1fr); }
   .rows-3 dd + dd { grid-column: 2; }
-  .roadmap li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-  .roadmap li > .status { grid-column: 2; justify-self: start; }
 }
 @media (max-width: 900px) {
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -493,9 +476,9 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   body > header nav a { padding: 0 10px; }
   body > header nav li:last-child { flex: 1 1 100%; margin-top: 6px; padding: 0 10px; }
   body > header nav li:last-child a { width: 100%; margin: 0; }
-  .split > h2, .split > .split-head { position: static; }
+  .split > h2 { position: static; }
   .split, .sec-head, #mission, .impact-group { grid-template-columns: minmax(0, 1fr); }
-  .cards, .cards-2 { grid-template-columns: minmax(0, 1fr); }
+  .cards { grid-template-columns: minmax(0, 1fr); }
   .formats .card { grid-column: 1 / -1; }
   .formats .fmt-1 { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .formats .fmt-1 .card-plate { width: 200px; height: 200px; margin: -14px 0 4px -14px; }
@@ -523,8 +506,6 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   .tracks li { display: grid; grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
   .tracks p { margin-top: 10px; }
   .numbered { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .roadmap li, .program li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 22px 0; }
-  .roadmap li > .status { grid-column: 1; margin-top: 6px; }
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .board .card-body { padding-top: 12px; }
   .board h3 { font-size: 22px; }
