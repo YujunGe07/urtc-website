@@ -37,7 +37,7 @@
   var shapes = Array.prototype.slice.call(document.querySelectorAll(SHAPED));
 
   var x = -100, y = -100, tx = -100, ty = -100, px = -100, py = -100, raf = 0;
-  var host = null, near = null, mover = null, still = false, down = false;
+  var host = null, near = null, mover = null, still = false, down = false, arriving = false;
   var nx = 0, ny = 0, tnx = 0, tny = 0;   // how far the moving control leans: now, and where it's heading
   var r0 = DROP, r0t = DROP, r1 = 0, r1t = 0;   // the drop's and the bead's radius: now and target
   var bead = null, edge = null;           // the shape the bead sits on ({l, t, w, h, rad}), and the bead's place on it
@@ -92,7 +92,7 @@
     still = reduce || !shaped || getComputedStyle(t).display === "inline";
     if (still) { letGo(mover); mover = null; } else grab(t);
     t.classList.add(shaped ? "is-absorbed" : "is-absorbed-text");
-    if (shaped && !reduce) { t.classList.remove("is-gulp"); void t.offsetWidth; t.classList.add("is-gulp"); }
+    if (shaped && !reduce && !arriving) { t.classList.remove("is-gulp"); void t.offsetWidth; t.classList.add("is-gulp"); }
   }
   function release() {
     var t = host;
@@ -206,9 +206,11 @@
   addEventListener("pointermove", function (e) {
     if (e.pointerType && e.pointerType !== "mouse") return;
     px = e.clientX; py = e.clientY;
-    if (x < -50) { x = tx = px; y = ty = py; }   // appear under the pointer, don't sweep in from the corner
+    arriving = x < -50;   // first move on this page: the pointer may already sit on a button (the one just clicked)
+    if (arriving) { x = tx = px; y = ty = py; }   // appear under the pointer, don't sweep in from the corner
     el.classList.add("is-on");
     update();
+    if (arriving) { x = tx; y = ty; r0 = r0t; arriving = false; }   // already inside it: no gulp, no drop sinking in
     kick();
   }, { passive: true });
   // Scrolling moves the page under a still pointer: absorb into, or draw back out of, whatever is now under it
