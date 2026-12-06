@@ -6,7 +6,7 @@ Facts on this site are current as of the date of the last update. Anything the s
 
 - Dates: Saturday, May 15 and Sunday, May 16, 2027. Saturday: paper presentations. Sunday: keynote speakers, workshops, campus tours and other activities.
 - Venue: Engineering Quad, Stanford University. Specific rooms are not announced yet.
-- Attendance: about 150 people in person and about 50 virtually. Presentations take place in person.
+- Attendance: about 250 attendees. Presentations take place in person; about 50 attendees can join virtually.
 - Ways to present: paper presentations (a seven-minute talk plus questions), poster sessions, and lightning talks. Accepted papers presented at Stanford URTC will be published in IEEE Xplore. Every presenter gets written feedback from the technical chairs.
 - Who can present: full-time undergraduates (any format); high school students in faculty-mentored or university research (any format); other high school students (posters and lightning talks only).
 - Six tracks: Intelligence; Embodied AI; Hardware & Architecture; Secure Systems; Science, Health & Climate; Human-Centered AI.
