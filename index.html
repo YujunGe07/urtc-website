@@ -86,7 +86,6 @@
   <script src="tracks.js" defer></script>
 </head>
 <body class="home">
-  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-scroll" viewBox="0 0 16 16"><path d="M3 1h11v1h-11zM2 2h1v1h-1zM4 2h1v1h-1zM13 2h1v1h-1zM2 3h3v1h-3zM13 3h1v1h-1zM4 4h1v1h-1zM6 4h6v1h-6zM13 4h1v1h-1zM4 5h1v1h-1zM13 5h1v1h-1zM4 6h1v1h-1zM6 6h5v1h-5zM13 6h1v1h-1zM4 7h1v1h-1zM13 7h1v1h-1zM4 8h1v1h-1zM6 8h6v1h-6zM13 8h1v1h-1zM4 9h1v1h-1zM13 9h1v1h-1zM4 10h1v1h-1zM6 10h3v1h-3zM13 10h1v1h-1zM4 11h1v1h-1zM13 11h3v1h-3zM4 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM4 13h11v1h-11z"/></symbol><symbol id="i-bolt" viewBox="0 0 16 16"><path d="M9 0h4v1h-4zM8 1h4v1h-4zM7 2h4v1h-4zM6 3h4v1h-4zM5 4h4v1h-4zM4 5h10v1h-10zM3 6h10v1h-10zM8 7h4v1h-4zM7 8h4v1h-4zM6 9h4v1h-4zM5 10h3v1h-3zM4 11h2v1h-2zM3 12h1v1h-1z"/></symbol><symbol id="i-easel" viewBox="0 0 16 16"><path d="M7 0h2v1h-2zM2 1h12v1h-12zM2 2h1v1h-1zM13 2h1v1h-1zM2 3h1v1h-1zM10 3h2v1h-2zM13 3h1v1h-1zM2 4h1v1h-1zM10 4h2v1h-2zM13 4h1v1h-1zM2 5h1v1h-1zM7 5h2v1h-2zM10 5h2v1h-2zM13 5h1v1h-1zM2 6h1v1h-1zM4 6h2v1h-2zM7 6h2v1h-2zM10 6h2v1h-2zM13 6h1v1h-1zM2 7h1v1h-1zM4 7h2v1h-2zM7 7h2v1h-2zM10 7h2v1h-2zM13 7h1v1h-1zM2 8h12v1h-12zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h1v1h-1zM3 10h1v1h-1zM7 10h2v1h-2zM12 10h1v1h-1zM3 11h1v1h-1zM7 11h2v1h-2zM12 11h1v1h-1zM2 12h1v1h-1zM7 12h2v1h-2zM13 12h1v1h-1zM2 13h1v1h-1zM13 13h1v1h-1zM1 14h1v1h-1zM14 14h1v1h-1z"/></symbol></svg>
   <a href="#main">Skip to content</a>
 
   <!-- HEADER (same on every page; put aria-current="page" on the active link) -->
@@ -136,16 +135,11 @@
         </div>
       </div>
     </section>
-    <section id="big-picture" class="glance" aria-labelledby="big-picture-title">
+    <section id="big-picture" aria-labelledby="big-picture-title">
       <div class="sec-head">
         <h2 id="big-picture-title">At a glance</h2>
       </div>
-      <dl class="stats">
-        <div><dt>Days at Stanford University, Saturday and Sunday, May 15 and 16, 2027</dt><dd>2</dd></div>
-        <div><dt>Attendees, mostly undergraduates plus mentored high school researchers</dt><dd>250</dd></div>
-        <div><dt>Ways to present: papers, posters and lightning talks</dt><dd>3</dd></div>
-        <div><dt>Core research tracks</dt><dd>6</dd></div>
-      </dl>
+      <p class="statement">Over <strong>2</strong> days at Stanford University, about <strong>250</strong> attendees, mostly undergraduates and mentored high school researchers, share their work through <strong>3</strong> formats across <strong>6</strong> core research tracks.</p>
     </section>
 
     <!-- SPONSORS (same list as sponsors.html#our-sponsors; update both) -->
@@ -170,38 +164,34 @@
         <h2 id="format-title">Format</h2>
         <p>Three ways to share your work. Lead with a full paper, or share focused work through a poster session or lightning talk.</p>
       </div>
-      <!-- Ranked: papers lead, then posters, then lightning talks (importance and selectivity), shown by size -->
+      <!-- Ranked: papers lead, then posters, then lightning talks (importance and selectivity), shown by tile and icon size.
+           The icons are drawn like the track icons (same .track-ico style). -->
       <ul class="cards formats">
         <li class="card fmt-1">
-          <div class="card-plate p-paper" aria-hidden="true" data-ascii-host>
-            <svg class="plate-ico"><use href="#i-scroll"/></svg><canvas class="plate-ascii" data-ascii="glyph" data-shape-scale="0.55" data-shape-from="#i-scroll" data-cell="7"></canvas>
-          </div>
           <div class="card-body">
+            <svg class="track-ico" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="100" d="M13 6 H29 L37 14 V42 H13 Z"/><path pathLength="100" d="M29 6 V14 H37"/><line class="hi" pathLength="100" x1="18" y1="21" x2="32" y2="21"/><line pathLength="100" x1="18" y1="27" x2="32" y2="27"/><line pathLength="100" x1="18" y1="33" x2="27" y2="33"/></svg>
             <h3>Paper presentations</h3>
             <p>Present a full research paper in a seven-minute talk, followed by questions from the audience.</p>
             <p class="note-ieee"><span>Accepted papers presented at Stanford URTC will be published in IEEE Xplore.</span></p>
           </div>
         </li>
         <li class="card fmt-2">
-          <div class="card-plate p-poster" aria-hidden="true" data-ascii-host>
-            <svg class="plate-ico"><use href="#i-easel"/></svg><canvas class="plate-ascii" data-ascii="glyph" data-shape-scale="0.55" data-shape-from="#i-easel" data-cell="7"></canvas>
-          </div>
           <div class="card-body">
+            <svg class="track-ico" viewBox="0 0 48 48" aria-hidden="true"><rect pathLength="100" x="9" y="8" width="30" height="21" rx="1.5"/><line pathLength="100" x1="17" y1="29" x2="12" y2="42"/><line pathLength="100" x1="31" y1="29" x2="36" y2="42"/><line pathLength="100" x1="24" y1="29" x2="24" y2="38"/><path class="hi" pathLength="100" d="M14 24 L20 18 L25 21 L32 14"/><circle class="dot hi" pathLength="100" cx="32" cy="14" r="2.2"/></svg>
             <h3>Poster sessions</h3>
             <p>On Saturday, researchers stand with their work, explain it one-on-one, and talk with peers, judges and visitors in an open hall.</p>
           </div>
         </li>
         <li class="card fmt-3">
-          <div class="card-plate p-bolt" aria-hidden="true" data-ascii-host>
-            <svg class="plate-ico"><use href="#i-bolt"/></svg><canvas class="plate-ascii" data-ascii="glyph" data-shape-scale="0.55" data-shape-from="#i-bolt" data-cell="7"></canvas>
-          </div>
           <div class="card-body">
+            <svg class="track-ico" viewBox="0 0 48 48" aria-hidden="true"><circle pathLength="100" cx="24" cy="27" r="14"/><line pathLength="100" x1="24" y1="9" x2="24" y2="13"/><line pathLength="100" x1="20" y1="7" x2="28" y2="7"/><line pathLength="100" x1="34.5" y1="15.5" x2="37" y2="13"/><path class="hi" pathLength="100" d="M26 17 L19 29 H24.5 L22 37 L29.5 25 H24 Z"/></svg>
             <h3>Lightning talks</h3>
             <p>Very short talks, good for early results, works in progress, or a single striking finding.</p>
           </div>
         </li>
         <li class="card fmt-sun">
           <div class="card-body">
+            <svg class="track-ico" viewBox="0 0 48 48" aria-hidden="true"><rect pathLength="100" x="18.5" y="6" width="11" height="19" rx="5.5"/><path pathLength="100" d="M13 20 C13 27 18 31 24 31 C30 31 35 27 35 20"/><line pathLength="100" x1="24" y1="31" x2="24" y2="38"/><line pathLength="100" x1="17" y1="38" x2="31" y2="38"/><path class="hi" pathLength="100" d="M39.5 11 Q42.5 15.5 39.5 20"/><path class="hi" pathLength="100" d="M8.5 11 Q5.5 15.5 8.5 20"/></svg>
             <p class="fmt-day">Sunday</p>
             <h3>Keynote speakers</h3>
             <p>Big ideas from researchers working at the edge of their fields.</p>
@@ -209,6 +199,7 @@
         </li>
         <li class="card fmt-sun">
           <div class="card-body">
+            <svg class="track-ico" viewBox="0 0 48 48" aria-hidden="true"><rect pathLength="100" x="10" y="11" width="28" height="19" rx="2"/><path pathLength="100" d="M6 34 H42 L39.5 38 H8.5 Z"/><path class="hi" pathLength="100" d="M20 16.5 L16 20.5 L20 24.5"/><path class="hi" pathLength="100" d="M28 16.5 L32 20.5 L28 24.5"/><line pathLength="100" x1="25.5" y1="15.5" x2="22.5" y2="25.5"/></svg>
             <p class="fmt-day">Sunday</p>
             <h3>Workshops</h3>
             <p>Interactive sessions for learning new tools, methods and perspectives.</p>
@@ -216,6 +207,7 @@
         </li>
         <li class="card fmt-sun">
           <div class="card-body">
+            <svg class="track-ico" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="100" d="M24 33 C24 33 14 24 14 17 A10 10 0 0 1 34 17 C34 24 24 33 24 33 Z"/><circle class="dot hi" pathLength="100" cx="24" cy="17" r="3.4"/><path pathLength="100" d="M8 41 C14 37 19 43 25 40 C31 37 35 37 40 39"/></svg>
             <p class="fmt-day">Sunday</p>
             <h3>Campus tours &amp; more</h3>
             <p>Spaces to meet peers, explore Stanford and experience the research community.</p>

@@ -6,17 +6,10 @@
 
    Scenes (the original site's terrain, contour, race, poster and speaker scenes are gone; see branch v1)
      wind      Air streaming off a galloping rider; scrolling down whips it faster
-     glyph     Just the shape from data-shape-from, set in characters (the Format card icons)
 
    Canvas attributes
      data-seed="23"          Any number gives a different landscape
-     data-word-from="#id"    Set that element's text in characters, exactly where it sits.
-                             Its [data-ascii-run] children are drawn one by one, each in its
-                             own font; data-ascii-run="accent" runs are drawn in cardinal.
-                             The host gets .has-ascii-word, so CSS can hide the real text.
      data-intensity="0.7"    Overall brightness, 0–1
-     data-shape-from="#id"   An SVG <symbol> whose paths are set in characters, centred (glyph scene)
-    data-shape-scale="0.78" How much of the canvas the shape spans (leave room around it for the wake to fade)
      data-cell="7"           Character size in px, for small canvases (default: from the width), set bold
      data-ascii-ink="dark"   Dark characters, for a bright plate
      data-track="#id"        Wind scene: the element the trail streams off (followed every frame)
@@ -33,7 +26,7 @@
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var MONO = '"Geist Mono", ui-monospace, Menlo, Consolas, monospace';
-  var IDLE_MS = { wind: 33, glyph: 50 };   // frame spacing when nothing is moving it; the pointer or a gust brings it to full rate
+  var IDLE_MS = { wind: 33 };   // frame spacing when nothing is moving it; the pointer or a gust brings it to full rate
   var WAKE = 9;            // points in the pointer's wake
   var WAKE_MS = 45;        // a new point every this many ms
   var WAKE_PX = 38;        // reach of each point
@@ -62,8 +55,6 @@
     "#ffd6d2"
   ];
   var DIM = 5, ACCENT = 6, HOT = 7;
-  var RAMP = codes(" .:-=+*#%@");
-  var DENSE = codes("#@%&");
   var GLYPHS = codes("#%&*+=-:/\\<>01");
   var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return (v + 0.5) / 16; });
   var SPACE = 32, DOT = 46, COLON = 58, TILDE = 126, EQUALS = 61, DASH = 45, UNDER = 95, SLASH = 47, BACK = 92, BAR = 124, BANG = 33, CARET = 94, HASH = 35, ZERO = 48, ONE = 49;
@@ -134,17 +125,12 @@
   /* ---------------------------------------------------------------------- */
   function Field(canvas) {
     var intensity = parseFloat(canvas.getAttribute("data-intensity"));
-    var from = canvas.getAttribute("data-word-from");
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.host = canvas.closest("[data-ascii-host]") || canvas.parentElement;
     this.scene = canvas.getAttribute("data-ascii");
-    if (!(this.scene in IDLE_MS)) this.scene = "glyph";
+    if (!(this.scene in IDLE_MS)) this.scene = "wind";
     this.seed = parseInt(canvas.getAttribute("data-seed"), 10) || 7;
-    this.wordFrom = from ? document.querySelector(from) : null;
-    var shape = canvas.getAttribute("data-shape-from");
-    this.shapeFrom = shape ? document.querySelector(shape) : null;
-    this.shapeScale = parseFloat(canvas.getAttribute("data-shape-scale")) || 0.78;
     this.cell = parseInt(canvas.getAttribute("data-cell"), 10) || 0;
     this.styles = canvas.getAttribute("data-ascii-ink") === "dark" ? INK_DARK : STYLES;
     var track = canvas.getAttribute("data-track");
@@ -195,94 +181,7 @@
       this.bufs = STYLES.map(function () { return new Uint16Array(this.cols).fill(SPACE); }, this);
       this.used = new Uint8Array(STYLES.length);
     }
-    this.buildMask();
     return true;
-  };
-
-  // Set the source element's text on an offscreen canvas at the same place and size,
-  // then sample its coverage at every cell. Accent runs are painted red, the rest blue,
-  // so each cell also knows whether it belongs to an accent run.
-  Field.prototype.buildMask = function () {
-    this.mask = null;
-    if (!this.wordFrom && !this.shapeFrom) return;
-    var runs = this.wordFrom ? this.wordFrom.querySelectorAll("[data-ascii-run]") : [];
-    if (this.wordFrom && !runs.length) runs = [this.wordFrom];
-    var k = 0.5;
-    var mw = Math.max(8, Math.round(this.w * k)), mh = Math.max(8, Math.round(this.h * k));
-    var cv = document.createElement("canvas");
-    cv.width = mw;
-    cv.height = mh;
-    var g = cv.getContext("2d");
-    var box = this.canvas.getBoundingClientRect();
-    g.textBaseline = "alphabetic";
-
-    for (var e = 0; e < runs.length; e++) {
-      var run = runs[e], text = run.textContent.trim(), rect = run.getBoundingClientRect();
-      if (!text || !rect.width) continue;
-      var cs = getComputedStyle(run);
-      // A heavier cut than the page shows, so the strokes survive at character resolution
-      var face = cs.fontStyle === "italic" ? "italic 600 " : "500 ";
-      var fs = parseFloat(cs.fontSize) * k;
-      var bw = rect.width * k;
-      g.font = face + fs + "px " + cs.fontFamily;
-      var m = g.measureText(text);
-      if (m.width > bw) {
-        fs *= bw / m.width;
-        g.font = face + fs + "px " + cs.fontFamily;
-        m = g.measureText(text);
-      }
-      var x = (rect.left - box.left) * k + (bw - m.width) / 2;
-      var top = (rect.top - box.top) * k;
-      var y = m.fontBoundingBoxAscent
-        ? top + m.fontBoundingBoxAscent + (rect.height * k - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2
-        : top + (rect.height * k + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-      g.fillStyle = run.getAttribute("data-ascii-run") === "accent" ? "rgb(255, 0, 0)" : "rgb(0, 0, 255)";
-      g.fillText(text, x, y);
-    }
-
-    // A shape: the symbol's paths, centred and scaled to most of the canvas height
-    if (this.shapeFrom) {
-      var vb = (this.shapeFrom.getAttribute("viewBox") || "0 0 16 16").split(/[\s,]+/).map(Number);
-      var s = (Math.min(mw, mh) * this.shapeScale) / Math.max(vb[2], vb[3]);
-      g.setTransform(s, 0, 0, s, (mw - vb[2] * s) / 2 - vb[0] * s, (mh - vb[3] * s) / 2 - vb[1] * s);
-      g.fillStyle = "rgb(0, 0, 255)";
-      slice(this.shapeFrom.querySelectorAll("path")).forEach(function (p) { g.fill(new Path2D(p.getAttribute("d"))); });
-      g.setTransform(1, 0, 0, 1, 0, 0);
-    }
-
-    var data = g.getImageData(0, 0, mw, mh).data;
-    var cols = this.cols, rows = this.rows, n = cols * rows;
-    var mask = new Float32Array(n), accent = new Uint8Array(n), halo = new Float32Array(n);
-    var r, c, i;
-    for (r = 0; r < rows; r++) {
-      var py = Math.min(mh - 1, Math.floor((r + 0.5) * this.ch * k));
-      for (c = 0; c < cols; c++) {
-        var px = Math.min(mw - 1, Math.floor((c + 0.5) * this.cw * k));
-        var o = (py * mw + px) * 4;
-        i = r * cols + c;
-        mask[i] = data[o + 3] / 255;
-        if (mask[i] > 0 && data[o] > data[o + 2]) accent[i] = 1;
-      }
-    }
-    // The halo: a one-cell outline around the letters, kept clear of the landscape
-    for (r = 0; r < rows; r++) {
-      for (c = 0; c < cols; c++) {
-        var v = 0;
-        for (var dr = -1; dr <= 1; dr++) {
-          var rr = r + dr;
-          if (rr < 0 || rr >= rows) continue;
-          for (var dc = -2; dc <= 2; dc++) {
-            var cc = c + dc;
-            if (cc >= 0 && cc < cols && mask[rr * cols + cc] > v) v = mask[rr * cols + cc];
-          }
-        }
-        halo[r * cols + c] = v;
-      }
-    }
-    this.mask = mask;
-    this.maskAccent = accent;
-    this.halo = halo;
-    this.host.classList.add(this.shapeFrom ? "has-ascii-shape" : "has-ascii-word");
   };
 
   Field.prototype.bind = function () {
@@ -390,7 +289,7 @@
     this.chars.fill(SPACE);
     this.bright.fill(0);
     this.acc.fill(0);
-    if (this.scene === "wind") this.wind();   // glyph draws only the shape, which post() sets from the mask
+    this.wind();
     this.post();
     this.render();
 
@@ -451,40 +350,26 @@
     }
   };
 
-  /* Shared pass: the wordmark, the wake and the entrance ------------------- */
+  /* Shared pass: the wake and the entrance --------------------------------- */
   Field.prototype.post = function () {
     var cols = this.cols, rows = this.rows, cw = this.cw, ch = this.ch;
     var chars = this.chars, bright = this.bright, acc = this.acc, jitter = this.jitter;
-    var mask = this.mask, halo = this.halo, maskAccent = this.maskAccent, intro = this.intro, k = this.intensity;
+    var intro = this.intro, k = this.intensity;
     var awake = this.pts.length > 0;
     var tick = this.tick;
-    // Every few seconds a sheen sweeps across the wordmark
-    var sweep = (((this.t * 0.11) % 1.6) - 0.3) * (cols + rows);
 
     for (var r = 0, i = 0; r < rows; r++) {
       var py = (r + 0.5) * ch;
       for (var c = 0; c < cols; c++, i++) {
         var code = chars[i], b = bright[i], a = acc[i];
         var la = awake ? this.touch((c + 0.5) * cw, py) : 0;
-        var m = mask ? mask[i] : 0;
-
-        if (m > 0.4) {
-          code = m > 0.82 ? DENSE[(jitter[i] * DENSE.length) | 0] : RAMP[3 + Math.floor((m - 0.4) * 9.5)];
-          b = 0.62 + 0.38 * m;
-          a = maskAccent[i] ? 0.9 : 0;
-          if (m > 0.6 && Math.abs(c + r * 0.7 - sweep) < 2.5) { a = 1; b = 1; }
-          if (la > 0.3) code = glyph(i, tick);    // letters scramble in the wake
-          if (la > a) a = la;
-        } else {
-          if (halo && halo[i] > 0.4) { b *= 0.2; a *= 0.2; }   // a clear outline keeps the letters crisp
-          if (la > 0.02) {
-            if (code === SPACE && la > BAYER[((r & 3) << 2) | (c & 3)] * 1.9 + 0.22) {
-              code = hash(i, (tick >> 2) + ((jitter[i] * 50) | 0)) < 0.5 ? ZERO : ONE;   // the wake shows data underneath
-              b = 0.18;
-            }
-            b = Math.min(1, b + la * 0.35);
-            if (la > a) a = la;
+        if (la > 0.02) {
+          if (code === SPACE && la > BAYER[((r & 3) << 2) | (c & 3)] * 1.9 + 0.22) {
+            code = hash(i, (tick >> 2) + ((jitter[i] * 50) | 0)) < 0.5 ? ZERO : ONE;   // the wake shows data underneath
+            b = 0.18;
           }
+          b = Math.min(1, b + la * 0.35);
+          if (la > a) a = la;
         }
 
         if (intro < 1 && code !== SPACE) {
