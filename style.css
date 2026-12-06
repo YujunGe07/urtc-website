@@ -376,8 +376,7 @@ body > footer p a:hover { color: var(--accent-hi); }
 .trail-card.is-gone { animation: trail-out .45s ease forwards; }
 @keyframes trail-in { from { opacity: 0; } }   /* barely an entrance: it's just there */
 @keyframes trail-out { to { opacity: 0; } }
-.trail-card img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .85); }
-.trail-card.cutout img { border-radius: 0; box-shadow: none; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .7)); }   /* cut out of its background: a shadow, no frame */   /* --gut, not --pad-x: that one is a share of its container, here the very wide strip */
+.trail-card img { display: block; width: 100%; height: auto; }   /* flat prints and cut-outs: square corners, no shadow */   /* --gut, not --pad-x: that one is a share of its container, here the very wide strip */
 
 /* ---------- at a glance: one sentence, its numbers in bold ---------- */
 #big-picture .statement { max-width: 34ch; margin: 0; }
