@@ -20,8 +20,11 @@
     var on = false, travel = 0, hold = 0, run = 0, ticking = false;
     var items = Array.prototype.slice.call(sec.querySelectorAll(".tracks > li"));
     var fillEl = sec.querySelector("[data-fill]"), fill = 0;
-    var FILL = 0.9;     // scrolling (in screens) that fills a [data-fill] heading with its gradient once the strip has stopped
+    var FILL = 1.6;     // scrolling (in screens) that fills a [data-fill] heading with its gradient once the strip has stopped
     var LAST = 0.5;     // and the hold after it, so the call to submit doesn't slip away
+    var EASE_IN = 1000; // at the end of the fill, scrolling down is slowed right down and eases back to full speed over this long (ms),
+    var QUIET = 350;    // or at once after a pause this long: a flurry of scrolling can't fling past the call to submit
+    var gate = 0, passed = false, since = 0, last = 0;
     var HOLD = 0.16;    // scrolling (as a share of the screen's height) with the strip held still, as it pins and before it lets go
     var STRETCH = 1.3;  // scrolling per pixel of strip, so the eased middle doesn't rush
     function ease(u) { return u * u * (3 - 2 * u); }   // ease in and out
@@ -41,6 +44,7 @@
       fill = fillEl ? FILL * window.innerHeight : 0;
       var last = fillEl ? LAST * window.innerHeight : hold;
       sec.style.height = window.innerHeight + hold + run + fill + last + "px";   // a hold, the eased slide, the fill, another hold
+      if (fillEl) passed = window.scrollY > where() + 2;   // already below it (a reload further down): no resistance
       update();
     }
     function update() {
@@ -95,7 +99,27 @@
     }
     function refocus() { if (!ticking) { ticking = true; requestAnimationFrame(focus); } }
 
-    addEventListener("scroll", function () { update(); refocus(); }, { passive: true });
+    // The catch at the call to submit: arriving where its heading has filled, scrolling down meets resistance that eases off
+    // (no snapping back). Past the section, or after a pause, it's normal again; going back above sets it again.
+    function where() { return gate = sec.getBoundingClientRect().top + window.scrollY + hold + run + fill; }   // measured live: the page above can still shift
+    function guard() { if (on && fillEl && window.scrollY < where() - 2) { passed = false; since = 0; } }
+    if (fillEl) addEventListener("wheel", function (e) {
+      if (!on || passed || e.deltaY <= 0) return;
+      var y = window.scrollY, now = performance.now(), dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      if (y < where() - 1) {   // above it: a tick that would carry past it stops right on it
+        if (y + dy > gate) { e.preventDefault(); by(gate - y); since = now; last = now; }
+        return;
+      }
+      if (since && now - last > QUIET) { passed = true; return; }   // they paused: carry on
+      if (!since) since = now;
+      last = now;
+      var k = Math.min(1, (now - since) / EASE_IN);
+      if (k >= 1) { passed = true; return; }
+      e.preventDefault();
+      by(dy * (0.03 + 0.97 * k * k));   // from a crawl back up to full speed
+    }, { passive: false });
+
+    addEventListener("scroll", function () { guard(); update(); refocus(); }, { passive: true });
     addEventListener("resize", function () { setup(); refocus(); });
     if (wide.addEventListener) { wide.addEventListener("change", setup); calm.addEventListener("change", setup); }
     addEventListener("hashchange", toHash);
