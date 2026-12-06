@@ -22,8 +22,8 @@
     var fillEl = sec.querySelector("[data-fill]"), fill = 0;
     var FILL = 1.6;     // scrolling (in screens) that fills a [data-fill] heading with its gradient once the strip has stopped
     var LAST = 0.5;     // and the hold after it, so the call to submit doesn't slip away
-    var EASE_IN = 1000; // at the end of the fill, scrolling down is slowed right down and eases back to full speed over this long (ms),
-    var QUIET = 350;    // or at once after a pause this long: a flurry of scrolling can't fling past the call to submit
+    var EASE_IN = 1500; // at the end of the fill, scrolling down is slowed right down and eases back to full speed over this long (ms),
+    var QUIET = 450;    // or at once after a pause this long: a flurry of scrolling can't fling past the call to submit
     var gate = 0, passed = false, since = 0, last = 0;
     var HOLD = 0.16;    // scrolling (as a share of the screen's height) with the strip held still, as it pins and before it lets go
     var STRETCH = 1.3;  // scrolling per pixel of strip, so the eased middle doesn't rush

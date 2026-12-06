@@ -1,7 +1,8 @@
 /* Stanford URTC: as the mouse moves across the call to submit, photos of breakthroughs made at Stanford appear under it
    along its path (after the Stanford Marriage Pact site), each a little tilted, and fade away after a moment.
    The photos wait, hidden, in .cta-stream (credits are in the footer); each one shown is a copy. They sit behind
-   the heading and the button. Mouse only; with "reduce motion" on, nothing appears. */
+   the heading and the button. Clicking the newest one shows what it is for a few seconds (its data-title).
+   Mouse only; with "reduce motion" on, nothing appears. */
 (function () {
   "use strict";
   var host = document.getElementById("submit-cta");
@@ -11,7 +12,8 @@
   var STEP = 220;     // how far the mouse moves (px) between photos
   var MOST = 7;       // photos on screen at once
   var LIFE = 1400;    // how long each one stays (ms) before fading
-  var TILT = [-7, 5, -3, 8, -5, 4, -8, 6];
+  var TILT = 9;       // each photo lands at a fresh tilt up to this many degrees either way
+  var SAY = 3000;     // how long a clicked photo's label stays (ms)
   var layer = document.createElement("div");
   layer.className = "cta-trail";
   layer.setAttribute("aria-hidden", "true");
@@ -26,7 +28,7 @@
 
   var last = null, n = 0, live = [];
   function gone(card) {
-    if (card.classList.contains("is-gone")) return;
+    if (card.classList.contains("is-gone") || card.dataset.held) return;   // a labelled photo waits for its label
     card.classList.add("is-gone");
     setTimeout(function () { card.remove(); }, 500);
   }
@@ -40,7 +42,7 @@
     card.removeAttribute("style");
     card.style.left = x + "px";
     card.style.top = y + "px";
-    card.style.setProperty("--r", TILT[n % TILT.length] + "deg");
+    card.style.setProperty("--r", ((Math.random() * 2 - 1) * TILT).toFixed(1) + "deg");
     var im = card.querySelector("img");
     if (im) im.loading = "eager";
     n++;
@@ -50,4 +52,27 @@
     setTimeout(function () { gone(card); var i = live.indexOf(card); if (i >= 0) live.splice(i, 1); }, LIFE);
   });
   host.addEventListener("pointerleave", function () { last = null; });
+
+  // a click on the newest photo (not on the button) says what it is, just under it
+  host.addEventListener("click", function (e) {
+    if (e.target.closest("a, button")) return;
+    var card = live[live.length - 1];
+    if (!card || card.classList.contains("is-gone") || card.dataset.held) return;
+    var b = card.getBoundingClientRect(), r = host.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return;
+    var tag = document.createElement("p");
+    tag.className = "trail-label";
+    tag.textContent = card.getAttribute("data-title") || "";
+    tag.style.left = b.left + b.width / 2 - r.left + "px";
+    tag.style.top = b.bottom - r.top + 10 + "px";
+    layer.appendChild(tag);
+    card.dataset.held = "1";
+    setTimeout(function () {
+      tag.classList.add("is-gone");
+      setTimeout(function () { tag.remove(); }, 450);
+      delete card.dataset.held;
+      gone(card);
+      var i = live.indexOf(card); if (i >= 0) live.splice(i, 1);
+    }, SAY);
+  });
 })();
