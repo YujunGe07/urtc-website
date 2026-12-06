@@ -7,7 +7,9 @@
    Phones, "reduce motion" and no JS keep the plain grid.
    Every panel also gets --f, how much in focus it is: 1 for the one nearest the middle of the screen (across the strip,
    or down the page when it's the plain grid), easing to 0 nearly two panels' widths (or three quarters of a screen) away. The CSS decides what
-   focus looks like (the homepage Tracks use it). */
+   focus looks like (the homepage Tracks use it).
+   A [data-fill] heading in the strip gets --fill, 0 to 1 over a further stretch of scrolling once the strip has stopped
+   (the Tracks' closing call to submit fills with the event gradient), before the last hold lets the page go. */
 (function () {
   "use strict";
   if (!window.matchMedia) return;
@@ -17,6 +19,8 @@
     var wide = matchMedia("(min-width: 721px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
     var on = false, travel = 0, hold = 0, run = 0, ticking = false;
     var items = Array.prototype.slice.call(sec.querySelectorAll(".tracks > li"));
+    var fillEl = sec.querySelector("[data-fill]"), fill = 0;
+    var FILL = 0.9;     // scrolling (in screens) that fills a [data-fill] heading with its gradient once the strip has stopped
     var HOLD = 0.16;    // scrolling (as a share of the screen's height) with the strip held still, as it pins and before it lets go
     var STRETCH = 1.3;  // scrolling per pixel of strip, so the eased middle doesn't rush
     function ease(u) { return u * u * (3 - 2 * u); }   // ease in and out
@@ -27,17 +31,22 @@
       refocus();
       sec.style.height = "";
       strip.style.transform = "";
+      if (fillEl) fillEl.style.removeProperty("--fill");   // the plain grid shows it filled (the CSS default)
       if (!on) return;
+      strip.style.setProperty("--pin-w", pin.clientWidth + "px");   // for a last panel that fills the screen (the Tracks' call to submit)
       travel = Math.max(0, strip.scrollWidth - pin.clientWidth);
       hold = HOLD * window.innerHeight;
       run = travel * STRETCH;
-      sec.style.height = window.innerHeight + run + 2 * hold + "px";   // a hold, the eased slide, another hold
+      fill = fillEl ? FILL * window.innerHeight : 0;
+      sec.style.height = window.innerHeight + run + fill + 2 * hold + "px";   // a hold, the eased slide, the fill, another hold
       update();
     }
     function update() {
       if (!on) return;
-      var u = Math.min(1, Math.max(0, (-sec.getBoundingClientRect().top - hold) / (run || 1)));
+      var y = -sec.getBoundingClientRect().top;
+      var u = Math.min(1, Math.max(0, (y - hold) / (run || 1)));
       strip.style.transform = "translate3d(" + (-ease(u) * travel).toFixed(1) + "px,0,0)";
+      if (fillEl) fillEl.style.setProperty("--fill", Math.min(1, Math.max(0, (y - hold - run) / fill)).toFixed(3));
     }
     function pinned() {
       var r = sec.getBoundingClientRect();
