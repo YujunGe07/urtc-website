@@ -509,6 +509,49 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   }
 }
 
+/* ---------- page heroes (the inner pages): a shorter look at the homepage's land, the page's title on it ----------
+   The same three layers as the homepage panorama, each page with its own view of it (--view moves the crop sideways,
+   --flip: -1 mirrors it), drifting apart a little as the page scrolls. The top bar floats over it, then turns solid. */
+main > section.page-hero {
+  isolation: isolate; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: clamp(560px, 78svh, 780px); padding-top: calc(var(--header-h) + 48px); padding-bottom: clamp(44px, 7vh, 80px); background: var(--bg);
+}
+.page-hero .layer { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--view, 50%) 100%; scale: var(--flip, 1) 1; pointer-events: none; }
+.page-hero .layer-back { z-index: 0; } .page-hero .layer-mid { z-index: 1; } .page-hero .layer-near { z-index: 2; }
+.page-hero::before { /* scrim behind the words, bottom left */
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(80% 70% at 0% 100%, rgba(10, 7, 9, .92) 0%, rgba(10, 7, 9, .62) 45%, rgba(10, 7, 9, 0) 78%);
+}
+.page-hero .hero-fade { z-index: 4; height: 34%; }
+.page-hero::after { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; /* vignette and film grain, as on the homepage */
+  background: radial-gradient(130% 100% at 50% 40%, transparent 52%, rgba(0, 0, 0, .5) 100%), var(--grain-d) 0 0 / 200px, var(--grain-l) 0 0 / 200px;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent 100%); mask-image: linear-gradient(#000 60%, transparent 100%); }
+.page-hero > :is(h1, p, ul) { position: relative; z-index: 5; }
+.page-hero h1 { max-width: 12ch; margin: 0 0 22px; font-size: clamp(64px, 9.5vw, 160px); line-height: .84; color: #FBF3E8;
+  text-shadow: 0 0 .015em rgba(255, 236, 214, .6), 0 0 .06em rgba(240, 90, 92, .28), 0 0 .22em rgba(229, 56, 59, .16), 0 .04em .3em rgba(4, 5, 9, .6); }
+.page-hero > p { max-width: 54ch; margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--title); }
+main > section.page-hero + section { padding-top: clamp(48px, 5vw, 80px); }
+.page-hero .ctas { margin-top: 26px; }
+.page-hero .ctas + p { margin-top: 30px; }
+@media (max-width: 720px) { .page-hero::before { background: linear-gradient(180deg, rgba(10, 7, 9, 0) 15%, rgba(10, 7, 9, .72) 50%, rgba(10, 7, 9, .9) 100%); } }   /* words run the full width here: a scrim under all of them */
+@media (min-width: 721px) {
+  main > section.page-hero { margin-top: calc(-1 * var(--header-h)); }   /* runs under the see-through top bar */
+  body:has(main > .page-hero) > header { background: linear-gradient(180deg, rgba(6, 8, 13, .55), rgba(6, 8, 13, 0)); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body:has(main > .page-hero) > header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: rgba(6, 8, 13, .94); border-bottom: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 721px) {
+  @supports (animation-timeline: scroll()) {
+    body:has(main > .page-hero) > header::before { animation: hdr-solid linear both; animation-timeline: scroll(root block); animation-range: 4vh 24vh; }   /* solid before the title slides under it */
+    .page-hero .layer, .page-hero > :is(h1, p, ul) { animation: linear both; animation-timeline: scroll(root block); animation-range: 0 80vh; }
+    .page-hero .layer-back { animation-name: ph-back; } .page-hero .layer-mid { animation-name: ph-mid; }
+    .page-hero > :is(h1, p, ul) { animation-name: ph-copy; animation-range: 0 50vh; }
+    /* the far land lags behind the near (which scrolls with the page), and the words lift away a little faster */
+    @keyframes ph-back { to { transform: translateY(22vh); } }
+    @keyframes ph-mid { to { transform: translateY(10vh); } }
+    @keyframes ph-copy { to { transform: translateY(-8vh); opacity: .15; } }
+  }
+}
+
 /* ---------- text appearing on scroll (reveal.js) ---------- */
 .has-reveal .rv { opacity: 0; transform: perspective(900px) rotateX(16deg) translateY(26px); transform-origin: 50% 100%; transition: opacity .9s cubic-bezier(.16, 1, .3, 1) var(--rv-delay, 0s), transform .9s cubic-bezier(.16, 1, .3, 1) var(--rv-delay, 0s); }
 .has-reveal .rv.is-in { opacity: 1; transform: none; }

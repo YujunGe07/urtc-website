@@ -46,7 +46,11 @@
   </header>
 
   <main id="main">
-    <section aria-labelledby="page-title">
+    <section class="page-hero" aria-labelledby="page-title" style="--view: 60%">
+      <img class="layer layer-back" src="images/mtn-back.webp" alt="" width="2880" height="1200" fetchpriority="high">
+      <img class="layer layer-mid" src="images/mtn-mid.webp" alt="" width="2880" height="1200">
+      <img class="layer layer-near" src="images/mtn-near.webp" alt="" width="2880" height="1200">
+      <div class="hero-fade" aria-hidden="true"></div>
       <h1 id="page-title">Contact</h1>
       <p>Questions about presenting, attending, sponsoring or volunteering? Send them to our Gmail. We read everything.</p>
       <!-- Written out so it reads without JavaScript; config.js (contactEmail) overrides it. Keep the two the same. -->

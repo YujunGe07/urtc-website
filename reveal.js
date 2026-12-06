@@ -1,7 +1,7 @@
 /* Stanford URTC: text appears as you scroll (as on the first version of the site).
    Section titles and statements light up word by word as they move up the screen; everything else in a
    section (paragraphs, list items, columns, logos) fades and rises in as it arrives, a beat apart.
-   The hero and footer keep their own motion. With JS off or "reduce motion" on, everything is simply there, and so is
+   The heroes and footer keep their own motion. With JS off or "reduce motion" on, everything is simply there, and so is
    whatever is already on screen when a page opens. */
 (function () {
   "use strict";
@@ -45,7 +45,7 @@
     if (wrapper) kids.forEach(function (k) { collect(k, depth + 1); });
     else rise.push(el);
   }
-  document.querySelectorAll("main > section:not(.hero)").forEach(function (s) {
+  document.querySelectorAll("main > section:not(.hero, .page-hero)").forEach(function (s) {
     Array.prototype.slice.call(s.children).forEach(function (k) { collect(k, 0); });
   });
 
@@ -80,7 +80,7 @@
   // Titles light up from when their top crosses 84% of the screen until a third of a screen later
   var lit = [];
   document.querySelectorAll(WORDS).forEach(function (el) {
-    if (el.closest(".hero")) return;
+    if (el.closest(".hero, .page-hero")) return;
     var words = splitWords(el);
     if (!words.length) return;
     if (el.getBoundingClientRect().top < vh0) words.forEach(function (w) { w.classList.add("is-lit"); });   // on screen as the page opens: lit already
