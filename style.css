@@ -370,6 +370,9 @@ main > section.hero {
 /* no hard edge between the hero and the first section: the land fades into the page */
 .hero-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; z-index: 7; pointer-events: none;
   background: linear-gradient(180deg, rgba(6, 8, 13, 0) 0%, rgba(6, 8, 13, .6) 50%, var(--bg) 100%); }
+/* the page floor's speckle (body::before) fades in toward the hero's foot, so where the hero ends there's no seam */
+.hero-fade::after { content: ""; position: absolute; inset: 0; background: var(--speckle) 0 0 / 180px; opacity: .24;
+  -webkit-mask-image: linear-gradient(transparent 20%, #000); mask-image: linear-gradient(transparent 20%, #000); }
 main > section.hero + section { border-top: 0; padding-top: clamp(32px, 4vw, 64px); }
 main > section.hero + section.grain::after { -webkit-mask-image: linear-gradient(transparent, #000 160px); mask-image: linear-gradient(transparent, #000 160px); }
 
