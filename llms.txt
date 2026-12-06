@@ -16,9 +16,9 @@ Last updated: December 5, 2026. Anything the site marks "(Tentative)" is not con
 
 ## Pages
 
-- [Home](https://yujunge07.github.io/urtc-website/): overview, numbers at a glance, sponsors, presentation formats, the six tracks, dates and venue
+- [Home](https://yujunge07.github.io/urtc-website/): overview, numbers at a glance, sponsors, presentation formats, the six tracks
 - [Call for Research](https://yujunge07.github.io/urtc-website/submit.html): key dates, eligibility, formats, review and originality, what happens at the conference
-- [About](https://yujunge07.github.io/urtc-website/about.html): what URTC is, the board, FAQ
+- [About](https://yujunge07.github.io/urtc-website/about.html): what URTC is, the board, and an FAQ with the schedule, venue, format, attendance and who can present
 - [Sponsors](https://yujunge07.github.io/urtc-website/sponsors.html): current sponsors, how sponsorship works, packages
 - [Volunteer](https://yujunge07.github.io/urtc-website/volunteer.html): volunteer roles and how to sign up
 - [Contact](https://yujunge07.github.io/urtc-website/contact.html): how to reach the organizing team
