@@ -140,21 +140,26 @@ body > header nav li:last-child a { margin-left: 10px; padding: 0 20px; border-r
 }
 body > header nav li:last-child a { min-height: 40px; padding: 0 18px; border: 0; font-size: 17px; } /* same width as before the caps face, so the bar doesn't wrap sooner */
 .btn-primary:hover, body > header nav li:last-child a:hover { color: #fff; background: var(--cardinal-hi); }
-.btn-ghost { color: var(--title); background: rgba(0, 98, 155, .14); box-shadow: inset 0 0 0 1.5px rgba(90, 184, 238, .55); }
-.btn-ghost:hover { color: #fff; background: var(--ieee); }
+/* three kinds of button: red for the important calls to action (.btn-primary), blue for IEEE and sponsorship (.btn-blue),
+   and black with a white outline for everything else (.btn-ghost, and the pills) */
+.btn-ghost { color: var(--title); background: #000; box-shadow: inset 0 0 0 1.5px rgba(245, 237, 226, .7); }
+.btn-ghost:hover { color: #fff; background: #10131A; box-shadow: inset 0 0 0 1.5px #fff; }
+.btn-blue { color: #fff; background: var(--ieee); }
+.btn-blue:hover { color: #fff; background: #0A78B8; }
 .btn .ico { width: 24px; height: 24px; color: currentColor; }
 .btn-ghost .ico { color: var(--ieee-hi); }
 .btn-ghost:hover .ico { color: #fff; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .contact-next { margin: 36px 0 14px; color: var(--text-2); }
+.ctas + p { margin-top: 28px; }
 
 /* every control has a shape (the cursor is absorbed into it): standalone links are small dark pills */
 :root {
   /* FMT-01, sea-glass teal into fire, kept as light, type and line rather than panels */
   --fmt-line: linear-gradient(90deg, rgba(126, 176, 166, .6), rgba(229, 56, 59, .6) 62%, rgba(255, 138, 42, .18));
   --fmt-type: linear-gradient(180deg, #D7EAE3 0%, #9FC6BC 34%, #F3A46A 70%, #E5383B 100%);
-  /* pills: a dark fill inside a pale line */
-  --pill: linear-gradient(#0B0E15, #0B0E15) padding-box, linear-gradient(rgba(245, 237, 226, .2), rgba(245, 237, 226, .2)) border-box;
+  /* pills: black inside a white line, like the general buttons */
+  --pill: linear-gradient(#000, #000) padding-box, linear-gradient(rgba(245, 237, 226, .55), rgba(245, 237, 226, .55)) border-box;
 }
 .arrow-link, .link-pill { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px; background: var(--pill); color: var(--title); font-weight: 700; text-decoration: none; }
 .link-pill:hover { color: var(--accent-hi); }
