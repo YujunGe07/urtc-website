@@ -205,6 +205,14 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 14px; padding-top: 22px; border-top: 1px solid; border-image: var(--fmt-line) 1; }
 .stats dd { margin: -.14em 0 -.06em; padding: .14em 0 .06em; /* room for the gradient fill above and below the tight line height, so the tops aren't cut */ font: 800 clamp(84px, 9vw, 136px)/.82 var(--f-title); letter-spacing: -.015em; color: #F3A46A; background: var(--fmt-type); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 .12em rgba(229, 56, 59, .35)); }
 .stats dt { max-width: 28ch; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+/* The numbers' gradient opens up as they scroll up the screen: at first only its sea-glass top fills the glyphs,
+   and by the time they're past the middle the whole run down to fire red shows */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .stats dd { background-position: 50% 0; animation: stat-grad linear both; animation-timeline: view(); animation-range: entry 100% cover 55%; }
+    @keyframes stat-grad { from { background-size: 100% 340%; } to { background-size: 100% 100%; } }
+  }
+}
 
 /* ---------- card groups: plain columns under a rule, no boxes ---------- */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 36px; margin: 0; padding: 0; list-style: none; }

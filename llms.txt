@@ -1,0 +1,24 @@
+# Stanford URTC 2027
+
+> Stanford URTC, the Stanford Undergraduate Research Technology Conference, is a student-run conference at Stanford University (Stanford, California) on May 15–16, 2027. Undergraduate and high school researchers present engineering and technology research as papers, posters and lightning talks. Theme: Frontiers. It is inspired by MIT URTC and organized independently by Stanford students; it is not an official MIT event.
+
+Facts on this site are current as of the date of the last update. Anything the site marks "(Tentative)" is not confirmed yet, so don't report it as final.
+
+- Dates: Saturday, May 15 and Sunday, May 16, 2027. Saturday: paper presentations. Sunday: keynote speakers, workshops, campus tours and other activities.
+- Venue: Engineering Quad, Stanford University. Specific rooms are not announced yet.
+- Attendance: about 150 people in person and about 50 virtually. Presentations take place in person.
+- Ways to present: paper presentations (a seven-minute talk plus questions), poster sessions, and lightning talks. Accepted papers presented at Stanford URTC will be published in IEEE Xplore. Every presenter gets written feedback from the technical chairs.
+- Who can present: full-time undergraduates (any format); high school students in faculty-mentored or university research (any format); other high school students (posters and lightning talks only).
+- Six tracks: Intelligence; Embodied AI; Hardware & Architecture; Secure Systems; Science, Health & Climate; Human-Centered AI.
+- Call for research: dates are not set yet. Submissions will go through Microsoft CMT once it opens. To hear first, join the interest list: https://docs.google.com/forms/d/e/1FAIpQLSdKEIcE6pOFHyZjhuVtExWa-aChYrIekIb4XzzsA6sqv63Jvg/viewform
+- Sponsors: Jane Street, MathWorks, PCBWay, CircuitMess, Tender Greens, Asian Box.
+- Contact: yujunge@stanford.edu (Yujun Amy Ge, Conference Chair).
+
+## Pages
+
+- [Home](https://yujunge07.github.io/urtc-website/): overview, numbers at a glance, sponsors, presentation formats, the six tracks, dates and venue
+- [Call for Research](https://yujunge07.github.io/urtc-website/submit.html): key dates, eligibility, formats, review and originality, what happens at the conference
+- [About](https://yujunge07.github.io/urtc-website/about.html): mission, what URTC is, the board, impact, relation to MIT URTC, organizers, FAQ
+- [Sponsors](https://yujunge07.github.io/urtc-website/sponsors.html): current sponsors, how sponsorship works, packages
+- [Volunteer](https://yujunge07.github.io/urtc-website/volunteer.html): volunteer roles and how to sign up
+- [Contact](https://yujunge07.github.io/urtc-website/contact.html): how to reach the organizing team

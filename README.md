@@ -35,3 +35,14 @@ A super-wide panorama of layered wireframe mountains: peaks behind the title, st
 - Board photos: `about.html#board`. Save square photos in `images/board/` and change each `src`.
 - `class="tbc"` marks unconfirmed details. Remove one only once that detail is confirmed.
 - The sponsor list appears on both `index.html#sponsors` and `sponsors.html#our-sponsors`, as a row of logos (white, from `images/sponsors/`). Update both, and `basic/`. Every logo includes the sponsor's name. MathWorks' comes from its own GitHub site; PCBWay's from its GitHub profile picture (white background taken out); CircuitMess's is keyed out of its World Summit Awards winner image. Swap in the sponsors' own files when they send them.
+
+## Search engines & AI agents
+
+Everything an agent needs is plain text in the HTML; nothing important depends on JavaScript (the contact email is written out too, and `config.js` only overrides it).
+
+- `index.html` carries schema.org JSON-LD in its `<head>`: the Event (name, May 15–16, 2027, Engineering Quad, in person with virtual attendance) and the organizing group. It holds only confirmed facts: no ticket offers, nothing marked tentative.
+- Every page has a canonical URL, a fact-bearing meta description, and Open Graph/Twitter tags with `images/og.jpg` (the hero at 1200×630, without the placeholder rider) for link previews. The `basic/` pages point their canonical at the styled page, so search engines don't index the duplicate.
+- `llms.txt` is a short fact sheet with links for AI agents; `sitemap.xml` lists the six pages.
+- A `robots.txt` here would do nothing: crawlers only read it at the domain root (`yujunge07.github.io/robots.txt`, which doesn't exist, so everything may be crawled).
+- **When a fact changes** (dates, venue, attendance, tracks, sponsors, contact, IEEE Xplore), update the page copy in both versions, the meta descriptions, the JSON-LD in `index.html`, `llms.txt`, and the `lastmod` dates in `sitemap.xml`. Agents repeat whichever copy they read, so they have to agree.
+- **When the site moves to its own domain**, replace `https://yujunge07.github.io/urtc-website/` everywhere (canonicals, `og:` tags, JSON-LD, `llms.txt`, `sitemap.xml`).
