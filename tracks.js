@@ -21,6 +21,7 @@
     var items = Array.prototype.slice.call(sec.querySelectorAll(".tracks > li"));
     var fillEl = sec.querySelector("[data-fill]"), fill = 0;
     var FILL = 0.9;     // scrolling (in screens) that fills a [data-fill] heading with its gradient once the strip has stopped
+    var LAST = 0.5;     // and the hold after it, so the call to submit doesn't slip away
     var HOLD = 0.16;    // scrolling (as a share of the screen's height) with the strip held still, as it pins and before it lets go
     var STRETCH = 1.3;  // scrolling per pixel of strip, so the eased middle doesn't rush
     function ease(u) { return u * u * (3 - 2 * u); }   // ease in and out
@@ -38,7 +39,8 @@
       hold = HOLD * window.innerHeight;
       run = travel * STRETCH;
       fill = fillEl ? FILL * window.innerHeight : 0;
-      sec.style.height = window.innerHeight + run + fill + 2 * hold + "px";   // a hold, the eased slide, the fill, another hold
+      var last = fillEl ? LAST * window.innerHeight : hold;
+      sec.style.height = window.innerHeight + hold + run + fill + last + "px";   // a hold, the eased slide, the fill, another hold
       update();
     }
     function update() {
@@ -46,7 +48,7 @@
       var y = -sec.getBoundingClientRect().top;
       var u = Math.min(1, Math.max(0, (y - hold) / (run || 1)));
       strip.style.transform = "translate3d(" + (-ease(u) * travel).toFixed(1) + "px,0,0)";
-      if (fillEl) fillEl.style.setProperty("--fill", Math.min(1, Math.max(0, (y - hold - run) / fill)).toFixed(3));
+      if (fillEl) fillEl.style.setProperty("--fill", ease(Math.min(1, Math.max(0, (y - hold - run) / fill))).toFixed(3));   // slow to catch, quick, then settling
     }
     function pinned() {
       var r = sec.getBoundingClientRect();
