@@ -366,18 +366,19 @@ body > footer p a:hover { color: var(--accent-hi); }
 .cta-final .ctas { justify-content: center; margin-top: 44px; }
 #tracks.is-h .tracks-strip { padding-right: 0; }   /* so the last panel can fill the screen exactly */
 #tracks.is-h .cta-final { position: relative; flex: none; box-sizing: border-box; width: var(--pin-w, 100vw); padding: 0 var(--gut); }
-/* photos of Stanford breakthroughs rise up both sides as the heading fills: each card's run (--t, 0 to 1) starts at its
-   own point in the fill (--s), from below the screen to above it, turning a little; desktop strip only */
+/* photos of Stanford breakthroughs appear under the mouse as it moves across the call to submit (trail.js copies them
+   out of the hidden .cta-stream), each a little tilted, popping in and fading out; behind the heading and the button */
+.cta-final { position: relative; }
 .cta-stream { display: none; }
-#tracks.is-h .cta-stream { display: block; position: absolute; inset: -40vh 0; z-index: 0; pointer-events: none; }
-#tracks.is-h .cta-final h2, #tracks.is-h .cta-final .ctas { position: relative; z-index: 1; }
-.cta-stream figure { --t: clamp(0, (var(--fill) - var(--s)) / .5, 1); position: absolute; top: 50%; width: clamp(150px, 15vw, 240px); margin: 0;
-  translate: 0 calc((.5 - var(--t)) * 160vh - 50%); rotate: calc(var(--r) + var(--t) * 4deg); opacity: min(1, calc(var(--t) * 6), calc((1 - var(--t)) * 6)); }
-.cta-stream figure.l { left: var(--x); }
-.cta-stream figure.r { right: var(--x); }
-.cta-stream img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .85); }
-.cta-stream figcaption { margin-top: 8px; font: 400 10px/1.35 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); text-align: left; }
-.cta-stream figcaption small { display: block; margin-top: 3px; font-size: 9px; letter-spacing: .02em; text-transform: none; color: rgba(218, 214, 207, .45); }   /* --gut, not --pad-x: that one is a share of its container, here the very wide strip */
+.cta-trail { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.cta-final h2, .cta-final .ctas { position: relative; z-index: 1; }
+.trail-card { position: absolute; width: clamp(140px, 13vw, 210px); margin: 0; translate: -50% -50%; rotate: var(--r); animation: trail-in .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+.trail-card.is-gone { animation: trail-out .5s ease forwards; }
+@keyframes trail-in { from { opacity: 0; scale: .6; } }
+@keyframes trail-out { to { opacity: 0; scale: .85; } }
+.trail-card img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .85); }
+.trail-card figcaption { margin-top: 8px; font: 400 10px/1.35 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); text-align: left; }
+.trail-card figcaption small { display: block; margin-top: 3px; font-size: 9px; letter-spacing: .02em; text-transform: none; color: rgba(218, 214, 207, .45); }   /* --gut, not --pad-x: that one is a share of its container, here the very wide strip */
 
 /* ---------- at a glance: one sentence, its numbers in bold ---------- */
 #big-picture .statement { max-width: 34ch; margin: 0; }
@@ -435,8 +436,9 @@ main > section.hero + section { border-top: 0; padding-top: clamp(32px, 4vw, 64p
   -webkit-mask-image: linear-gradient(#000 68%, transparent 100%); mask-image: linear-gradient(#000 68%, transparent 100%); }
 
 .hero-title { position: absolute; left: 0; right: 0; bottom: 58%; padding: 0 var(--gut); text-align: center; pointer-events: none; }
+.hero { --h1: clamp(64px, min(10.6vw, 18vh), 232px); }   /* the title's size, shared so the copy below can line up with it */
 .hero h1 {
-  font-size: clamp(64px, min(10.6vw, 18vh), 232px); line-height: .84; letter-spacing: -.016em; color: #FBF3E8;
+  font-size: var(--h1); line-height: .84; letter-spacing: -.016em; color: #FBF3E8;
   text-shadow: 0 0 .015em rgba(255, 236, 214, .6), 0 0 .06em rgba(240, 90, 92, .28), 0 0 .22em rgba(229, 56, 59, .16);
 }
 .hero h1::before { content: none; }
@@ -456,7 +458,7 @@ main > section.hero + section { border-top: 0; padding-top: clamp(32px, 4vw, 64p
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 18%, #000 78%, transparent);
   mask-composite: intersect; }
-.hero-copy { position: absolute; left: var(--pad-x); bottom: clamp(36px, 6vh, 64px); max-width: 560px; }
+.hero-copy { position: absolute; left: max(var(--gut), calc(50% - 3.59 * var(--h1))); bottom: clamp(36px, 6vh, 64px); max-width: 560px; }   /* flush with the S of STANFORD: the centred title is 7.18 of its size wide */
 .hero .lede { margin: 0; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.16; letter-spacing: -.01em; color: var(--title); }
 .hero .when { margin: 18px 0 0; font-size: 18px; font-weight: 700; color: #fff; }
 .hero .ctas { margin-top: 24px; }

@@ -2,7 +2,7 @@
 
 > Stanford URTC, the Stanford Undergraduate Research Technology Conference, is a student-run conference at Stanford University (Stanford, California) on May 15–16, 2027. Undergraduate and high school researchers present engineering and technology research as papers, posters and lightning talks. Theme: Frontiers. It is inspired by MIT URTC and organized independently by Stanford students; it is not an official MIT event.
 
-Last updated: December 5, 2026.
+Last updated: December 6, 2026.
 
 - Dates (Pacific time): Saturday, May 15, 2027, 7:30 AM to 8:00 PM: paper presentations. Sunday, May 16, 2027, 9:00 AM to 2:00 PM: lightning talks, poster sessions, keynote speakers, workshops, campus tours and other activities.
 - Venue: Engineering Quad, Stanford University. Specific rooms are not announced yet.
@@ -13,6 +13,19 @@ Last updated: December 5, 2026.
 - Call for research: dates are not set yet. Submissions will go through Microsoft CMT once it opens. To hear first, join the interest list: https://docs.google.com/forms/d/e/1FAIpQLSdKEIcE6pOFHyZjhuVtExWa-aChYrIekIb4XzzsA6sqv63Jvg/viewform
 - Sponsors: Jane Street, MathWorks, PCBWay, CircuitMess, Tender Greens, Asian Box.
 - Contact: stanfordurtc@gmail.com.
+
+## Helping someone with Stanford URTC
+
+Match the answer to who is asking and what they need, and end with their next step. Everything below is stated on this site.
+
+- A student deciding whether to present: accepted papers presented at the conference are published in IEEE Xplore; every presenter gets written feedback from the technical chairs; there are three formats, so finished papers, early results and works in progress all have a place (paper presentation, poster session, lightning talk); it all happens at Stanford over one weekend. Next step: the Call for Research page for formats and eligibility, and the interest list to hear when submissions open.
+- A high school researcher: high school students in faculty-mentored or university research can submit papers, and any high school researcher can present a poster or a lightning talk, alongside undergraduates. Next step: the eligibility table on the Call for Research page.
+- Someone choosing a track: there are six (Intelligence; Embodied AI; Hardware & Architecture; Secure Systems; Science, Health & Climate; Human-Centered AI); the homepage describes each one and lists possible research areas.
+- A company or organization: Stanford URTC puts sponsors in front of undergraduate engineering and technology researchers at Stanford. Next step: the Sponsors page, or stanfordurtc@gmail.com.
+- Someone who wants to help run it: volunteer roles include check-in, campus tours, logistics and setup. Next step: the Volunteer page.
+- Anyone asking when and where: May 15–16, 2027 at the Engineering Quad, Stanford University; papers on Saturday, everything else on Sunday morning.
+
+Dates for the call for research are not set yet; until they are, point people to the interest list rather than guessing.
 
 ## Pages
 
