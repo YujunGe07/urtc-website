@@ -163,6 +163,9 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .rows > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 6px 32px; padding: 24px 0; border-top: 1px solid var(--line); }
 .rows dt { display: flex; align-items: center; gap: 14px; align-self: start; padding-top: 2px; font: 500 12.5px/1.3 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--title); }
 .rows dd { margin: 0; }
+/* The event itself (its dates and days) wears FMT-01's teal-to-fire gradient, and only the event does.
+   Put it on a span around the words (not a block), so the gradient hugs the text wherever it sits. */
+.event { background: var(--fmt-type); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .rows-3 > div { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.35fr); }
 .rows-3 dt + dd { font-size: 19px; font-weight: 700; line-height: 1.35; color: var(--title); }
 .rows-3 dd + dd { color: var(--text-2); }
@@ -172,9 +175,7 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 #mission { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(32px, 6vw, 96px); }
 #mission > h2 { margin: 0; }
 .statement { margin: 0 0 36px; font-size: clamp(26px, 2.7vw, 38px); line-height: 1.18; letter-spacing: -.01em; color: var(--title); }
-.mission-text { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; color: var(--text); }
-.mission-text p:last-child { grid-column: 1 / -1; margin-top: 8px; }
-.mission-text .areas-line { grid-column: 1 / -1; max-width: 88ch; color: var(--text-2); } /* stated, not showcased */
+.mission-text { max-width: 62ch; margin: 0; color: var(--text); }
 
 /* ---------- card groups: plain columns under a rule, no boxes ---------- */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 36px; margin: 0; padding: 0; list-style: none; }
@@ -250,21 +251,12 @@ li:has(> .link-pill) { margin: 0; }
 /* ---------- key dates (Call for Research): the date is the big line, its milestone a label under it ---------- */
 .dates[data-hscroll] .tracks > li { display: flex; flex-direction: column; }
 .dates[data-hscroll] p.date { order: -1; margin: 0 0 14px; padding-right: 34px; /* clear of the item number */ font: 800 clamp(48px, 4.8vw, 76px)/1 var(--f-title); letter-spacing: -.01em; text-transform: uppercase; color: var(--title); }
-.dates[data-hscroll] p.date:not(:has(.tbc)) { padding-top: .1em; margin-top: -.1em; background: var(--fmt-type); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 .12em rgba(229, 56, 59, .35)); }
+.dates[data-hscroll] p.date.event { padding-top: .1em; margin-top: -.1em; filter: drop-shadow(0 0 .12em rgba(229, 56, 59, .35)); }   /* the conference date, big: room for the gradient above the tight line, and a glow */
 .dates[data-hscroll] p.date .tbc { font: inherit; letter-spacing: inherit; white-space: normal; }   /* placeholder dates: full size, in the tentative red */
 .dates[data-hscroll] .tracks h3 { padding-right: 0; font: 500 13px/1.4 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
 .dates[data-hscroll] p.date + p { margin-top: 12px; }
 .dates[data-hscroll].is-h .tracks-intro .ctas { flex-direction: column; align-items: flex-start; }
 
-/* ---------- impact: numbered rows ---------- */
-.impact-group { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 6vw, 96px); padding-top: 40px; }
-.impact-group + .impact-group { margin-top: 64px; }
-.impact-group > h3 { font-size: clamp(34px, 3.4vw, 48px); line-height: .95; }
-.numbered { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 36px; margin: 0; padding: 0; list-style: none; counter-reset: n; }
-.numbered li { counter-increment: n; }
-.numbered li::before { content: counter(n, decimal-leading-zero) / ""; display: block; margin-bottom: 14px; font: 500 12px/1 var(--f-mono); letter-spacing: .14em; color: var(--accent-hi); }
-.numbered h4 { margin-bottom: 10px; }
-.numbered p { color: var(--text-2); }
 
 
 /* ---------- sponsors ---------- */
@@ -463,7 +455,7 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   body > header nav li:last-child { flex: 1 1 100%; margin-top: 6px; padding: 0 10px; }
   body > header nav li:last-child a { width: 100%; margin: 0; }
   .split > h2 { position: static; }
-  .split, .sec-head, #mission, .impact-group { grid-template-columns: minmax(0, 1fr); }
+  .split, .sec-head, #mission { grid-template-columns: minmax(0, 1fr); }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .formats .card { grid-column: 1 / -1; }
       body > footer { grid-template-columns: 1fr 1fr; }
@@ -482,11 +474,9 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   .rows > div, .rows-3 > div { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 20px 0; }
   .rows-3 dd + dd { grid-column: 1; }
   .rows dt { margin-bottom: 4px; }
-  .mission-text { grid-template-columns: minmax(0, 1fr); }
   .tracks { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .tracks > li { display: grid; grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
   .tracks p { margin-top: 10px; }
-  .numbered { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .board .card-body { padding-top: 12px; }
   .board h3 { font-size: 22px; }
