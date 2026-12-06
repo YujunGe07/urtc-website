@@ -136,6 +136,7 @@ body > header nav li:last-child a { min-height: 40px; padding: 0 18px; border: 0
 :root {
   /* FMT-01, sea-glass teal into fire, kept as light, type and line rather than panels */
   --fmt-type: linear-gradient(180deg, #D7EAE3 0%, #9FC6BC 34%, #F3A46A 70%, #E5383B 100%);
+  --fmt-type-x: linear-gradient(90deg, #BFDCD3 0%, #9FC6BC 22%, #F3A46A 62%, #E5383B 100%);   /* the same, left to right, for small text */
   /* pills: black inside a white line, like the general buttons */
   --pill: linear-gradient(#000, #000) padding-box, linear-gradient(rgba(245, 237, 226, .55), rgba(245, 237, 226, .55)) border-box;
 }
@@ -163,9 +164,9 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .rows > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 6px 32px; padding: 24px 0; border-top: 1px solid var(--line); }
 .rows dt { display: flex; align-items: center; gap: 14px; align-self: start; padding-top: 2px; font: 500 12.5px/1.3 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--title); }
 .rows dd { margin: 0; }
-/* The event itself (its dates and days) wears FMT-01's teal-to-fire gradient, and only the event does.
-   Put it on a span around the words (not a block), so the gradient hugs the text wherever it sits. */
-.event { background: var(--fmt-type); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* The event itself (its dates and days) wears FMT-01's teal-to-fire gradient, and only the event does: left to right on
+   small text, top to bottom on big type. Put it on a span around the words (not a block), so it hugs the text. */
+.event { background: var(--fmt-type-x); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .rows-3 > div { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.35fr); }
 .rows-3 dt + dd { font-size: 19px; font-weight: 700; line-height: 1.35; color: var(--title); }
 .rows-3 dd + dd { color: var(--text-2); }
@@ -184,7 +185,7 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
    of the row below, lightning talks the last third, and Sunday's sessions three small tiles underneath. The rank shows in
    the tile and icon sizes; the type is the same in every tile. */
 .formats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
-.formats .card { position: relative; overflow: hidden; padding: clamp(24px, 3vw, 40px); border: 1px solid rgba(245, 237, 226, .14); border-image: none; border-radius: 24px; background: #0B0E15; }
+.formats .card { position: relative; overflow: hidden; padding: clamp(24px, 3vw, 40px); border: 1px solid rgba(245, 237, 226, .14); border-image: none; border-radius: 10px; background: #0B0E15; }
 .formats h3 { font-size: clamp(30px, 2.8vw, 40px); }
 .formats .card-body p { max-width: 46ch; font-size: 17px; }
 .formats .note-ieee { font-size: 15px; }
@@ -248,10 +249,41 @@ li:has(> .link-pill) { margin: 0; }
 [data-hscroll].is-h .tracks p { font-size: 17px; line-height: 1.55; }
 [data-hscroll].is-h .tracks > li::before { top: 32px; }
 
+/* ---------- the homepage tracks: numbered columns whose page lifts when pointed at and opens to show more ----------
+   After a reference of numbered columns whose number rises and takes a colour on hover. Each track's heading is a page
+   with the edge of another peeking out beneath it: pointed at, the top page lifts off (and its number fills red), so
+   it reads as something to open; open, the page beneath is gone and the text sits below. Each track is a <details>,
+   so it works without JS and its text is always in the page. */
+#tracks .tracks > li { padding: 0 0 0 clamp(16px, 1.6vw, 26px); border-left: 1px solid var(--line); }
+#tracks .tracks > li::before { content: none; }   /* the number heads the column instead */
+.track { position: relative; }
+.track::before { content: ""; position: absolute; left: -6px; right: 8px; bottom: -6px; height: 6px; border: 1px solid var(--line-2); border-top: 0; border-radius: 0 0 10px 10px; pointer-events: none; transition: opacity .3s; }   /* the page beneath (the heading is shifted 14px left, so this sits under it) */
+.track[open]::before { opacity: 0; }
+.track > summary { position: relative; display: block; min-height: 0; margin: 0 0 0 -14px; padding: 16px 14px 18px; border: 0; border-radius: 10px; background: rgba(245, 237, 226, .02); box-shadow: inset 0 0 0 1px var(--line); font: inherit; color: inherit;
+  transition: translate .45s cubic-bezier(.2, .8, .2, 1), background-color .3s, box-shadow .3s; }   /* translate, not transform: the cursor leans it with transform */
+.track > summary:hover, .track[open] > summary { translate: 0 -8px; color: inherit; background: rgba(245, 237, 226, .04); box-shadow: inset 0 0 0 1px var(--line-2), 0 14px 24px -14px rgba(0, 0, 0, .9); }
+.track > summary::after, .track[open] > summary::after { content: none; }   /* not the FAQ's plus and minus */
+.track > summary::before { content: counter(tr, decimal-leading-zero) / ""; display: block; margin: 0 0 22px; font: 800 clamp(72px, 7vw, 120px)/.8 var(--f-title); letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 1.2px rgba(245, 237, 226, .32); transition: color .35s, -webkit-text-stroke-color .35s; }
+.track:hover > summary::before, .track[open] > summary::before { color: var(--accent-hi); -webkit-text-stroke-color: var(--accent-hi); }
+.track-more { padding: 6px 0 4px; transition: opacity .45s, transform .45s cubic-bezier(.2, .8, .2, 1); }
+.tracks .track-more p:first-child { margin-top: 0; }
+.tracks .track-more p + p { margin-top: 12px; }
+@starting-style { .track[open] .track-more { opacity: 0; transform: translateY(-8px); } }
+@supports (interpolate-size: allow-keywords) {   /* where the browser can, the column opens smoothly rather than at once */
+  .track { interpolate-size: allow-keywords; }
+  .track::details-content { block-size: 0; overflow: clip; transition: block-size .45s cubic-bezier(.2, .8, .2, 1), content-visibility .45s allow-discrete; }
+  .track[open]::details-content { block-size: auto; }
+}
+/* the strip hangs from near the top rather than centring, so opening a track doesn't move the line of numbers */
+#tracks.is-h .tracks-pin { align-items: flex-start; padding-top: calc(var(--header-h) + 9vh); }
+#tracks.is-h .tracks-strip { align-items: flex-start; }
+#tracks.is-h .track-ico { width: 64px; height: 64px; margin-bottom: 20px; }
+@media (max-width: 720px) { .track > summary::before { margin-bottom: 14px; font-size: 56px; } }
+
 /* ---------- key dates (Call for Research): the date is the big line, its milestone a label under it ---------- */
 .dates[data-hscroll] .tracks > li { display: flex; flex-direction: column; }
 .dates[data-hscroll] p.date { order: -1; margin: 0 0 14px; padding-right: 34px; /* clear of the item number */ font: 800 clamp(48px, 4.8vw, 76px)/1 var(--f-title); letter-spacing: -.01em; text-transform: uppercase; color: var(--title); }
-.dates[data-hscroll] p.date.event { padding-top: .1em; margin-top: -.1em; filter: drop-shadow(0 0 .12em rgba(229, 56, 59, .35)); }   /* the conference date, big: room for the gradient above the tight line, and a glow */
+.dates[data-hscroll] p.date.event { padding-top: .1em; margin-top: -.1em; background-image: var(--fmt-type); filter: drop-shadow(0 0 .12em rgba(229, 56, 59, .35)); }   /* the conference date, big: room for the gradient above the tight line, and a glow */
 .dates[data-hscroll] p.date .tbc { font: inherit; letter-spacing: inherit; white-space: normal; }   /* placeholder dates: full size, in the tentative red */
 .dates[data-hscroll] .tracks h3 { padding-right: 0; font: 500 13px/1.4 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
 .dates[data-hscroll] p.date + p { margin-top: 12px; }
@@ -265,7 +297,7 @@ li:has(> .link-pill) { margin: 0; }
 /* ---------- FAQ ---------- */
 .faq { margin-top: 48px; }
 details + details { margin-top: 8px; }
-summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; padding: 14px 22px; border: 1px solid transparent; border-radius: 18px; background: var(--pill); cursor: pointer; list-style: none; font-size: 19px; font-weight: 700; line-height: 1.35; color: var(--title); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; padding: 14px 22px; border: 1px solid transparent; border-radius: 10px; background: var(--pill); cursor: pointer; list-style: none; font-size: 19px; font-weight: 700; line-height: 1.35; color: var(--title); }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "+" / ""; flex: none; font: 400 26px/1 var(--f-mono); color: var(--accent-hi); }
 details[open] > summary::after { content: "\2212" / ""; }
@@ -275,7 +307,7 @@ details > p { max-width: 64ch; margin: 0; padding: 16px 22px 18px; color: var(--
 /* ---------- board: square photos with names under them, no boxes ---------- */
 .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 28px;   /* everyone the same size */ margin: 0; padding: 0; list-style: none; }
 .board .card { padding-top: 0; border-top: 0; }
-.card-plate.photo { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 16px; background: #141821; }
+.card-plate.photo { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: #141821; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }   /* the photo as it is */
 .board .card-body { padding-top: 16px; }
 .board h3 { margin-bottom: 8px; font-size: clamp(24px, 2vw, 28px); }
