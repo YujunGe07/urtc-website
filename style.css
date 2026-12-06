@@ -146,6 +146,7 @@ body > header nav li:last-child a { min-height: 40px; padding: 0 18px; border: 0
 .btn-ghost .ico { color: var(--ieee-hi); }
 .btn-ghost:hover .ico { color: #fff; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.contact-next { margin: 36px 0 14px; color: var(--text-2); }
 
 /* every control has a shape (the cursor is absorbed into it): standalone links are small dark pills */
 :root {
