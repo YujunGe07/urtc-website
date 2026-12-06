@@ -27,12 +27,12 @@ A super-wide panorama of layered wireframe mountains: peaks behind the title, st
 - On the homepage the top bar is see-through over the hero and turns solid once you've scrolled past it. On phones it lies over the top of the hero instead.
 - Highlights (the "2027", links, markers, labels) are cardinal red, set as `--accent` at the top of `style.css`. Buttons are flat (no bevel or shadow), and content sits straight on the page: no cards or boxes unless something needs one (the board photos). The FMT-01 gradient (sea-glass teal into fire) lives on as light, type and line instead of panels: `--fmt-line` for the hairlines over columns, `--fmt-type` for the big numbers and a soft glow around the Format icons. Board photos are shown as they are.
 - The motion uses CSS scroll timelines (see "hero parallax" in `style.css`), with no JavaScript. It runs in Chrome, Edge and recent Safari. Elsewhere the hero just stays still. With "reduce motion" on, nothing moves.
-- `images/hero-rider.png` is a placeholder, cut out of a reference photo. **Replace it with an image you have the rights to before launch.**
+- `images/hero-rider.webp` is a placeholder, cut out of a reference photo. **Replace it with an image you have the rights to before launch.**
 - The pixel rider next to "Stanford URTC" in the header is a placeholder logo. It's drawn in `style.css` (search for "placeholder conference logo").
 
 ## Content
 
-- Board photos: `about.html#board`. Save square photos in `images/board/` and change each `src`.
+- Board photos: `about.html#board`. Save square photos in `images/board/` (600×600 is plenty; WebP keeps them small) and change each `src`.
 - `class="tbc"` marks unconfirmed details. Remove one only once that detail is confirmed.
 - The sponsor list appears on both `index.html#sponsors` and `sponsors.html#our-sponsors`, as a row of logos (white, from `images/sponsors/`). Update both, and `basic/`. Every logo includes the sponsor's name. MathWorks' comes from its own GitHub site; PCBWay's from its GitHub profile picture (white background taken out); CircuitMess's is keyed out of its World Summit Awards winner image. Swap in the sponsors' own files when they send them.
 

@@ -12,7 +12,7 @@
 
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var SEL = "a[href], button, summary, label[for], select";
-  var SHAPED = ".btn, body > header nav a, body > footer ul a, .arrow-link, .link-pill, summary";   // the controls with a shape
+  var SHAPED = ".btn, body > header nav a, body > footer ul a, .link-pill, summary";   // the controls with a shape
   var EASE = 0.28;     // how quickly the drop catches up with the pointer, per frame
   var REACH = 56;      // how near the drop comes before a button's border reaches for it (px)
   var BREAK = 24;      // how far past a button's edge the pointer can pull before the drop draws back out (px)

@@ -2,8 +2,7 @@
    Deep neutral darks; colour arrives as soft, grainy light.
    Three families: Big Shoulders Display for titles, Helvetica World for text, Geist Mono for small labels. */
 
-/* Big Shoulders Display (titles, weight 800) and Geist Mono (tags and labels). */
-@import url("https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Geist+Mono:wght@400..600&display=swap");
+/* Big Shoulders Display (titles, weight 800) and Geist Mono (tags and labels) load from Google Fonts in each page's <head>. */
 /* Helvetica World is a licensed Linotype face: it is used where installed; self-host the licensed files with @font-face here later. */
 
 :root {
@@ -92,8 +91,6 @@ main h2::before {
 :is(h1, h2, h3, h4) .tbc { font-size: 13px; letter-spacing: .1em; vertical-align: middle; }
 
 /* icons: one 16x16 pixel grid (sprite in each page) */
-.ico { width: 24px; height: 24px; flex: none; fill: currentColor; shape-rendering: crispEdges; color: var(--accent-hi); }
-.glow { filter: drop-shadow(0 0 3px rgba(229, 56, 59, .8)) drop-shadow(0 0 12px rgba(229, 56, 59, .4)); }
 
 /* grain: an element owns a gradient, ::after lays noise over it */
 .grain { position: relative; isolation: isolate; overflow: hidden; }
@@ -146,9 +143,6 @@ body > header nav li:last-child a { min-height: 40px; padding: 0 18px; border: 0
 .btn-ghost:hover { color: #fff; background: #10131A; box-shadow: inset 0 0 0 1.5px #fff; }
 .btn-blue { color: #fff; background: var(--ieee); }
 .btn-blue:hover { color: #fff; background: #0A78B8; }
-.btn .ico { width: 24px; height: 24px; color: currentColor; }
-.btn-ghost .ico { color: var(--ieee-hi); }
-.btn-ghost:hover .ico { color: #fff; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .contact-next { margin: 36px 0 14px; color: var(--text-2); }
 .ctas + p { margin-top: 28px; }
@@ -161,12 +155,9 @@ body > header nav li:last-child a { min-height: 40px; padding: 0 18px; border: 0
   /* pills: black inside a white line, like the general buttons */
   --pill: linear-gradient(#000, #000) padding-box, linear-gradient(rgba(245, 237, 226, .55), rgba(245, 237, 226, .55)) border-box;
 }
-.arrow-link, .link-pill { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px; background: var(--pill); color: var(--title); font-weight: 700; text-decoration: none; }
+.link-pill { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px; background: var(--pill); color: var(--title); font-weight: 700; text-decoration: none; }
 .link-pill:hover { color: var(--accent-hi); }
 li:has(> .link-pill) { list-style: none; }
-.arrow-link::after { content: "\2192" / ""; color: var(--accent-hi); transition: transform .2s; }
-.arrow-link:hover { color: var(--accent-hi); }
-.arrow-link:hover::after { transform: translateX(4px); }
 
 /* ---------- sections ---------- */
 main > section { position: relative; padding: clamp(80px, 9vw, 136px) var(--pad-x); }   /* no dividing lines between sections */
@@ -187,7 +178,6 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .rows { margin: 0; border-bottom: 1px solid var(--line); }
 .rows > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 6px 32px; padding: 24px 0; border-top: 1px solid var(--line); }
 .rows dt { display: flex; align-items: center; gap: 14px; align-self: start; padding-top: 2px; font: 500 12.5px/1.3 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--title); }
-.rows dt .ico { width: 26px; height: 26px; }
 .rows dd { margin: 0; }
 .rows-3 > div { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.35fr); }
 .rows-3 dt + dd { font-size: 19px; font-weight: 700; line-height: 1.35; color: var(--title); }
@@ -218,7 +208,6 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 36px; margin: 0; padding: 0; list-style: none; }
 .card { display: flex; flex-direction: column; padding-top: 22px; border-top: 1px solid; border-image: var(--fmt-line) 1; }
 /* the decorative plates are gone; only the Format icons stay, drawn in characters (ascii.js glyph scene) with the SVG as the no-JS fallback */
-.card-plate:not([data-ascii-host]):not(.photo), .plate-tag, .plate-meta, .plate-haze { display: none; }
 .card-plate[data-ascii-host] { position: relative; width: 190px; height: 190px; margin: -10px 0 6px -24px; }
 /* FMT-01 as light around each Format icon: sea-glass haze above, a low fire glow rising from below, no edges */
 .card-plate[data-ascii-host]::before { content: ""; position: absolute; left: -45%; right: -45%; top: -10%; bottom: -14%; pointer-events: none;
@@ -396,7 +385,6 @@ main > section.hero {
 .hero-fade::after { content: ""; position: absolute; inset: 0; background: var(--speckle) 0 0 / 180px; opacity: .24;
   -webkit-mask-image: linear-gradient(transparent 20%, #000); mask-image: linear-gradient(transparent 20%, #000); }
 main > section.hero + section { border-top: 0; padding-top: clamp(32px, 4vw, 64px); }
-main > section.hero + section.grain::after { -webkit-mask-image: linear-gradient(transparent, #000 160px); mask-image: linear-gradient(transparent, #000 160px); }
 
 .hero .layer { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
 .hero img.layer { object-fit: cover; object-position: 50% 100%; } /* same crop as the SVG sky: xMidYMax slice */

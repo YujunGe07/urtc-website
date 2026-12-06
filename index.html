@@ -71,6 +71,9 @@
     ]
   }
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Geist+Mono:wght@400..600&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="config.js" defer></script>
   <script src="site.js" defer></script>
@@ -119,7 +122,7 @@
              the pointer drags it, scrolling down gusts it. Only the rider image moves with the scroll. -->
         <canvas class="hero-wind" data-ascii="wind" data-seed="17" data-intensity="0.9" data-track="#hero-rider" aria-hidden="true"></canvas>
         <div class="hero-rider" aria-hidden="true">
-          <img id="hero-rider" src="images/hero-rider.png" alt="" width="700" height="590" fetchpriority="high">
+          <img id="hero-rider" src="images/hero-rider.webp" alt="" width="700" height="590" fetchpriority="high">
         </div>
         <div class="hero-fade" aria-hidden="true"></div>
         <div class="hero-copy">
@@ -152,12 +155,12 @@
       </div>
       <ul class="sponsor-wall">
         <!-- Logos live in images/sponsors/, each with its name in it (an <img class="sponsor-logo"> plus an sr-only name). -->
-        <li><span class="sponsor-name"><img class="sponsor-logo" src="images/sponsors/jane-street.svg" alt="" width="104" height="41"><span class="sr-only">Jane Street</span></span></li>
-        <li><span class="sponsor-name"><img class="sponsor-logo" src="images/sponsors/mathworks.svg" alt="" width="167" height="34"><span class="sr-only">MathWorks</span></span></li>
-        <li><span class="sponsor-name"><img class="sponsor-logo" src="images/sponsors/pcbway.png" alt="" width="371" height="108"><span class="sr-only">PCBWay</span></span></li>
-        <li><span class="sponsor-name"><img class="sponsor-logo is-tall" src="images/sponsors/circuitmess.png" alt="" width="657" height="181"><span class="sr-only">CircuitMess</span></span></li>
-        <li><span class="sponsor-name"><img class="sponsor-logo" src="images/sponsors/tender-greens.webp" alt="" width="1200" height="300"><span class="sr-only">Tender Greens</span></span></li>
-        <li><span class="sponsor-name"><img class="sponsor-logo is-badge" src="images/sponsors/asian-box.png" alt="" width="756" height="710"><span class="sr-only">Asian Box</span></span></li>
+        <li><span class="sponsor-name"><img class="sponsor-logo" src="images/sponsors/jane-street.svg" alt="" width="104" height="41" loading="lazy" decoding="async"><span class="sr-only">Jane Street</span></span></li>
+        <li><span class="sponsor-name"><img class="sponsor-logo" src="images/sponsors/mathworks.svg" alt="" width="167" height="34" loading="lazy" decoding="async"><span class="sr-only">MathWorks</span></span></li>
+        <li><span class="sponsor-name"><img class="sponsor-logo" src="images/sponsors/pcbway.webp" alt="" width="371" height="108" loading="lazy" decoding="async"><span class="sr-only">PCBWay</span></span></li>
+        <li><span class="sponsor-name"><img class="sponsor-logo is-tall" src="images/sponsors/circuitmess.webp" alt="" width="657" height="181" loading="lazy" decoding="async"><span class="sr-only">CircuitMess</span></span></li>
+        <li><span class="sponsor-name"><img class="sponsor-logo" src="images/sponsors/tender-greens.webp" alt="" width="1200" height="300" loading="lazy" decoding="async"><span class="sr-only">Tender Greens</span></span></li>
+        <li><span class="sponsor-name"><img class="sponsor-logo is-badge" src="images/sponsors/asian-box.webp" alt="" width="273" height="256" loading="lazy" decoding="async"><span class="sr-only">Asian Box</span></span></li>
       </ul>
       <p class="sec-cta"><a class="btn btn-blue" href="sponsors.html">Sponsor Stanford URTC</a></p>
     </section>
@@ -170,8 +173,7 @@
       <ul class="cards formats">
         <li class="card fmt-1">
           <div class="card-plate p-paper" aria-hidden="true" data-ascii-host>
-            <span class="plate-tag">FMT · 01</span><span class="plate-meta">7 min + Q&amp;A</span>
-            <svg class="plate-haze"><use href="#i-scroll"/></svg><svg class="plate-ico"><use href="#i-scroll"/></svg><canvas class="plate-ascii" data-ascii="glyph" data-shape-scale="0.55" data-shape-from="#i-scroll" data-cell="7"></canvas>
+            <svg class="plate-ico"><use href="#i-scroll"/></svg><canvas class="plate-ascii" data-ascii="glyph" data-shape-scale="0.55" data-shape-from="#i-scroll" data-cell="7"></canvas>
           </div>
           <div class="card-body">
             <h3>Paper presentations</h3>
@@ -181,8 +183,7 @@
         </li>
         <li class="card fmt-2">
           <div class="card-plate p-poster" aria-hidden="true" data-ascii-host>
-            <span class="plate-tag">FMT · 03</span><span class="plate-meta">Day 2 · open hall</span>
-            <svg class="plate-haze"><use href="#i-easel"/></svg><svg class="plate-ico"><use href="#i-easel"/></svg><canvas class="plate-ascii" data-ascii="glyph" data-shape-scale="0.55" data-shape-from="#i-easel" data-cell="7"></canvas>
+            <svg class="plate-ico"><use href="#i-easel"/></svg><canvas class="plate-ascii" data-ascii="glyph" data-shape-scale="0.55" data-shape-from="#i-easel" data-cell="7"></canvas>
           </div>
           <div class="card-body">
             <h3>Poster sessions</h3>
@@ -191,8 +192,7 @@
         </li>
         <li class="card fmt-3">
           <div class="card-plate p-bolt" aria-hidden="true" data-ascii-host>
-            <span class="plate-tag">FMT · 02</span><span class="plate-meta">Short form</span>
-            <svg class="plate-haze"><use href="#i-bolt"/></svg><svg class="plate-ico"><use href="#i-bolt"/></svg><canvas class="plate-ascii" data-ascii="glyph" data-shape-scale="0.55" data-shape-from="#i-bolt" data-cell="7"></canvas>
+            <svg class="plate-ico"><use href="#i-bolt"/></svg><canvas class="plate-ascii" data-ascii="glyph" data-shape-scale="0.55" data-shape-from="#i-bolt" data-cell="7"></canvas>
           </div>
           <div class="card-body">
             <h3>Lightning talks</h3>
