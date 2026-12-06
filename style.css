@@ -401,7 +401,6 @@ body > footer p a:hover { color: var(--accent-hi); }
 .glance-steps .step { --i: 0; display: flex; align-items: flex-end; gap: clamp(14px, 1.6vw, 24px); padding-left: calc(var(--i) * clamp(18px, 3.4vw, 56px)); }
 .glance-steps .step:nth-child(2) { --i: 1; } .glance-steps .step:nth-child(3) { --i: 2; } .glance-steps .step:nth-child(4) { --i: 3; }
 .glance-steps strong { flex: none; font: 800 clamp(76px, 9.5vw, 160px)/.8 var(--f-title); font-synthesis: none; letter-spacing: -.02em; color: var(--title); text-shadow: var(--fuzz); }
-.glance-steps .plus { color: var(--accent); }
 .glance-steps .say { flex: 1; min-width: 0; padding: 0 0 .7em; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.35; color: var(--text);
   background: linear-gradient(rgba(245, 237, 226, .28), rgba(245, 237, 226, .28)) 0 100% / 100% 1px no-repeat; }
 .glance-steps .step:last-child .say { color: var(--title); }

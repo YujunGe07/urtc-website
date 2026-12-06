@@ -106,7 +106,7 @@
 
   var w = 0, H = 0, nh = 0, HY = 0, F = 0, gx = 0, rows = [], ks = 0, drift = 0;
   var gf = far.getContext("2d"), gn = near.getContext("2d"), gs = sky.getContext("2d");
-  var farFill, farLit, nearFill, nearLit;
+  var farFill, farLit, nearFill, nearLit, skyFill;
 
   function radial(g, x, y, r, stops) {
     var gr = g.createRadialGradient(x, y, 0, x, y, r);
@@ -153,7 +153,7 @@
   function drawSky() {
     var g = gs, sk = g.createLinearGradient(0, 0, 0, H);
     sk.addColorStop(0, S.top); sk.addColorStop(0.45, "#283A52"); sk.addColorStop(0.7, "#231C26"); sk.addColorStop(1, "#0A0709");   // the homepage's dusk
-    g.fillStyle = sk; g.fillRect(0, 0, w, H);
+    g.fillStyle = skyFill = sk; g.fillRect(0, 0, w, H);
     // stars, faint, high up
     var seed = S.seed * 977 + 1;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -218,21 +218,48 @@
       g.restore();
       rim(g, P, "#FFD0B0", 0.8, 3, 0.62, 1.32); rim(g, P, "#FF7A50", 0.35, 9, 0.62, 1.32);   // lit from the left, above the peaks
     },
-    moon: function (g) {   // a pale cratered moon, nearly full
-      var P = place(0.85);
-      soft(g, P.x, P.y, P.r * 1.6, P.r * 1.6, "#DCE4F0", 0.14);
-      g.save(); disc(g, P); g.clip();
-      g.fillStyle = radial(g, P.x - P.r * 0.35, P.y + P.r * 0.3, P.r * 1.4, [[0, "#F6F0E6"], [0.6, "#D8D1C5"], [1, "#9F988D"]]); g.fillRect(P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
-      var i;
-      for (i = 0; i < 6; i++) soft(g, P.x + (hash(i, 21) - 0.5) * P.r * 1.3, P.y + (hash(i, 22) - 0.5) * P.r * 1.3, P.r * (0.22 + 0.2 * hash(i, 23)), P.r * (0.16 + 0.14 * hash(i, 24)), "#8E8981", 0.45);
-      for (i = 0; i < 26; i++) {
-        var cx = P.x + (hash(i, 31) - 0.5) * P.r * 1.8, cy = P.y + (hash(i, 32) - 0.5) * P.r * 1.8, cr = P.r * (0.03 + 0.09 * Math.pow(hash(i, 33), 2));
-        g.fillStyle = "rgba(110, 104, 96, .4)"; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = "rgba(255, 250, 240, .45)"; g.lineWidth = Math.max(0.8, cr * 0.18);
-        g.beginPath(); g.arc(cx, cy, cr, -Math.PI * 0.5, Math.PI * 0.1); g.stroke();   // the far wall catches the light
+    moon: function (g) {   // a moon shaded pixel by pixel, lit from the fire below left: dark seas, fine grain, craters with lit
+      // rims and shadowed floors, two young craters throwing bright rays, and the dark side just visible in cool reflected light
+      var P = place(0.9), R = Math.ceil(P.r * DPR), size = R * 2, i;
+      soft(g, P.x, P.y, P.r * 1.7, P.r * 1.7, "#DCE4F0", 0.12);
+      var cv = document.createElement("canvas"); cv.width = cv.height = size;
+      var c = cv.getContext("2d"), img = c.createImageData(size, size), d = img.data;
+      var Lx = -0.62, Ly = 0.38, Lz = 0.69;   // toward the light: left, a little below, toward us
+      var C = [];
+      for (i = 0; i < 46; i++) { var ang = hash(i, 51) * 6.283, rr = Math.sqrt(hash(i, 52)) * 0.95; C.push([Math.cos(ang) * rr, Math.sin(ang) * rr, 0.022 + 0.12 * Math.pow(hash(i, 53), 3)]); }
+      var rays = [[-0.32, 0.46, 0.045, 1.3], [0.38, -0.18, 0.035, 4.1]];   // x, y, radius, twist
+      for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+        var px = (x + 0.5) / R - 1, py = (y + 0.5) / R - 1, q = px * px + py * py;
+        if (q > 1) continue;
+        var nz = Math.sqrt(1 - q), tx = 0, ty = 0;
+        var alb = 0.8 - 0.3 * sm(0.5, 0.6, fbm(px * 1.5 + 3, py * 1.5 + 1, false, 4)) + 0.07 * (n(px * 9, py * 9) - 0.5) + 0.05 * (n(px * 23 + 5, py * 23) - 0.5);
+        for (i = 0; i < C.length; i++) {
+          var dx = px - C[i][0], dy = py - C[i][1], cr = C[i][2];
+          if (dx > cr * 1.4 || dx < -cr * 1.4 || dy > cr * 1.4 || dy < -cr * 1.4) continue;
+          var dd = Math.sqrt(dx * dx + dy * dy) / cr;
+          if (dd >= 1.4 || dd === 0) continue;
+          var ux = dx / (dd * cr), uy = dy / (dd * cr), k;
+          if (dd < 1) { k = 0.95 * dd; tx -= ux * k; ty -= uy * k; alb -= 0.03; }   // the bowl slopes down to the floor
+          else { k = 0.75 * (1.4 - dd) / 0.4; tx += ux * k; ty += uy * k; alb += 0.06 * (1.4 - dd) / 0.4; }   // the rim slopes away
+        }
+        for (i = 0; i < 2; i++) {
+          var rx = px - rays[i][0], ry = py - rays[i][1], rd = Math.sqrt(rx * rx + ry * ry), rc = rays[i][2];
+          if (rd > rc * 7) continue;
+          var th = Math.atan2(ry, rx), fall = 1 - rd / (rc * 7);
+          alb += (0.14 * (Math.pow(0.5 + 0.5 * Math.sin(th * 11 + rays[i][3]), 16) + Math.pow(0.5 + 0.5 * Math.sin(th * 7 + rays[i][3] * 2), 22)) * fall + 0.12 * Math.exp(-Math.pow(rd / rc - 1.5, 2))) * (rd > rc ? 1 : 0.4);
+        }
+        var mx = px + tx * 0.42, my = py + ty * 0.42, mz = nz, ml = Math.sqrt(mx * mx + my * my + mz * mz);
+        var lam = (mx * Lx + my * Ly + mz * Lz) / ml;
+        var lit = sm(-0.06, 0.22, lam) * (0.3 + 0.7 * Math.max(0, lam)) * (0.84 + 0.16 * nz);
+        var es = 0.09 * (1 - sm(-0.06, 0.22, lam)) * alb;   // the dark side, faintly
+        var o = (y * size + x) * 4, v = alb * lit * 255;
+        d[o] = Math.min(255, v * 1.02 + es * 120); d[o + 1] = Math.min(255, v * 0.95 + es * 140); d[o + 2] = Math.min(255, v * 0.86 + es * 190);
+        d[o + 3] = Math.min(255, Math.max(0, (1 - Math.sqrt(q)) * R * 1.4) * 255);   // a smooth edge
       }
-      g.restore();
-      night(g, P, 0.7);
+      c.putImageData(img, 0, 0);
+      g.fillStyle = skyFill; disc(g, P); g.fill();   // the moon hides the stars behind it
+      g.save(); g.globalCompositeOperation = "lighter";   // its light adds to the sky, so the dark side is the sky's own colour
+      g.drawImage(cv, P.x - P.r, P.y - P.r, P.r * 2, P.r * 2); g.restore();
     },
     twin: function (g) {   // a rust-red world with a small sea-glass moon passing in front, its orbit traced faintly
       var P = place(0.95), M = { x: P.x - P.r * 1.5, y: P.y + P.r * 0.62, r: P.r * 0.3 };
