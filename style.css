@@ -509,46 +509,43 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   }
 }
 
-/* ---------- page heroes (the inner pages): a shorter look at the homepage's land, the page's title on it ----------
-   The same three layers as the homepage panorama, each page with its own view of it (--view moves the crop sideways,
-   --flip: -1 mirrors it), drifting apart a little as the page scrolls. The top bar floats over it, then turns solid. */
-main > section.page-hero {
-  isolation: isolate; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end;
-  min-height: clamp(560px, 78svh, 780px); padding-top: calc(var(--header-h) + 48px); padding-bottom: clamp(44px, 7vh, 80px); background: var(--bg);
-}
-.page-hero .layer { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--view, 50%) 100%; scale: var(--flip, 1) 1; pointer-events: none; }
-.page-hero .layer-back { z-index: 0; } .page-hero .layer-mid { z-index: 1; } .page-hero .layer-near { z-index: 2; }
-.page-hero::before { /* scrim behind the words, bottom left */
-  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  background: radial-gradient(80% 70% at 0% 100%, rgba(10, 7, 9, .92) 0%, rgba(10, 7, 9, .62) 45%, rgba(10, 7, 9, 0) 78%);
-}
-.page-hero .hero-fade { z-index: 4; height: 34%; }
+/* ---------- page heroes (the inner pages) ----------
+   page-hero.js draws each page its own live wireframe land and planet (always on the right) in three canvases: the sky,
+   the far land, then the page's title, then the near land, filled solid. Scrolling lifts the near land and sinks the
+   title, so it disappears behind the mountains. The page's intro follows in .page-intro. The top bar floats over the
+   hero, then turns solid. */
+main > section.page-hero { position: relative; isolation: isolate; overflow: clip; height: clamp(560px, 86svh, 960px); padding: 0;
+  background: linear-gradient(#34506E, #283A52 40%, #231C26 62%, #0A0709 80%, var(--bg)); }   /* the sky before (or without) the script */
+.page-hero canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.page-hero .ph-sky { z-index: 0; } .page-hero .ph-far { z-index: 1; } .page-hero .ph-near { z-index: 3; height: calc(100% + 40vh); }   /* reaches below the hero, so it can rise over the title */
+.page-hero .hero-fade { z-index: 4; height: 26%; }
 .page-hero::after { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; /* vignette and film grain, as on the homepage */
   background: radial-gradient(130% 100% at 50% 40%, transparent 52%, rgba(0, 0, 0, .5) 100%), var(--grain-d) 0 0 / 200px, var(--grain-l) 0 0 / 200px;
   -webkit-mask-image: linear-gradient(#000 60%, transparent 100%); mask-image: linear-gradient(#000 60%, transparent 100%); }
-.page-hero > :is(h1, p, ul) { position: relative; z-index: 5; }
-.page-hero h1 { max-width: 12ch; margin: 0 0 22px; font-size: clamp(64px, 9.5vw, 160px); line-height: .84; color: #FBF3E8;
-  text-shadow: 0 0 .015em rgba(255, 236, 214, .6), 0 0 .06em rgba(240, 90, 92, .28), 0 0 .22em rgba(229, 56, 59, .16), 0 .04em .3em rgba(4, 5, 9, .6); }
-.page-hero > p { max-width: 54ch; margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--title); }
-main > section.page-hero + section { padding-top: clamp(48px, 5vw, 80px); }
-.page-hero .ctas { margin-top: 26px; }
-.page-hero .ctas + p { margin-top: 30px; }
-@media (max-width: 720px) { .page-hero::before { background: linear-gradient(180deg, rgba(10, 7, 9, 0) 15%, rgba(10, 7, 9, .72) 50%, rgba(10, 7, 9, .9) 100%); } }   /* words run the full width here: a scrim under all of them */
+.page-hero h1 { position: absolute; z-index: 2; left: var(--pad-x); bottom: 38%; max-width: 62%; margin: 0; font-size: clamp(60px, 11vw, 190px); line-height: .84; color: #FBF3E8;
+  text-shadow: 0 0 .015em rgba(255, 236, 214, .6), 0 0 .06em rgba(240, 90, 92, .28), 0 0 .22em rgba(229, 56, 59, .16); }
+main > section.page-intro { padding-top: clamp(8px, 2vw, 28px); padding-bottom: 0; }
+main > section.page-intro:last-child { padding-bottom: clamp(80px, 9vw, 136px); }   /* Contact: nothing after it but the footer */
+.page-intro > p { max-width: 46ch; margin: 0; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.4; color: var(--title); }
+.page-intro .ctas { margin-top: 28px; }
+.page-intro .ctas + p { margin-top: 32px; font-size: 17px; }
+@media (max-width: 720px) { main > section.page-hero { height: clamp(440px, 70svh, 620px); } .page-hero h1 { bottom: 45%; max-width: 70%; } }   /* a smaller title: higher, so the ridge only nicks it */
 @media (min-width: 721px) {
   main > section.page-hero { margin-top: calc(-1 * var(--header-h)); }   /* runs under the see-through top bar */
   body:has(main > .page-hero) > header { background: linear-gradient(180deg, rgba(6, 8, 13, .55), rgba(6, 8, 13, 0)); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
   body:has(main > .page-hero) > header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: rgba(6, 8, 13, .94); border-bottom: 1px solid var(--line); }
 }
-@media (prefers-reduced-motion: no-preference) and (min-width: 721px) {
+@media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     body:has(main > .page-hero) > header::before { animation: hdr-solid linear both; animation-timeline: scroll(root block); animation-range: 4vh 24vh; }   /* solid before the title slides under it */
-    .page-hero .layer, .page-hero > :is(h1, p, ul) { animation: linear both; animation-timeline: scroll(root block); animation-range: 0 80vh; }
-    .page-hero .layer-back { animation-name: ph-back; } .page-hero .layer-mid { animation-name: ph-mid; }
-    .page-hero > :is(h1, p, ul) { animation-name: ph-copy; animation-range: 0 50vh; }
-    /* the far land lags behind the near (which scrolls with the page), and the words lift away a little faster */
-    @keyframes ph-back { to { transform: translateY(22vh); } }
-    @keyframes ph-mid { to { transform: translateY(10vh); } }
-    @keyframes ph-copy { to { transform: translateY(-8vh); opacity: .15; } }
+    .page-hero canvas, .page-hero h1 { animation: linear both; animation-timeline: scroll(root block); animation-range: 0 70vh; }
+    .page-hero .ph-sky { animation-name: ph-sky; } .page-hero .ph-far { animation-name: ph-far; }
+    .page-hero h1 { animation-name: ph-title; } .page-hero .ph-near { animation-name: ph-near; }
+    /* the sky and far land lag behind, the near land climbs over the title, and the title sinks behind it */
+    @keyframes ph-sky { to { transform: translateY(16vh); } }
+    @keyframes ph-far { to { transform: translateY(9vh); } }
+    @keyframes ph-title { 70% { opacity: 1; } to { transform: translateY(20vh); opacity: 0; } }
+    @keyframes ph-near { to { transform: translateY(-24vh); } }
   }
 }
 

@@ -24,6 +24,7 @@
   <script src="config.js" defer></script>
   <script src="site.js" defer></script>
   <script src="wire.js" defer></script>
+  <script src="page-hero.js" defer></script>
   <script src="cursor.js" defer></script>
   <script src="reveal.js" defer></script>
 </head>
@@ -47,12 +48,15 @@
   </header>
 
   <main id="main">
-    <section class="page-hero" aria-labelledby="page-title" style="--view: 18%">
-      <img class="layer layer-back" src="images/mtn-back.webp" alt="" width="2880" height="1200" fetchpriority="high">
-      <img class="layer layer-mid" src="images/mtn-mid.webp" alt="" width="2880" height="1200">
-      <img class="layer layer-near" src="images/mtn-near.webp" alt="" width="2880" height="1200">
-      <div class="hero-fade" aria-hidden="true"></div>
+    <!-- page-hero.js draws this page's own land and planet (data-scene picks them); the title sinks behind the near mountains on scroll -->
+    <section class="page-hero" data-scene="about" aria-labelledby="page-title">
+      <canvas class="ph-sky" aria-hidden="true"></canvas>
+      <canvas class="ph-far" aria-hidden="true"></canvas>
       <h1 id="page-title">About</h1>
+      <canvas class="ph-near" aria-hidden="true"></canvas>
+      <div class="hero-fade" aria-hidden="true"></div>
+    </section>
+    <section class="page-intro">
       <p>Stanford URTC, the Stanford Undergraduate Research Technology Conference, is a student-run conference where students present engineering and technology research to peers, judges and the wider research community.</p>
     </section>
 
