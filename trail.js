@@ -1,6 +1,6 @@
 /* Stanford URTC: as the mouse moves across the call to submit, photos of breakthroughs made at Stanford appear under it
    along its path (after the Stanford Marriage Pact site), each a little tilted, and fade away after a moment.
-   The photos (with their captions and credits) wait, hidden, in .cta-stream; each one shown is a copy. They sit behind
+   The photos wait, hidden, in .cta-stream (credits are in the footer); each one shown is a copy. They sit behind
    the heading and the button. Mouse only; with "reduce motion" on, nothing appears. */
 (function () {
   "use strict";
@@ -8,7 +8,7 @@
   if (!host || !window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var figs = Array.prototype.slice.call(host.querySelectorAll(".cta-stream figure"));
   if (!figs.length) return;
-  var STEP = 120;     // how far the mouse moves (px) between photos
+  var STEP = 220;     // how far the mouse moves (px) between photos
   var MOST = 7;       // photos on screen at once
   var LIFE = 1400;    // how long each one stays (ms) before fading
   var TILT = [-7, 5, -3, 8, -5, 4, -8, 6];
