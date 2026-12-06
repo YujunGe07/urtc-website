@@ -161,10 +161,10 @@ def near_h(x, z):
 # so no blur filters or blend modes run in the page.
 SKY_INNER = r'''
         <defs>
-          <linearGradient id="hx-sky" x1="0" y1="0" x2="0" y2="1"><!-- FMT-01 paper plate: faded teal to fire -->
-            <stop offset="0" stop-color="#4F6F69"/>
-            <stop offset=".42" stop-color="#3A4E4F"/>
-            <stop offset=".66" stop-color="#2A1D20"/>
+          <linearGradient id="hx-sky" x1="0" y1="0" x2="0" y2="1"><!-- dusk: a deep blue sky down to the fire -->
+            <stop offset="0" stop-color="#34506E"/>
+            <stop offset=".42" stop-color="#283A52"/>
+            <stop offset=".66" stop-color="#231C26"/>
             <stop offset="1" stop-color="#0A0709"/>
           </linearGradient>
           <radialGradient id="hx-fire" gradientUnits="userSpaceOnUse" cx="1200" cy="700" r="1350" gradientTransform="translate(0 700) scale(1 .42) translate(0 -700)">
@@ -194,8 +194,8 @@ SKY_INNER = r'''
         </g>
         <rect width="2400" height="1000" fill="url(#hx-sun)" style="mix-blend-mode:screen"/>
         <g filter="url(#hx-b70)">
-          <ellipse cx="640" cy="160" rx="760" ry="110" fill="#A9CBC2" opacity=".14"/>
-          <ellipse cx="1820" cy="230" rx="700" ry="100" fill="#D2DED8" opacity=".08"/>
+          <ellipse cx="640" cy="160" rx="760" ry="110" fill="#A9BCD6" opacity=".14"/>
+          <ellipse cx="1820" cy="230" rx="700" ry="100" fill="#CFDAE8" opacity=".08"/>
         </g>
       '''
 # A huge planet in the upper-left sky, behind the far range: lit red on the side facing the fire in the valley,
