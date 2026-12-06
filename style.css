@@ -1,8 +1,8 @@
 /* Stanford URTC 2027 · "Quiet frontier"
    Deep neutral darks; colour arrives as soft, grainy light.
-   Three families: Big Shoulders Display for titles, Helvetica World for text, Geist Mono for small labels. */
+   Three families: Big Shoulders Display for titles, Helvetica World for text, Space Mono for small labels. */
 
-/* Big Shoulders Display (titles, weight 800) and Geist Mono (tags and labels) load from Google Fonts in each page's <head>. */
+/* Big Shoulders Display (titles, weight 800) and Space Mono (tags and labels) load from Google Fonts in each page's <head>. */
 /* Helvetica World is a licensed Linotype face: it is used where installed; self-host the licensed files with @font-face here later. */
 
 :root {
@@ -24,7 +24,7 @@
 
   --f-title: "Big Shoulders Display", Impact, "Arial Narrow", sans-serif;
   --f-body: "Helvetica World", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --f-mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* soft warm halo on titles only */
   --fuzz: 0 0 .02em rgba(255, 228, 200, .5), 0 0 .09em rgba(229, 56, 59, .2), 0 0 .32em rgba(229, 56, 59, .12);
@@ -249,36 +249,31 @@ li:has(> .link-pill) { margin: 0; }
 [data-hscroll].is-h .tracks p { font-size: 17px; line-height: 1.55; }
 [data-hscroll].is-h .tracks > li::before { top: 32px; }
 
-/* ---------- the homepage tracks: numbered columns whose page lifts when pointed at and opens to show more ----------
-   After a reference of numbered columns whose number rises and takes a colour on hover. Each track's heading is a page
-   with the edge of another peeking out beneath it: pointed at, the top page lifts off (and its number fills red), so
-   it reads as something to open; open, the page beneath is gone and the text sits below. Each track is a <details>,
-   so it works without JS and its text is always in the page. */
-#tracks .tracks > li { padding: 0 0 0 clamp(16px, 1.6vw, 26px); border-left: 1px solid var(--line); }
+/* ---------- the homepage tracks: numbered columns whose info peeks out under a page and slides open when pointed at ----------
+   After a reference of numbered columns whose number rises and takes a colour on hover. Each heading is a page; the first
+   lines of the track's info show beneath it, fading out, so it's plain there's more. Pointing at the column (or focusing
+   it, or arriving from a link) lifts the page, fills the number red and slides the rest open; no click needed. Where
+   there's no hover (phones), the info is simply all there. The text is always in the page. */
+#tracks .tracks > li { padding: 0 0 0 clamp(16px, 1.6vw, 26px); border-left: 1px solid var(--line); outline-offset: 6px; }
 #tracks .tracks > li::before { content: none; }   /* the number heads the column instead */
-.track { position: relative; }
-.track::before { content: ""; position: absolute; left: -6px; right: 8px; bottom: -6px; height: 6px; border: 1px solid var(--line-2); border-top: 0; border-radius: 0 0 10px 10px; pointer-events: none; transition: opacity .3s; }   /* the page beneath (the heading is shifted 14px left, so this sits under it) */
-.track[open]::before { opacity: 0; }
-.track > summary { position: relative; display: block; min-height: 0; margin: 0 0 0 -14px; padding: 16px 14px 18px; border: 0; border-radius: 10px; background: rgba(245, 237, 226, .02); box-shadow: inset 0 0 0 1px var(--line); font: inherit; color: inherit;
-  transition: translate .45s cubic-bezier(.2, .8, .2, 1), background-color .3s, box-shadow .3s; }   /* translate, not transform: the cursor leans it with transform */
-.track > summary:hover, .track[open] > summary { translate: 0 -8px; color: inherit; background: rgba(245, 237, 226, .04); box-shadow: inset 0 0 0 1px var(--line-2), 0 14px 24px -14px rgba(0, 0, 0, .9); }
-.track > summary::after, .track[open] > summary::after { content: none; }   /* not the FAQ's plus and minus */
-.track > summary::before { content: counter(tr, decimal-leading-zero) / ""; display: block; margin: 0 0 22px; font: 800 clamp(72px, 7vw, 120px)/.8 var(--f-title); letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 1.2px rgba(245, 237, 226, .32); transition: color .35s, -webkit-text-stroke-color .35s; }
-.track:hover > summary::before, .track[open] > summary::before { color: var(--accent-hi); -webkit-text-stroke-color: var(--accent-hi); }
-.track-more { padding: 6px 0 4px; transition: opacity .45s, transform .45s cubic-bezier(.2, .8, .2, 1); }
+.track-head { margin: 0 0 0 -14px; padding: 16px 14px 18px; border-radius: 10px; background: rgba(245, 237, 226, .02); box-shadow: inset 0 0 0 1px var(--line);
+  transition: translate .45s cubic-bezier(.2, .8, .2, 1), background-color .3s, box-shadow .3s; }
+.track-head::before { content: counter(tr, decimal-leading-zero) / ""; display: block; margin: 0 0 22px; font: 800 clamp(72px, 7vw, 120px)/.8 var(--f-title); letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 1.2px rgba(245, 237, 226, .32); transition: color .35s, -webkit-text-stroke-color .35s; }
+.track-more { position: relative; max-height: 3.3em; overflow: hidden; padding-top: 14px; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent);
+  transition: max-height .55s cubic-bezier(.2, .8, .2, 1); }
 .tracks .track-more p:first-child { margin-top: 0; }
 .tracks .track-more p + p { margin-top: 12px; }
-@starting-style { .track[open] .track-more { opacity: 0; transform: translateY(-8px); } }
-@supports (interpolate-size: allow-keywords) {   /* where the browser can, the column opens smoothly rather than at once */
-  .track { interpolate-size: allow-keywords; }
-  .track::details-content { block-size: 0; overflow: clip; transition: block-size .45s cubic-bezier(.2, .8, .2, 1), content-visibility .45s allow-discrete; }
-  .track[open]::details-content { block-size: auto; }
+@media (hover: hover) {
+  #tracks .tracks > li:hover .track-head, #tracks .tracks > li:focus-within .track-head, #tracks .tracks > li.is-open .track-head { translate: 0 -8px; background: rgba(245, 237, 226, .04); box-shadow: inset 0 0 0 1px var(--line-2), 0 14px 24px -14px rgba(0, 0, 0, .9); }
+  #tracks .tracks > li:hover .track-head::before, #tracks .tracks > li:focus-within .track-head::before, #tracks .tracks > li.is-open .track-head::before { color: var(--accent-hi); -webkit-text-stroke-color: var(--accent-hi); }
+  #tracks .tracks > li:hover .track-more, #tracks .tracks > li:focus-within .track-more, #tracks .tracks > li.is-open .track-more { max-height: 22em; -webkit-mask-image: none; mask-image: none; transition-delay: .12s; }   /* a beat first, so sweeping past doesn't flicker */
 }
-/* the strip hangs from near the top rather than centring, so opening a track doesn't move the line of numbers */
-#tracks.is-h .tracks-pin { align-items: flex-start; padding-top: calc(var(--header-h) + 9vh); }
+@media (hover: none) { .track-more { max-height: none; -webkit-mask-image: none; mask-image: none; } }
+/* the strip hangs a little below the header rather than centring, so a track sliding open doesn't move the line of numbers */
+#tracks.is-h .tracks-pin { align-items: flex-start; padding-top: calc(var(--header-h) + 18vh); }
 #tracks.is-h .tracks-strip { align-items: flex-start; }
 #tracks.is-h .track-ico { width: 64px; height: 64px; margin-bottom: 20px; }
-@media (max-width: 720px) { .track > summary::before { margin-bottom: 14px; font-size: 56px; } }
+@media (max-width: 720px) { .track-head::before { margin-bottom: 14px; font-size: 56px; } }
 
 /* ---------- key dates (Call for Research): the date is the big line, its milestone a label under it ---------- */
 .dates[data-hscroll] .tracks > li { display: flex; flex-direction: column; }

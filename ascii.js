@@ -25,7 +25,7 @@
   if (!canvases.length || !window.requestAnimationFrame) return;
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var MONO = '"Geist Mono", ui-monospace, Menlo, Consolas, monospace';
+  var MONO = '"Space Mono", ui-monospace, Menlo, Consolas, monospace';
   var IDLE_MS = { wind: 33 };   // frame spacing when nothing is moving it; the pointer or a gust brings it to full rate
   var WAKE = 9;            // points in the pointer's wake
   var WAKE_MS = 45;        // a new point every this many ms
@@ -513,7 +513,7 @@
   // Measuring needs the faces loaded; don't wait more than a moment for them
   var fontsLoaded = document.fonts && document.fonts.load
     ? Promise.all([
-        document.fonts.load('400 13px "Geist Mono"'),
+        document.fonts.load('400 13px "Space Mono"'),
         document.fonts.load('800 48px "Big Shoulders Display"')
       ]).catch(function () {})
     : Promise.resolve();

@@ -60,8 +60,7 @@
     function toHash() {
       var t = location.hash && document.getElementById(location.hash.slice(1));
       if (!t || !strip.contains(t)) return;
-      var d = t.querySelector("details");
-      if (d) d.open = true;   // a link to a panel opens it
+      t.classList.add("is-open");   // a link to a panel opens it
       if (!on) return;
       var x = t.getBoundingClientRect().left - strip.getBoundingClientRect().left - (pin.clientWidth - t.offsetWidth) / 2;
       var want = Math.max(0, Math.min(1, x / (travel || 1))), lo = 0, hi = 1;
