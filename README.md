@@ -48,3 +48,16 @@ Everything an agent needs is plain text in the HTML; nothing important depends o
 - A `robots.txt` here would do nothing: crawlers only read it at the domain root (`yujunge07.github.io/robots.txt`, which doesn't exist, so everything may be crawled).
 - **When a fact changes** (dates, venue, attendance, tracks, sponsors, contact, IEEE Xplore), update the page copy in both versions, the meta descriptions, the JSON-LD in `index.html`, `llms.txt`, and the `lastmod` dates in `sitemap.xml`. Agents repeat whichever copy they read, so they have to agree.
 - **When the site moves to its own domain**, replace `https://yujunge07.github.io/urtc-website/` everywhere (canonicals, `og:` tags, JSON-LD, `llms.txt`, `sitemap.xml`).
+
+## Image credits (the call to submit's photo stream, `images/stanford/`)
+
+All via Wikimedia Commons; each card's caption carries its credit. Resized (and some cropped) to 560px WebP.
+
+- Stanley wins the DARPA Grand Challenge, 2005: DARPA, public domain. https://commons.wikimedia.org/wiki/File:Stanley2.JPG
+- The Stanford torus space colony, 1975: painting by Donald E. Davis / NASA Ames, public domain. https://commons.wikimedia.org/wiki/File:Stanford_Torus_interior.jpg
+- Gravity Probe B, 2004: NASA, public domain. https://commons.wikimedia.org/wiki/File:Gravity_Probe_B_in_Vandenberg%27s_Payload_Processing_Facility_(KSC-04PD0785).jpg
+- SLAC's two-mile accelerator: Dicklyon, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), cropped. https://commons.wikimedia.org/wiki/File:SLAC_aerial.jpg
+- The Stanford Bunny: render by G1malitm, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). https://commons.wikimedia.org/wiki/File:Mesh_bunny.png
+- Google's first computer at Stanford, 1996: Christian Heilmann, CC BY 2.0, cropped. https://commons.wikimedia.org/wiki/File:The_first_Google_computer_at_Stanford_(cropped).jpg
+- The LSST Camera at SLAC, 2024: T. Lange / SLAC National Accelerator Laboratory, CC BY 4.0. https://commons.wikimedia.org/wiki/File:LSST_Camera_at_SLAC_(rubin-IMG_7695-CC).jpg
+- The Stanford Cart, 1979: Don DeBold, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Stanford_Cart_and_Hydraulic_Arm_(5900601910).jpg

@@ -304,9 +304,20 @@
             </li>
           </ul>
           <!-- the strip ends on the call to submit, a full screen wide (tracks.js sets --pin-w); scrolling on fills its heading
-               with the teal-to-fire gradient from the bottom up (data-fill), then the page carries on -->
-          <div id="submit-cta" class="cta-final">
-            <h2 id="cta-title" data-fill>Bring your research to Stanford</h2>
+               with the teal-to-fire gradient from the bottom up (data-fill) while photos rise past, then the page carries on -->
+          <div id="submit-cta" class="cta-final" data-fill>
+            <!-- breakthroughs made at Stanford rise up both sides as the heading fills (desktop strip only); credits in each caption -->
+            <div class="cta-stream">
+              <figure class="l" style="--x: 4%; --r: -6deg; --s: 0.000"><img src="images/stanford/stanley.webp" alt="Stanley, a blue self-driving SUV with sensors on its roof" width="560" height="365" loading="lazy" decoding="async"><figcaption>Stanley wins the DARPA Grand Challenge, 2005<small>Photo: DARPA, public domain</small></figcaption></figure>
+              <figure class="r" style="--x: 5%; --r: 5deg; --s: 0.075"><img src="images/stanford/torus.webp" alt="Painting of the inside of a ring-shaped space colony, with a river, homes and greenery under a curved roof" width="560" height="443" loading="lazy" decoding="async"><figcaption>The Stanford torus space colony, 1975<small>Painting: Donald E. Davis / NASA Ames, public domain</small></figcaption></figure>
+              <figure class="l" style="--x: 10%; --r: 4deg; --s: 0.150"><img src="images/stanford/gravity-probe-b.webp" alt="The Gravity Probe B spacecraft wrapped in gold foil in a clean room" width="560" height="700" loading="lazy" decoding="async"><figcaption>Gravity Probe B tests Einstein, 2004<small>Photo: NASA, public domain</small></figcaption></figure>
+              <figure class="r" style="--x: 3%; --r: -5deg; --s: 0.225"><img src="images/stanford/slac.webp" alt="Aerial view of the hills behind Stanford with SLAC's two-mile accelerator running straight across them" width="560" height="560" loading="lazy" decoding="async"><figcaption>SLAC's two-mile accelerator finds quarks, 1968<small>Photo: Dicklyon, CC BY-SA 4.0, cropped</small></figcaption></figure>
+              <figure class="l" style="--x: 3%; --r: -3deg; --s: 0.300"><img src="images/stanford/stanford-bunny.webp" alt="A yellow wireframe rendering of the Stanford Bunny 3D model" width="560" height="486" loading="lazy" decoding="async"><figcaption>The Stanford Bunny, 1994<small>Render: G1malitm, CC BY-SA 4.0</small></figcaption></figure>
+              <figure class="r" style="--x: 9%; --r: 6deg; --s: 0.375"><img src="images/stanford/google-first-computer.webp" alt="Google's first storage computer, housed in a case of colorful Lego bricks" width="560" height="700" loading="lazy" decoding="async"><figcaption>Google starts as a Stanford project, 1996<small>Photo: Christian Heilmann, CC BY 2.0, cropped</small></figcaption></figure>
+              <figure class="l" style="--x: 7%; --r: 5deg; --s: 0.450"><img src="images/stanford/lsst-camera.webp" alt="The LSST camera, a huge round lens in a white clean room at SLAC" width="560" height="464" loading="lazy" decoding="async"><figcaption>SLAC builds the largest camera for astronomy, 2024<small>Photo: T. Lange / SLAC, CC BY 4.0</small></figcaption></figure>
+              <figure class="r" style="--x: 4%; --r: -4deg; --s: 0.525"><img src="images/stanford/stanford-cart.webp" alt="The Stanford Cart, a wheeled robot with a camera on a mast, beside a robot arm in a museum" width="560" height="420" loading="lazy" decoding="async"><figcaption>The Stanford Cart drives itself, 1979<small>Photo: Don DeBold, CC BY 2.0</small></figcaption></figure>
+            </div>
+            <h2 id="cta-title">Bring your research to Stanford</h2>
             <ul class="ctas"><li><a class="btn btn-primary btn-big" href="submit.html">Submit your research</a></li></ul>
           </div>
         </div>
