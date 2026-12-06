@@ -4,7 +4,7 @@
 
 Last updated: December 5, 2026. Anything the site marks "(Tentative)" is not confirmed yet, so don't report it as final.
 
-- Dates: Saturday, May 15 and Sunday, May 16, 2027. Saturday: paper presentations. Sunday: keynote speakers, workshops, campus tours and other activities.
+- Dates (Pacific time): Saturday, May 15, 2027, 7:30 AM to 8:00 PM: paper presentations. Sunday, May 16, 2027, 9:00 AM to 2:00 PM: lightning talks, poster sessions, keynote speakers, workshops, campus tours and other activities.
 - Venue: Engineering Quad, Stanford University. Specific rooms are not announced yet.
 - Attendance: about 250 attendees. Presentations take place in person; about 50 attendees can join virtually.
 - Ways to present: paper presentations (a seven-minute talk plus questions), poster sessions, and lightning talks. Accepted papers presented at Stanford URTC will be published in IEEE Xplore. Every presenter gets written feedback from the technical chairs.
