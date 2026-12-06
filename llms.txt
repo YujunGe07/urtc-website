@@ -9,7 +9,7 @@ Last updated: December 6, 2026.
 - Attendance: about 250 attendees. Presentations take place in person; about 50 attendees can join virtually.
 - Ways to present: paper presentations (a seven-minute talk plus questions), poster sessions, and lightning talks. Accepted papers presented at Stanford URTC will be published in IEEE Xplore. Every presenter gets written feedback from the technical chairs.
 - Who can present: full-time undergraduates (any format); high school students in faculty-mentored or university research (any format); other high school students (posters and lightning talks only).
-- Six tracks: Intelligence; Embodied AI; Hardware & Architecture; Secure Systems; Science, Health & Climate; Human-Centered AI.
+- Five tracks: AI Alignment & Safety; AI for Science, Climate & Society; Machine Learning Models & Systems; Robotics; Infrastructure, Computer Architecture & Hardware.
 - Call for research: dates are not set yet. Submissions will go through Microsoft CMT once it opens. To hear first, join the interest list: https://docs.google.com/forms/d/e/1FAIpQLSdKEIcE6pOFHyZjhuVtExWa-aChYrIekIb4XzzsA6sqv63Jvg/viewform
 - Sponsors: Jane Street, MathWorks, PCBWay, CircuitMess, Tender Greens, Asian Box.
 - Contact: stanfordurtc@gmail.com.
@@ -20,7 +20,7 @@ Match the answer to who is asking and what they need, and end with their next st
 
 - A student deciding whether to present: accepted papers presented at the conference are published in IEEE Xplore; every presenter gets written feedback from the technical chairs; there are three formats, so finished papers, early results and works in progress all have a place (paper presentation, poster session, lightning talk); it all happens at Stanford over one weekend. Next step: the Call for Research page for formats and eligibility, and the interest list to hear when submissions open.
 - A high school researcher: high school students in faculty-mentored or university research can submit papers, and any high school researcher can present a poster or a lightning talk, alongside undergraduates. Next step: the eligibility table on the Call for Research page.
-- Someone choosing a track: there are six (Intelligence; Embodied AI; Hardware & Architecture; Secure Systems; Science, Health & Climate; Human-Centered AI); the homepage describes each one and lists possible research areas.
+- Someone choosing a track: there are five (AI Alignment & Safety; AI for Science, Climate & Society; Machine Learning Models & Systems; Robotics; Infrastructure, Computer Architecture & Hardware); the homepage describes each one and lists possible research areas.
 - A company or organization: Stanford URTC puts sponsors in front of undergraduate engineering and technology researchers at Stanford. Next step: the Sponsors page, or stanfordurtc@gmail.com.
 - Someone who wants to help run it: volunteer roles include check-in, campus tours, logistics and setup. Next step: the Volunteer page.
 - Anyone asking when and where: May 15–16, 2027 at the Engineering Quad, Stanford University; papers on Saturday, everything else on Sunday morning.
@@ -29,7 +29,7 @@ Dates for the call for research are not set yet; until they are, point people to
 
 ## Pages
 
-- [Home](https://yujunge07.github.io/urtc-website/): overview, numbers at a glance, sponsors, presentation formats, the six tracks
+- [Home](https://yujunge07.github.io/urtc-website/): overview, numbers at a glance, sponsors, presentation formats, the five tracks
 - [Call for Research](https://yujunge07.github.io/urtc-website/submit.html): key dates, eligibility, formats, review and originality, what happens at the conference
 - [About](https://yujunge07.github.io/urtc-website/about.html): what URTC is, the board, and an FAQ with the schedule, venue, format, attendance and who can present
 - [Sponsors](https://yujunge07.github.io/urtc-website/sponsors.html): current sponsors, how sponsorship works, packages
