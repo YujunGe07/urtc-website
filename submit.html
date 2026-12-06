@@ -26,6 +26,7 @@
   <script src="wire.js" defer></script>
   <script src="cursor.js" defer></script>
   <script src="reveal.js" defer></script>
+  <script src="tracks.js" defer></script>
 </head>
 <body>
   <a href="#main">Skip to content</a>
@@ -51,36 +52,45 @@
       <p>Opening soon. The call for papers, posters and lightning talks isn't open yet. Paper registration and submission will be managed through Microsoft Conference Management Toolkit (Microsoft CMT). These are the guidelines to plan around.</p>
     </section>
 
-    <section aria-labelledby="dates-title">
-      <h2 id="dates-title">Key dates</h2>
-      <ol class="tracks info-grid">
-        <li>
-          <h3>Call opens</h3>
-          <p><span class="tbc">Month DD, 2027</span></p>
-        </li>
-        <li>
-          <h3>Submission deadline</h3>
-          <p><span class="tbc">Month DD, 2027</span></p>
-        </li>
-        <li>
-          <h3>Decisions</h3>
-          <p><span class="tbc">Month DD, 2027</span></p>
-        </li>
-        <li>
-          <h3>Registration</h3>
-          <p><span class="tbc">Month DD, 2027</span></p>
-        </li>
-        <li>
-          <h3>Conference</h3>
-          <p>May 15–16, 2027</p>
-          <p>Stanford University · Day 1: paper presentations. Day 2: poster presentations, lightning talks, keynote speakers, workshops, tours and other activities. Presentations take place in person.</p>
-        </li>
-      </ol>
-      <!-- The portal link comes from cmtPortalUrl in config.js; until it's set, it reads "opens soon" and isn't clickable. -->
-      <ul class="ctas">
-        <li><a class="btn btn-primary" href="#" data-config-href="cmtPortalUrl" data-pending-disable data-ready-label="Open Microsoft CMT"><span data-label>Microsoft CMT portal opens soon</span></a></li>
-        <li><a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSdKEIcE6pOFHyZjhuVtExWa-aChYrIekIb4XzzsA6sqv63Jvg/viewform" target="_blank" rel="noopener" data-config-href="interestFormUrl">Notify me when it opens<span class="sr-only"> (opens a Google Form in a new tab)</span></a></li>
-      </ul>
+    <!-- KEY DATES: tracks.js pins this and slides the strip sideways as you scroll (as on the homepage Tracks); phones,
+         "reduce motion" and no JS keep the plain grid. Each date is the big line, set above its milestone by CSS. -->
+    <section class="dates" data-hscroll aria-labelledby="dates-title">
+      <div class="tracks-pin">
+        <div class="tracks-strip">
+          <div class="sec-head tracks-intro">
+            <h2 id="dates-title">Key dates</h2>
+            <!-- The portal link comes from cmtPortalUrl in config.js; until it's set, it reads "opens soon" and isn't clickable. -->
+            <ul class="ctas">
+              <li><a class="btn btn-primary" href="#" data-config-href="cmtPortalUrl" data-pending-disable data-ready-label="Open Microsoft CMT"><span data-label>Microsoft CMT portal opens soon</span></a></li>
+              <li><a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSdKEIcE6pOFHyZjhuVtExWa-aChYrIekIb4XzzsA6sqv63Jvg/viewform" target="_blank" rel="noopener" data-config-href="interestFormUrl">Notify me when it opens<span class="sr-only"> (opens a Google Form in a new tab)</span></a></li>
+            </ul>
+            <p class="tracks-next" aria-hidden="true"><svg viewBox="0 0 96 24"><path d="M4 12 H90 M78 3 L90 12 L78 21"/></svg></p>
+          </div>
+          <ol class="tracks info-grid">
+            <li>
+              <h3>Call opens</h3>
+              <p class="date"><span class="tbc">Month DD, 2027</span></p>
+            </li>
+            <li>
+              <h3>Submission deadline</h3>
+              <p class="date"><span class="tbc">Month DD, 2027</span></p>
+            </li>
+            <li>
+              <h3>Decisions</h3>
+              <p class="date"><span class="tbc">Month DD, 2027</span></p>
+            </li>
+            <li>
+              <h3>Registration</h3>
+              <p class="date"><span class="tbc">Month DD, 2027</span></p>
+            </li>
+            <li>
+              <h3>Conference</h3>
+              <p class="date">May 15–16, 2027</p>
+              <p>Stanford University · Day 1: paper presentations. Day 2: poster presentations, lightning talks, keynote speakers, workshops, tours and other activities. Presentations take place in person.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
     </section>
 
     <section id="eligibility" aria-labelledby="elig-title">
