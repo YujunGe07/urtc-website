@@ -63,9 +63,10 @@
     var tag = document.createElement("p");
     tag.className = "trail-label";
     tag.textContent = card.getAttribute("data-title") || "";
-    tag.style.left = b.left + b.width / 2 - r.left + "px";
     tag.style.top = b.bottom - r.top + 10 + "px";
     layer.appendChild(tag);
+    var half = tag.offsetWidth / 2, x = b.left + b.width / 2 - r.left;
+    tag.style.left = Math.max(half + 12, Math.min(r.width - half - 12, x)) + "px";   // kept on screen
     card.dataset.held = "1";
     setTimeout(function () {
       tag.classList.add("is-gone");

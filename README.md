@@ -62,3 +62,11 @@ All via Wikimedia Commons; the homepage footer's small print carries the credits
 - Google's first computer at Stanford, 1996: Christian Heilmann, CC BY 2.0, cropped. https://commons.wikimedia.org/wiki/File:The_first_Google_computer_at_Stanford_(cropped).jpg
 - The LSST Camera at SLAC, 2024: T. Lange / SLAC National Accelerator Laboratory, CC BY 4.0. https://commons.wikimedia.org/wiki/File:LSST_Camera_at_SLAC_(rubin-IMG_7695-CC).jpg
 - The Stanford Cart, 1979: Don DeBold, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Stanford_Cart_and_Hydraulic_Arm_(5900601910).jpg
+- The Horse in Motion, 1878 (shot on Leland Stanford's farm, now the campus): Eadweard Muybridge, public domain. https://commons.wikimedia.org/wiki/File:Eadweard_Muybridge-Sallie_Gardner_1878.jpg
+- Fermi Gamma-ray Space Telescope (main instrument built at SLAC), 2008: NASA, public domain; cut out of its white background. https://commons.wikimedia.org/wiki/File:Fermi_Gamma-ray_Space_Telescope_spacecraft_model.png
+- Foldscope paper microscope (Prakash Lab, Stanford), 2014: U.S. National Archives, public domain, cropped. https://commons.wikimedia.org/wiki/File:FoldScope_-_DPLA_-_43d13ef03f776746b8fbaa6df4eec357_(page_1).jpg
+- A cutaway section of SLAC's linear accelerator, 1962–66: Daderot, CC0, cropped. https://commons.wikimedia.org/wiki/File:Linear_accelerator_(cutaway_section),_Stanford_Linear_Accelerator_Center,_1962-1966_-_National_Museum_of_American_History_-_DSC00009.jpg
+- BaBar silicon vertex tracker, SLAC: U.S. Department of Energy, public domain. https://commons.wikimedia.org/wiki/File:U.S._Department_of_Energy_-_Science_-_271_013_005_(9722483577).jpg
+- Sun-1 workstation, 1982: Ik T, CC BY 2.0, cropped. https://commons.wikimedia.org/wiki/File:SUN-1_workstation_-_Computer_History_Museum_(25320304519).jpg
+- Cisco AGS router, 1986 (software first written at Stanford): Michael Hicks, CC BY 2.0, cropped. https://commons.wikimedia.org/wiki/File:Cisco_Advanced_Gateway_Server_(AGS)_router_(1986)_-_Computer_History_Museum.jpg
+- Stanford Solar Car Project's Luminos, 2013: Mark Shwartz / Stanford Precourt Institute, CC BY 3.0, cropped. https://commons.wikimedia.org/wiki/File:Standord_Luminos_at_World_Solar_Challenge_2013_(side).jpg
