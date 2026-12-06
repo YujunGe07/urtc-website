@@ -366,7 +366,8 @@ body > footer p a:hover { color: var(--accent-hi); }
   filter: drop-shadow(0 .04em .12em rgba(4, 5, 9, .9)) drop-shadow(0 0 .35em rgba(4, 5, 9, .75)) drop-shadow(0 0 .1em rgba(229, 56, 59, calc(.3 * var(--fill)))); }   /* a dark shadow keeps it clear of the photos behind */
 .cta-final .ctas { justify-content: center; margin-top: 44px; }
 #tracks.is-h .tracks-strip { padding-right: 0; }   /* so the last panel can fill the screen exactly */
-#tracks.is-h .cta-final { position: relative; flex: none; box-sizing: border-box; width: var(--pin-w, 100vw); padding: 0 var(--gut); }
+#tracks.is-h .tracks-strip { align-self: stretch; }   /* the strip, and so the call to submit, fills the pinned screen top to bottom (the cards stay centred) */
+#tracks.is-h .cta-final { position: relative; flex: none; align-self: stretch; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: var(--pin-w, 100vw); padding: 0 var(--gut); }   /* full height, so photos follow the mouse anywhere on it */
 /* photos of Stanford breakthroughs appear under the mouse as it moves across the call to submit (trail.js copies them
    out of the hidden .cta-stream), each a little tilted, popping in and fading out; behind the heading and the button */
 .cta-final { position: relative; }
