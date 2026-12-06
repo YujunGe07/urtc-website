@@ -18,7 +18,7 @@
   var BREAK = 24;      // how far past a button's edge the pointer can pull before the drop draws back out (px)
   var DROP = 5;        // the drop's radius (px)
   var BEAD = 9;        // the largest the bead on a border grows (px)
-  var GLOW = 18;       // inside a control the drop becomes a soft light this wide (radius, px)
+  var GLOW = 20;       // inside a control the drop becomes a soft light this wide (radius, px)
   var SPRING = "transform .55s cubic-bezier(.3, 1.6, .5, 1)";
 
   // The drop is drawn in a small canvas that travels with it, big enough to reach a nearby border
@@ -200,9 +200,10 @@
       g.clip();
     }
     var gr = g.createRadialGradient(cx, cy, 0, cx, cy, GLOW);
-    gr.addColorStop(0, "rgba(255,255,255," + 0.55 * ga + ")");   // a brighter centre marks the exact spot
-    gr.addColorStop(0.15, "rgba(255,255,255," + 0.38 * ga + ")");
-    gr.addColorStop(0.45, "rgba(255,255,255," + 0.14 * ga + ")");
+    gr.addColorStop(0, "rgba(255,255,255," + 0.85 * ga + ")");   // a bright centre marks the exact spot
+    gr.addColorStop(0.12, "rgba(255,255,255," + 0.66 * ga + ")");
+    gr.addColorStop(0.35, "rgba(255,255,255," + 0.28 * ga + ")");
+    gr.addColorStop(0.7, "rgba(255,255,255," + 0.08 * ga + ")");
     gr.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = gr;
     g.fillRect(cx - GLOW, cy - GLOW, GLOW * 2, GLOW * 2);
