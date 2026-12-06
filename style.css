@@ -164,8 +164,9 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .rows > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 6px 32px; padding: 24px 0; border-top: 1px solid var(--line); }
 .rows dt { display: flex; align-items: center; gap: 14px; align-self: start; padding-top: 2px; font: 500 12.5px/1.3 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--title); }
 .rows dd { margin: 0; }
-/* The event itself (its dates and days) wears FMT-01's teal-to-fire gradient, and only the event does: left to right on
-   small text, top to bottom on big type. Put it on a span around the words (not a block), so it hugs the text. */
+/* The event's headline date wears FMT-01's teal-to-fire gradient, sparingly: once per page (the hero, the FAQ's When,
+   the conference date on the call for research). Left to right on small text, top to bottom on big type. Put it on a
+   span around the words (not a block), so it hugs the text. */
 .event { background: var(--fmt-type-x); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .rows-3 > div { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.35fr); }
 .rows-3 dt + dd { font-size: 19px; font-weight: 700; line-height: 1.35; color: var(--title); }
@@ -249,31 +250,22 @@ li:has(> .link-pill) { margin: 0; }
 [data-hscroll].is-h .tracks p { font-size: 17px; line-height: 1.55; }
 [data-hscroll].is-h .tracks > li::before { top: 32px; }
 
-/* ---------- the homepage tracks: numbered columns whose info peeks out under a page and slides open when pointed at ----------
-   After a reference of numbered columns whose number rises and takes a colour on hover. Each heading is a page; the first
-   lines of the track's info show beneath it, fading out, so it's plain there's more. Pointing at the column (or focusing
-   it, or arriving from a link) lifts the page, fills the number red and slides the rest open; no click needed. Where
-   there's no hover (phones), the info is simply all there. The text is always in the page. */
-#tracks .tracks > li { padding: 0 0 0 clamp(16px, 1.6vw, 26px); border-left: 1px solid var(--line); outline-offset: 6px; }
+/* ---------- the homepage tracks: numbered columns that come into focus as they near the middle of the screen ----------
+   After a reference of numbered columns whose number rises and takes a colour. tracks.js sets --f on each column, 1 for
+   the one nearest the middle of the screen (across the strip, or down the page on phones) easing to 0 further out: the
+   one in focus has its page lifted and its number filled red, its neighbours sit partway, the rest fade back but stay
+   readable. Without JS every track is in focus. Nothing is hidden or clickable. */
+#tracks .tracks > li { --f: 1; padding: 0 0 0 clamp(16px, 1.6vw, 26px); border-left: 1px solid var(--line); opacity: calc(.6 + .4 * var(--f)); }
 #tracks .tracks > li::before { content: none; }   /* the number heads the column instead */
-.track-head { margin: 0 0 0 -14px; padding: 16px 14px 18px; border-radius: 10px; background: rgba(245, 237, 226, .02); box-shadow: inset 0 0 0 1px var(--line);
-  transition: translate .45s cubic-bezier(.2, .8, .2, 1), background-color .3s, box-shadow .3s; }
-.track-head::before { content: counter(tr, decimal-leading-zero) / ""; display: block; margin: 0 0 22px; font: 800 clamp(72px, 7vw, 120px)/.8 var(--f-title); letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 1.2px rgba(245, 237, 226, .32); transition: color .35s, -webkit-text-stroke-color .35s; }
-.track-more { position: relative; max-height: 3.3em; overflow: hidden; padding-top: 14px; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent);
-  transition: max-height .55s cubic-bezier(.2, .8, .2, 1); }
+.track-head { margin: 0 0 0 -14px; padding: 16px 14px 18px; border-radius: 10px; translate: 0 calc(var(--f) * -8px);
+  background: rgba(245, 237, 226, calc(.015 + .03 * var(--f))); box-shadow: inset 0 0 0 1px rgba(226, 221, 213, calc(.1 + .16 * var(--f))), 0 14px 24px -14px rgba(0, 0, 0, calc(.9 * var(--f))); }
+.track-head::before { content: counter(tr, decimal-leading-zero) / ""; display: block; margin: 0 0 22px; font: 800 clamp(72px, 7vw, 120px)/.8 var(--f-title); letter-spacing: -.02em;
+  color: color-mix(in srgb, var(--accent-hi) calc(var(--f) * 100%), transparent); -webkit-text-stroke: 1.2px color-mix(in srgb, var(--accent-hi) calc(var(--f) * 100%), rgba(245, 237, 226, .32)); }
+.track-more { padding-top: 14px; }
 .tracks .track-more p:first-child { margin-top: 0; }
 .tracks .track-more p + p { margin-top: 12px; }
-@media (hover: hover) {
-  #tracks .tracks > li:hover .track-head, #tracks .tracks > li:focus-within .track-head, #tracks .tracks > li.is-open .track-head { translate: 0 -8px; background: rgba(245, 237, 226, .04); box-shadow: inset 0 0 0 1px var(--line-2), 0 14px 24px -14px rgba(0, 0, 0, .9); }
-  #tracks .tracks > li:hover .track-head::before, #tracks .tracks > li:focus-within .track-head::before, #tracks .tracks > li.is-open .track-head::before { color: var(--accent-hi); -webkit-text-stroke-color: var(--accent-hi); }
-  #tracks .tracks > li:hover .track-more, #tracks .tracks > li:focus-within .track-more, #tracks .tracks > li.is-open .track-more { max-height: 22em; -webkit-mask-image: none; mask-image: none; transition-delay: .12s; }   /* a beat first, so sweeping past doesn't flicker */
-}
-@media (hover: none) { .track-more { max-height: none; -webkit-mask-image: none; mask-image: none; } }
-/* the strip hangs a little below the header rather than centring, so a track sliding open doesn't move the line of numbers */
-#tracks.is-h .tracks-pin { align-items: flex-start; padding-top: calc(var(--header-h) + 18vh); }
-#tracks.is-h .tracks-strip { align-items: flex-start; }
 #tracks.is-h .track-ico { width: 64px; height: 64px; margin-bottom: 20px; }
-@media (max-width: 720px) { .track-head::before { margin-bottom: 14px; font-size: 56px; } }
+@media (max-width: 720px) { .track-head::before { margin-bottom: 14px; font-size: 56px; } #tracks .tracks { gap: 36px; } }   /* room for a lifted page above the track before it */
 
 /* ---------- key dates (Call for Research): the date is the big line, its milestone a label under it ---------- */
 .dates[data-hscroll] .tracks > li { display: flex; flex-direction: column; }

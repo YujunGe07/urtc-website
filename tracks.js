@@ -4,7 +4,10 @@
    The hand-off between directions is eased both ways: the strip holds for a moment after the section pins, starts
    slowly, slows to a stop at the last track and holds again before the page scrolls on.
    Links straight to a panel (index.html#track-d, from the call for research) land on it.
-   Phones, "reduce motion" and no JS keep the plain grid. */
+   Phones, "reduce motion" and no JS keep the plain grid.
+   Every panel also gets --f, how much in focus it is: 1 for the one nearest the middle of the screen (across the strip,
+   or down the page when it's the plain grid), easing to 0 nearly two panels' widths (or three quarters of a screen) away. The CSS decides what
+   focus looks like (the homepage Tracks use it). */
 (function () {
   "use strict";
   if (!window.matchMedia) return;
@@ -12,7 +15,8 @@
   function pinStrip(sec) {
     var pin = sec.querySelector(".tracks-pin"), strip = sec.querySelector(".tracks-strip");
     var wide = matchMedia("(min-width: 721px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-    var on = false, travel = 0, hold = 0, run = 0;
+    var on = false, travel = 0, hold = 0, run = 0, ticking = false;
+    var items = Array.prototype.slice.call(sec.querySelectorAll(".tracks > li"));
     var HOLD = 0.16;    // scrolling (as a share of the screen's height) with the strip held still, as it pins and before it lets go
     var STRETCH = 1.3;  // scrolling per pixel of strip, so the eased middle doesn't rush
     function ease(u) { return u * u * (3 - 2 * u); }   // ease in and out
@@ -20,6 +24,7 @@
     function setup() {
       on = wide.matches && !calm.matches;
       sec.classList.toggle("is-h", on);
+      refocus();
       sec.style.height = "";
       strip.style.transform = "";
       if (!on) return;
@@ -60,7 +65,6 @@
     function toHash() {
       var t = location.hash && document.getElementById(location.hash.slice(1));
       if (!t || !strip.contains(t)) return;
-      t.classList.add("is-open");   // a link to a panel opens it
       if (!on) return;
       var x = t.getBoundingClientRect().left - strip.getBoundingClientRect().left - (pin.clientWidth - t.offsetWidth) / 2;
       var want = Math.max(0, Math.min(1, x / (travel || 1))), lo = 0, hi = 1;
@@ -68,11 +72,24 @@
       window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY + hold + lo * run, behavior: "instant" });
     }
 
-    addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", setup);
+    function focus() {
+      ticking = false;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var f = items.map(function (li) {   // read every box first, then write, so the page lays out once
+        var r = li.getBoundingClientRect();
+        var d = on ? Math.abs(r.left + r.width / 2 - vw / 2) / (r.width * 1.8) : Math.abs(r.top + r.height / 2 - vh / 2) / (vh * 0.75);   // neighbours of the one in the middle sit about a third of the way in
+        return ease(Math.max(0, 1 - d));
+      });
+      items.forEach(function (li, i) { li.style.setProperty("--f", f[i].toFixed(3)); });
+    }
+    function refocus() { if (!ticking) { ticking = true; requestAnimationFrame(focus); } }
+
+    addEventListener("scroll", function () { update(); refocus(); }, { passive: true });
+    addEventListener("resize", function () { setup(); refocus(); });
     if (wide.addEventListener) { wide.addEventListener("change", setup); calm.addEventListener("change", setup); }
     addEventListener("hashchange", toHash);
-    addEventListener("load", function () { setup(); toHash(); });
+    addEventListener("load", function () { setup(); toHash(); refocus(); });
     setup();
+    refocus();
   }
 })();
