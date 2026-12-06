@@ -163,7 +163,7 @@ body > header nav li:last-child a { min-height: 40px; padding: 0 18px; border: 0
 }
 .arrow-link, .link-pill { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px; background: var(--pill); color: var(--title); font-weight: 700; text-decoration: none; }
 .link-pill:hover { color: var(--accent-hi); }
-li:has(> .link-pill) { list-style: none; margin-bottom: 8px; }
+li:has(> .link-pill) { list-style: none; }
 .arrow-link::after { content: "\2192" / ""; color: var(--accent-hi); transition: transform .2s; }
 .arrow-link:hover { color: var(--accent-hi); }
 .arrow-link:hover::after { transform: translateX(4px); }
@@ -247,19 +247,28 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 
 /* ---------- tracks ---------- */
 .tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; margin: 0; padding: 0; list-style: none; counter-reset: tr; }
-.tracks li { counter-increment: tr; padding-top: 22px; border-top: 1px solid; border-image: var(--fmt-line) 1; }
+.tracks > li { counter-increment: tr; padding-top: 22px; border-top: 1px solid; border-image: var(--fmt-line) 1; }
 .tracks h3 { font-size: clamp(30px, 2.8vw, 40px); }
 /* each track's icon: thin lines like the wireframes, one part in red; it draws itself in as the track arrives (reveal.js) */
 .track-ico { display: block; width: 56px; height: 56px; margin: 0 0 18px -4px; overflow: visible; fill: none; stroke: var(--title); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .track-ico .hi { stroke: var(--accent-hi); }
 .track-ico .dot, .track-ico .solid { fill: var(--bg); }
 .track-ico .dot.hi { fill: var(--accent-hi); }
-.has-reveal .tracks li.rv .track-ico * { stroke-dasharray: 100; stroke-dashoffset: 100; }
-.has-reveal .tracks li.rv.is-in .track-ico * { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(.4, 0, .2, 1) .2s; }
-.tracks li { position: relative; }
-.tracks li::before { content: counter(tr, decimal-leading-zero) / ""; position: absolute; top: 24px; right: 0; font: 500 12px/1 var(--f-mono); letter-spacing: .14em; color: var(--accent-hi); }
+.has-reveal .tracks > li.rv .track-ico * { stroke-dasharray: 100; stroke-dashoffset: 100; }
+.has-reveal .tracks > li.rv.is-in .track-ico * { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(.4, 0, .2, 1) .2s; }
+.tracks > li { position: relative; }
+.tracks > li::before { content: counter(tr, decimal-leading-zero) / ""; position: absolute; top: 24px; right: 0; font: 500 12px/1 var(--f-mono); letter-spacing: .14em; color: var(--accent-hi); }
 .tracks p { margin-top: 16px; font-size: 15px; color: var(--text-2); }
 .tracks-next { display: none; }
+/* the call for research uses the same numbered grid for its dates, rules and formats */
+.info-grid { margin-top: clamp(32px, 4vw, 48px); }
+.info-grid p + p { margin-top: 8px; }
+.info-grid ul { margin: 14px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.info-grid ul li + li { margin-top: 6px; }
+.tracks > li > h3 { padding-right: 34px; }   /* clear of the item number in the corner */
+.info-grid ~ h3 { margin-top: clamp(48px, 5vw, 72px); }
+ul:has(> li > .link-pill) { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; padding: 0; }
+li:has(> .link-pill) { margin: 0; }
 
 /* Tracks as a horizontal strip (tracks.js adds .is-h and sets the section's height): the frame pins to the screen and
    scrolling down slides the strip sideways, the intro first and then one track after another */
@@ -272,11 +281,11 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 #tracks.is-h .tracks-next { display: block; width: clamp(110px, 9vw, 150px); margin-top: 18px; }
 .tracks-next svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke: var(--accent-hi); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #tracks.is-h .tracks { display: flex; gap: clamp(28px, 4vw, 64px); }
-#tracks.is-h .tracks li { flex: none; width: min(34vw, 470px); padding-top: 30px; }
+#tracks.is-h .tracks > li { flex: none; width: min(34vw, 470px); padding-top: 30px; }
 #tracks.is-h .track-ico { width: 84px; height: 84px; margin-bottom: 26px; }
 #tracks.is-h .tracks h3 { font-size: clamp(40px, 3.8vw, 60px); }
 #tracks.is-h .tracks p { font-size: 17px; line-height: 1.55; }
-#tracks.is-h .tracks li::before { top: 32px; }
+#tracks.is-h .tracks > li::before { top: 32px; }
 
 /* ---------- impact: numbered rows ---------- */
 .impact-group { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 6vw, 96px); padding-top: 40px; border-top: 1px solid; border-image: var(--fmt-line) 1; }
@@ -512,7 +521,7 @@ body:has(main > .hero) > header::before { content: ""; position: absolute; inset
   .stats { gap: 28px 20px; }
   .stats dd { font-size: 84px; }
   .tracks { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .tracks li { display: grid; grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
+  .tracks > li { display: grid; grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
   .tracks p { margin-top: 10px; }
   .numbered { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
