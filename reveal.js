@@ -37,7 +37,7 @@
   // The blocks that rise in: list items whole, wrappers opened up, titles left to the word lighting
   var rise = [];
   function collect(el, depth) {
-    if (el.matches(WORDS) || el.matches("[hidden], script, template, [data-own-motion]")) return;   // data-own-motion: it animates itself
+    if (el.matches(WORDS) || el.matches("[hidden], script, template")) return;
     var kids = Array.prototype.slice.call(el.children);
     if (LISTS[el.tagName]) { kids.forEach(function (k) { rise.push(k); }); return; }
     var wrapper = depth < 3 && kids.length && (el.tagName === "DIV" || el.tagName === "HEADER") &&

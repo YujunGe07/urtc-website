@@ -393,33 +393,25 @@ body > footer p a:hover { color: var(--accent-hi); }
 .trail-label { position: absolute; z-index: 2; margin: 0; padding: 6px 10px; translate: -50% 0; background: rgba(6, 8, 13, .88); font: 400 11px/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; color: var(--title); animation: trail-in .18s ease-out both; }   /* what a clicked photo is */
 .trail-label.is-gone { animation: trail-out .45s ease forwards; }   /* --gut, not --pad-x: that one is a share of its container, here the very wide strip */
 
-/* ---------- at a glance: one sentence as a staircase of big numbers ----------
-   Each step: a big number, then the words that follow it at its foot, on a hairline that runs to the right edge. Each
-   step sits a little further right than the one before. As a step scrolls in, its number rises from behind the line
-   (clip and slide move together, so it seems to come up through the hairline), the words slide in and the line draws across. */
-#big-picture .glance-steps { display: flex; flex-direction: column; gap: clamp(10px, 1.2vw, 18px); margin: clamp(8px, 1.5vw, 20px) 0 0; }
-.glance-steps .step { --i: 0; display: flex; align-items: flex-end; gap: clamp(14px, 1.6vw, 24px); padding-left: calc(var(--i) * clamp(18px, 3.4vw, 56px)); }
-.glance-steps .step:nth-child(2) { --i: 1; } .glance-steps .step:nth-child(3) { --i: 2; } .glance-steps .step:nth-child(4) { --i: 3; }
-.glance-steps strong { flex: none; font: 800 clamp(76px, 9.5vw, 160px)/.8 var(--f-title); font-synthesis: none; letter-spacing: -.02em; color: var(--title); text-shadow: var(--fuzz); }
-.glance-steps .say { flex: 1; min-width: 0; padding: 0 0 .7em; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.35; color: var(--text);
-  background: linear-gradient(rgba(245, 237, 226, .28), rgba(245, 237, 226, .28)) 0 100% / 100% 1px no-repeat; }
-.glance-steps .step:last-child .say { color: var(--title); }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .glance-steps strong, .glance-steps .say { animation: linear both; animation-timeline: view(); }
-    .glance-steps strong { animation-name: step-rise; animation-range: entry 10% cover 22%;   /* done well before it reaches the middle, so a reader at rest never sees one half-risen */ }
-    .glance-steps .say { animation-name: step-say; animation-range: entry 40% cover 26%; }
-    @keyframes step-rise { from { translate: 0 100%; clip-path: inset(-40% -15% 100% -15%); } to { translate: 0 0; clip-path: inset(-40% -15% -8% -15%); } }
-    @keyframes step-say { from { opacity: 0; translate: -14px 0; background-size: 0% 1px; } to { opacity: 1; translate: 0 0; background-size: 100% 1px; } }
-  }
-}
-/* the steps on the left, the sunset through the Main Quad's arch on the right (stacked on phones) */
-#big-picture .glance { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-#big-picture .sec-head { display: block; }
+/* ---------- at a glance: one sentence read sideways, its numbers shouting ----------
+   A [data-hscroll] strip like the Tracks (tracks.js): each item is a huge number with the words after it at its foot, so the
+   sentence runs left to right. The one nearest the middle of the screen is full size and lit (--f = 1); the others shrink
+   back and dim. Phones and "reduce motion" get the same items stacked. */
+#big-picture .glance-steps { display: flex; flex-direction: column; gap: 28px; counter-reset: none; }
+#big-picture .glance-steps > li { --f: 1; display: flex; align-items: flex-end; gap: clamp(16px, 2vw, 32px); padding: 0; }
+#big-picture .glance-steps > li::before { content: none; }
+#big-picture .glance-steps strong { flex: none; font: 800 clamp(120px, 34vw, 260px)/.78 var(--f-title); font-synthesis: none; letter-spacing: -.02em; color: var(--title);
+  transform-origin: 0 100%; scale: calc(.78 + .22 * var(--f)); opacity: calc(.32 + .68 * var(--f));
+  text-shadow: 0 0 .02em rgba(255, 228, 200, .5), 0 0 .09em rgba(229, 56, 59, calc(.08 + .3 * var(--f))), 0 0 .32em rgba(229, 56, 59, calc(.04 + .2 * var(--f))); }
+#big-picture .glance-steps .say { max-width: 16ch; padding-bottom: .2em; font-size: clamp(20px, 2.2vw, 32px); line-height: 1.18; letter-spacing: -.01em; color: var(--title); opacity: calc(.35 + .65 * var(--f)); }
+#big-picture .glance-photo { width: min(100%, 420px); margin: 48px 0 0; }
+#big-picture.is-h .glance-steps { flex: none; width: max-content; flex-direction: row; align-items: flex-end; gap: clamp(48px, 7vw, 120px); }   /* never squeezed by the strip */
+#big-picture.is-h .glance-steps > li { flex: none; width: auto; }
+#big-picture.is-h .glance-steps strong { font-size: min(58vh, 40vw); }   /* shouting: over half the screen tall */
+#big-picture.is-h .glance-photo { flex: none; width: auto; height: min(70vh, 760px); margin: 0 0 0 clamp(24px, 4vw, 64px); }
 .glance-photo { margin: 0; aspect-ratio: 5 / 7; overflow: hidden;   /* the bright sky through the arch, the stone fading away into the page */
   -webkit-mask-image: radial-gradient(50% 50% at 50% 46%, #000 52%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 46%, #000 52%, transparent 100%); }
 .glance-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 720px) { #big-picture .glance { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- sponsors: just the logos, in a row ---------- */
 .sponsor-wall { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px 40px; margin: 0; padding: 0; list-style: none; }

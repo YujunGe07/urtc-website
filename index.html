@@ -136,23 +136,24 @@
         </div>
       </div>
     </section>
-    <section id="big-picture" aria-labelledby="big-picture-title">
-      <div class="glance">
-        <div>
-          <div class="sec-head">
+    <section id="big-picture" data-hscroll aria-labelledby="big-picture-title">
+      <!-- One sentence read sideways: tracks.js pins this frame and slides the strip as you scroll (the plain list without it).
+           Each number "shouts" as it reaches the middle of the screen: full size and bright, its neighbours smaller and dimmer
+           (tracks.js sets --f on each item). The sunset through the Main Quad's arch closes the strip. -->
+      <div class="tracks-pin">
+        <div class="tracks-strip">
+          <div class="sec-head tracks-intro">
             <h2 id="big-picture-title">At a glance</h2>
+            <p class="tracks-next" aria-hidden="true"><svg viewBox="0 0 96 24"><path d="M4 12 H90 M78 3 L90 12 L78 21"/></svg></p>
           </div>
-          <!-- One sentence, set as a staircase of big numbers (after a scrolling timeline): the words after each number sit at its
-               foot on a hairline running off to the right. As each step scrolls in, its number rises from behind the line
-               ("at a glance" in style.css; data-own-motion keeps reveal.js off it). -->
-          <p class="glance-steps" data-own-motion>
-            <span class="step"><strong>2</strong> <span class="say">days at Stanford University for</span></span>
-            <span class="step"><strong>200</strong> <span class="say">talented undergraduate and mentored high school researchers to share their work through</span></span>
-            <span class="step"><strong>3</strong> <span class="say">formats across</span></span>
-            <span class="step"><strong>5</strong> <span class="say">core research tracks.</span></span>
-          </p>
+          <ul class="tracks glance-steps">
+            <li><strong>2</strong> <span class="say">days at Stanford University for</span></li>
+            <li><strong>200</strong> <span class="say">talented undergraduate and mentored high school researchers to share their work through</span></li>
+            <li><strong>3</strong> <span class="say">formats across</span></li>
+            <li><strong>5</strong> <span class="say">core research tracks.</span></li>
+          </ul>
+          <figure class="glance-photo"><img src="images/stanford-arch.webp" alt="Sunset seen through an arch of Stanford's Main Quad, with palm trees lining the walk" width="900" height="1260" loading="lazy" decoding="async"></figure>
         </div>
-        <figure class="glance-photo"><img src="images/stanford-arch.webp" alt="Sunset seen through an arch of Stanford's Main Quad, with palm trees lining the walk" width="900" height="1260" loading="lazy" decoding="async"></figure>
       </div>
     </section>
 

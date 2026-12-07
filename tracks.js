@@ -1,4 +1,4 @@
-/* Stanford URTC: horizontal strips (the homepage Tracks, the Call for Research key dates).
+/* Stanford URTC: horizontal strips (the homepage At a glance and Tracks, the Call for Research key dates).
    A [data-hscroll] section pins to the screen and scrolling down slides its strip sideways: first the intro, then one
    panel after another. A sideways swipe or trackpad scroll counts the same as scrolling down (and back as up).
    The hand-off between directions is eased both ways: the strip holds for a moment after the section pins, starts
