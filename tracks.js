@@ -26,7 +26,7 @@
     var QUIET = 450;    // or at once after a pause this long: a flurry of scrolling can't fling past the call to submit
     var gate = 0, passed = false, since = 0, last = 0;
     var HOLD = 0.16;    // scrolling (as a share of the screen's height) with the strip held still, as it pins and before it lets go
-    var STRETCH = 1.3;  // scrolling per pixel of strip, so the eased middle doesn't rush
+    var STRETCH = parseFloat(sec.getAttribute("data-hscroll")) || 1.3;  // scrolling per pixel of strip, so the eased middle doesn't rush (data-hscroll="1" for a quicker strip)
     function ease(u) { return u * u * (3 - 2 * u); }   // ease in and out
 
     function setup() {
