@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>/* cursor.js hides the arrow; doing it here, before the first paint, keeps it from flashing up after a click to another page */ if (matchMedia("(hover: hover) and (pointer: fine)").matches) document.documentElement.classList.add("has-cursor");</script>
   <title>Call for Research · Stanford URTC 2027</title>
-  <meta name="description" content="Call for research for Stanford URTC 2027: key dates, who can submit, the five research tracks, paper, poster and lightning talk formats, review, and what happens at the conference.">
+  <meta name="description" content="Call for research for Stanford URTC 2027: key dates, who can submit, the five research tracks, paper, poster and lightning talk formats, and review.">
   <link rel="canonical" href="https://yujunge07.github.io/urtc-website/submit.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Stanford URTC">
   <meta property="og:title" content="Call for Research · Stanford URTC 2027">
-  <meta property="og:description" content="Call for research for Stanford URTC 2027: key dates, who can submit, the five research tracks, paper, poster and lightning talk formats, review, and what happens at the conference.">
+  <meta property="og:description" content="Call for research for Stanford URTC 2027: key dates, who can submit, the five research tracks, paper, poster and lightning talk formats, and review.">
   <meta property="og:url" content="https://yujunge07.github.io/urtc-website/submit.html">
   <meta property="og:image" content="https://yujunge07.github.io/urtc-website/images/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -101,47 +101,14 @@
       </div>
     </section>
 
-    <section id="eligibility" aria-labelledby="elig-title">
-      <h2 id="elig-title">Eligibility</h2>
-      <table>
-        <caption>Who can submit each format</caption>
-        <thead>
-          <tr><th scope="col">Author</th><th scope="col">Paper</th><th scope="col">Poster</th><th scope="col">Lightning talk</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Full-time undergraduate students<br><small>At an accredited college or university. Non-mentored work is welcome.</small></th>
-            <td>Yes</td><td>Yes</td><td>Yes</td>
-          </tr>
-          <tr>
-            <th scope="row">High school students in college-level research<br><small>In a faculty-mentored program (such as RSI, SSP or RISE) or working directly and substantially with university researchers</small></th>
-            <td>Yes</td><td>Yes</td><td>Yes</td>
-          </tr>
-          <tr>
-            <th scope="row">Other high school students</th>
-            <td>No</td><td>Yes</td><td>Yes</td>
-          </tr>
-        </tbody>
-      </table>
-      <ul class="tracks info-grid">
-        <li>
-          <h3>Student work only</h3>
-          <p>Submissions must be the full and sole work of the student authors. Research must be completed before the authors receive their undergraduate degree.</p>
-        </li>
-        <li>
-          <h3>Faculty mentors</h3>
-          <p>Mentors who supervised the research may be listed as co-authors, but they can't be part of the presenting team.</p>
-        </li>
-      </ul>
-    </section>
-
+    <!-- Formats and eligibility in the sponsorship packet's card format (as on the Sponsors page); review as a two-column table -->
     <section aria-labelledby="formats-title">
       <h2 id="formats-title">Formats</h2>
       <p>Every submission must align with one of the five conference tracks.</p>
-
-      <ul class="tracks info-grid">
+      <ul class="cfr-formats">
         <li>
-          <h3>Paper presentation (7 min)</h3>
+          <p class="tile-label">7 min</p>
+          <h3>Paper presentation</h3>
           <ul>
             <li>Manuscript of no more than 5 pages</li>
             <li>Talk of no more than 7 minutes</li>
@@ -150,7 +117,8 @@
           </ul>
         </li>
         <li>
-          <h3>Poster (2 × 3 ft)</h3>
+          <p class="tile-label">2 × 3 ft</p>
+          <h3>Poster</h3>
           <ul>
             <li>About 2 ft wide × 3 ft tall</li>
             <li>Title at the top in capitals, about 1 in tall, with authors and affiliations below</li>
@@ -159,7 +127,8 @@
           </ul>
         </li>
         <li>
-          <h3>Lightning talk (5 min)</h3>
+          <p class="tile-label">5 min</p>
+          <h3>Lightning talk</h3>
           <ul>
             <li>Write-up of no more than 4 pages</li>
             <li>Talk of no more than 5 minutes</li>
@@ -168,7 +137,6 @@
           </ul>
         </li>
       </ul>
-
       <!-- The five tracks. Each links to its entry on the homepage. Update names here and in index.html. -->
       <h3>Tracks</h3>
       <ul>
@@ -179,53 +147,52 @@
         <li><a class="link-pill" href="index.html#track-e">Infrastructure</a></li>
       </ul>
     </section>
-
-    <section aria-labelledby="review-title">
-      <h2 id="review-title">Review &amp; originality</h2>
-      <ul class="tracks info-grid">
+    <section id="eligibility" aria-labelledby="elig-title">
+      <h2 id="elig-title">Eligibility</h2>
+      <p>Who can submit each format</p>
+      <ul class="cfr-elig">
         <li>
-          <h3>Peer review</h3>
-          <p>Submissions are reviewed for originality and quality of content. Every presenter also receives written feedback from our technical chairs.</p>
+          <h3>Full-time undergraduate students</h3>
+          <p>At an accredited college or university. Non-mentored work is welcome.</p>
+          <dl class="can">
+            <div><dt>Paper</dt><dd>Yes</dd></div>
+            <div><dt>Poster</dt><dd>Yes</dd></div>
+            <div><dt>Lightning talk</dt><dd>Yes</dd></div>
+          </dl>
         </li>
         <li>
-          <h3>Original, unpublished work</h3>
-          <p>Work must not be published, accepted for publication or under review elsewhere in substantially similar form. It must also be non-confidential and free of commercial content.</p>
+          <h3>High school students in college-level research</h3>
+          <p>In a faculty-mentored program (such as RSI, SSP or RISE) or working directly and substantially with university researchers</p>
+          <dl class="can">
+            <div><dt>Paper</dt><dd>Yes</dd></div>
+            <div><dt>Poster</dt><dd>Yes</dd></div>
+            <div><dt>Lightning talk</dt><dd>Yes</dd></div>
+          </dl>
         </li>
         <li>
-          <h3>No plagiarism</h3>
-          <p>Submissions are checked for plagiarism, including unattributed content and excessive reuse of earlier work. Violations are rejected, even after acceptance.</p>
+          <h3>Other high school students</h3>
+          <dl class="can">
+            <div><dt>Paper</dt><dd class="no">No</dd></div>
+            <div><dt>Poster</dt><dd>Yes</dd></div>
+            <div><dt>Lightning talk</dt><dd>Yes</dd></div>
+          </dl>
         </li>
-        <li>
-          <h3>Authorization to publish</h3>
-          <p>Authors must own the material they submit and get any consent needed to share it. IEEE copyright forms are required for all accepted papers.</p>
-        </li>
+      </ul>
+      <ul class="cfr-rules">
+        <li><h3>Student work only</h3><p>Submissions must be the full and sole work of the student authors. Research must be completed before the authors receive their undergraduate degree.</p></li>
+        <li><h3>Faculty mentors</h3><p>Mentors who supervised the research may be listed as co-authors, but they can't be part of the presenting team.</p></li>
       </ul>
     </section>
-
-    <section aria-labelledby="present-title">
-      <h2 id="present-title">At the conference</h2>
-      <ul class="tracks info-grid">
-        <li>
-          <h3>One presentation per person</h3>
-          <p>Each author may present at most one submission across papers, posters and lightning talks.</p>
-        </li>
-        <li>
-          <h3>Who presents</h3>
-          <p>Only authors listed on the schedule may present. Not every author has to attend, as long as non-attending authors agree.</p>
-        </li>
-        <li>
-          <h3>Your content</h3>
-          <p>Presenters create their own presentations, based on the accepted submission. Updates and related new results are welcome.</p>
-        </li>
-        <li>
-          <h3>Present to publish</h3>
-          <p>Every accepted paper presented at the conference is published in IEEE Xplore. Papers that aren't presented won't be published.</p>
-        </li>
-        <li>
-          <h3>Present in person</h3>
-          <p>All presentations happen in person at Stanford. If you can't attend, <a href="contact.html">contact us</a> as soon as possible.</p>
-        </li>
-      </ul>
+    <section aria-labelledby="review-title">
+      <h2 id="review-title">Review</h2>
+      <table class="cfr-review">
+        <tbody>
+          <tr><th scope="row">Peer review</th><td>Submissions are reviewed for originality and quality of content. Every presenter also receives written feedback from our technical chairs.</td></tr>
+          <tr><th scope="row">Original, unpublished work</th><td>Work must not be published, accepted for publication or under review elsewhere in substantially similar form. It must also be non-confidential and free of commercial content.</td></tr>
+          <tr><th scope="row">No plagiarism</th><td>Submissions are checked for plagiarism, including unattributed content and excessive reuse of earlier work. Violations are rejected, even after acceptance.</td></tr>
+          <tr><th scope="row">Authorization to publish</th><td>Authors must own the material they submit and get any consent needed to share it. IEEE copyright forms are required for all accepted papers.</td></tr>
+        </tbody>
+      </table>
     </section>
   </main>
 

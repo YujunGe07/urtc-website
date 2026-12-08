@@ -184,11 +184,31 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .statement { margin: 0 0 36px; font-size: clamp(26px, 2.7vw, 38px); line-height: 1.18; letter-spacing: -.01em; color: var(--title); }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 36px; margin: 0; padding: 0; list-style: none; }
 .card { display: flex; flex-direction: column; padding-top: 22px; }
-/* Format in the sponsorship packet's card format, like the Sponsors page tiles (the tile rules are shared there):
-   an even grid, each tile a red day label, a title and the text; papers first */
-.formats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.formats .fmt-day { margin: 0; font: 500 12px/1.3 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--accent-hi); }
-.formats p.note-ieee { margin-top: auto; padding: 4px 0 2px 14px; color: var(--title); font-size: 15px; }   /* at the tile's foot, behind the IEEE-blue rule */
+/* Format as a bento grid, ranked by importance and selectivity: papers take the wide tile on top, posters two thirds
+   of the row below, lightning talks the last third, and Sunday's sessions three small tiles underneath. The rank shows in
+   the tile and icon sizes; the type is the same in every tile. */
+.formats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.formats .card { position: relative; overflow: hidden; padding: clamp(24px, 3vw, 40px); border: 1px solid rgba(245, 237, 226, .14); border-image: none; border-radius: 10px; background: #0B0E15; }
+.formats h3 { font-size: clamp(30px, 2.8vw, 40px); }
+.formats .card-body p { max-width: 46ch; font-size: 17px; }
+.formats .note-ieee { font-size: 15px; }
+.formats .fmt-2 { grid-column: span 4; } .formats .fmt-3, .formats .fmt-sun { grid-column: span 2; }
+.formats .fmt-day { margin: 0 0 12px; font: 500 12px/1.3 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--accent-hi); }
+.formats .fmt-1 { grid-column: 1 / -1; }
+/* the paper tile's right half: where accepted papers are published, behind one IEEE-blue rule */
+.fmt-pub { margin-top: 30px; padding: 4px 0 4px clamp(20px, 2.4vw, 32px); box-shadow: inset 2px 0 0 var(--ieee-hi); }
+.formats .fmt-pub .fmt-day { color: var(--ieee-hi); }
+.formats .card-body .fmt-pub-name { margin: 0 0 16px; font: 800 clamp(48px, 5.2vw, 80px)/.86 var(--f-title); font-synthesis: none; text-transform: uppercase; letter-spacing: -.01em; color: var(--ieee-hi); text-shadow: 0 0 .2em rgba(90, 184, 238, .25); }
+.formats .card-body .fmt-pub .note-ieee { margin: 0 0 10px; padding: 0; box-shadow: none; font-size: 18px; }
+.formats .card-body .fmt-pub-org { font-size: 15px; color: var(--text-2); }
+@media (min-width: 900px) {
+  .formats .fmt-1 .card-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(40px, 6vw, 96px); align-content: start; }
+  .formats .fmt-1 .card-body > :not(.fmt-pub) { grid-column: 1; }
+  .formats .fmt-1 .fmt-pub { grid-column: 2; grid-row: 1 / span 4; align-self: center; margin: 0; }
+}
+/* every tile laid out alike (icon, label, title, text) */
+.formats .track-ico { width: 56px; height: 56px; margin: 0 0 20px -3px; }   /* one size (so one line weight) in every tile; the tiles themselves show the rank */
+.formats .track-ico .dot:not(.hi) { fill: #0B0E15; }   /* the tile's own colour */
 
 .card-body { display: flex; flex-direction: column; flex: 1; }
 .card-body h3 { margin-bottom: 14px; }
@@ -212,7 +232,7 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 .tracks > li::before { content: counter(tr, decimal-leading-zero) / ""; position: absolute; top: 24px; right: 0; font: 500 12px/1 var(--f-mono); letter-spacing: .14em; color: var(--accent-hi); }
 .tracks p { margin-top: 16px; font-size: 15px; color: var(--text-2); }
 .tracks-next { display: none; }
-/* the call for research uses the same numbered grid for its dates, rules and formats */
+/* the call for research uses the same numbered grid for its key dates */
 .info-grid { margin-top: clamp(32px, 4vw, 48px); }
 .info-grid p + p { margin-top: 8px; }
 .info-grid ul { margin: 14px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.5; color: var(--text-2); }
@@ -271,17 +291,17 @@ li:has(> .link-pill) { margin: 0; }
 
 
 
-/* ---------- packet tiles: the sponsorship packet's card format, for the homepage Format and the Sponsors page's steps, areas, perks and reasons ---------- */
+/* ---------- packet tiles: the sponsorship packet's card format, for the Sponsors page (steps, areas, perks, reasons) and the call for research (formats, eligibility) ---------- */
 .page-intro .rows { max-width: 1040px; margin-top: 40px; }
 .sp-steps, .sp-areas, .sp-perks, .sp-why { display: grid; gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
 .sp-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); counter-reset: step; }
 .sp-areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sp-perks { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
 .sp-why { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-:is(.formats, .sp-steps, .sp-areas, .sp-perks, .sp-why) > li { display: flex; flex-direction: column; gap: 10px; padding: clamp(20px, 2.4vw, 32px); border: 1px solid rgba(245, 237, 226, .14); border-radius: 10px; background: #0B0E15; }
+:is(.sp-steps, .sp-areas, .sp-perks, .sp-why, .cfr-formats, .cfr-elig, .cfr-rules) > li { display: flex; flex-direction: column; gap: 10px; padding: clamp(20px, 2.4vw, 32px); border: 1px solid rgba(245, 237, 226, .14); border-radius: 10px; background: #0B0E15; }
 .sp-perks > li { padding: 18px 18px 20px; gap: 8px; }
-:is(.formats, .sp-steps, .sp-areas, .sp-perks, .sp-why) p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--text); }
-:is(.formats, .sp-steps, .sp-areas, .sp-why) h3 { margin: 0; font-size: clamp(26px, 2.3vw, 34px); }
+:is(.sp-steps, .sp-areas, .sp-perks, .sp-why, .cfr-formats, .cfr-elig, .cfr-rules) p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--text); }
+:is(.sp-steps, .sp-areas, .sp-why, .cfr-formats, .cfr-elig, .cfr-rules) h3 { margin: 0; font-size: clamp(26px, 2.3vw, 34px); }
 .sp-perks h4 { margin: 0; font-size: 22px; }
 .sp-steps > li { counter-increment: step; }
 .sp-steps > li::before { content: "Step " counter(step, decimal-leading-zero) / ""; font: 500 12px/1.3 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--accent-hi); }
@@ -295,8 +315,26 @@ li:has(> .link-pill) { margin: 0; }
 [aria-labelledby="talk-title"] > p { max-width: 60ch; }
 [aria-labelledby="talk-title"] .ctas { margin-top: 28px; }
 .sp-note { margin-top: 28px; font-size: 14px; color: var(--text-2); }
-@media (max-width: 1000px) { .formats, .sp-steps, .sp-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sp-perks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 720px) { .formats, .sp-steps, .sp-areas, .sp-why { grid-template-columns: minmax(0, 1fr); } .sp-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* call for research: formats and eligibility as packet tiles, review as a two-column table */
+.cfr-formats, .cfr-elig, .cfr-rules { display: grid; gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
+.cfr-formats, .cfr-elig { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cfr-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+.cfr-formats .tile-label { font: 500 12px/1.3 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--accent-hi); }   /* the red label that heads a tile */
+.cfr-formats ul { margin: 4px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.cfr-formats ul li + li { margin-top: 6px; }
+.cfr-formats ul li::marker { color: var(--accent-hi); }
+.can { margin: auto 0 0; padding-top: 12px; }   /* Paper, Poster, Lightning talk: yes or no, at the tile's foot */
+.can > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.can dt { font: 500 12px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
+.can dd { margin: 0; font: 800 20px/1 var(--f-title); font-synthesis: none; text-transform: uppercase; color: var(--title); }
+.can dd.no { color: var(--text-2); opacity: .55; }
+.cfr-review { max-width: 1080px; margin-top: 32px; }
+.cfr-review tr:first-child > * { border-top: 1px solid var(--line); }
+.cfr-review th { width: 32%; padding: 22px 40px 22px 0; font: 800 clamp(22px, 2vw, 30px)/1.05 var(--f-title); font-synthesis: none; text-transform: uppercase; color: var(--title); }
+.cfr-review td { padding: 22px 0; color: var(--text); }
+@media (max-width: 720px) { .cfr-review th, .cfr-review td { display: block; width: auto; padding: 18px 0 0; border-bottom: 0; } .cfr-review td { padding: 8px 0 18px; border-bottom: 1px solid var(--line); } .cfr-review tr:first-child > td { border-top: 0; } }
+@media (max-width: 1000px) { .sp-steps, .sp-areas, .cfr-formats, .cfr-elig { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sp-perks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .sp-steps, .sp-areas, .sp-why, .cfr-formats, .cfr-elig, .cfr-rules { grid-template-columns: minmax(0, 1fr); } .sp-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 
 /* ---------- FAQ ---------- */
@@ -618,6 +656,7 @@ main > section.page-intro:last-child { padding-bottom: clamp(80px, 9vw, 136px); 
   .split > h2 { position: static; }
   .split, .sec-head, #mission { grid-template-columns: minmax(0, 1fr); }
   .cards { grid-template-columns: minmax(0, 1fr); }
+  .formats .card { grid-column: 1 / -1; }
       body > footer { grid-template-columns: 1fr 1fr; }
   body > footer > p:first-child { grid-column: 1 / -1; grid-row: 1; margin-bottom: 40px; }
   body > footer > h2:nth-of-type(1) { grid-column: 1; grid-row: 2; }
