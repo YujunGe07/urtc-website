@@ -315,7 +315,7 @@ summary:hover { color: var(--accent-hi); }
 details > p { max-width: 64ch; margin: 0; padding: 16px 22px 18px; color: var(--text-2); }
 
 /* ---------- board: square photos with names under them, no boxes ---------- */
-.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 28px;   /* everyone the same size */ margin: 0; padding: 0; list-style: none; }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 32px;   /* everyone the same size; three across, so nine fill an even 3 × 3 */ margin: 0; padding: 0; list-style: none; }
 .board .card { padding-top: 0; border-top: 0; }
 .card-plate.photo { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: #141821; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }   /* the photo as it is */
@@ -422,8 +422,6 @@ body > footer p a:hover { color: var(--accent-hi); }
 .sponsor-logo { display: block; width: auto; height: clamp(34px, 3vw, 44px); filter: brightness(0) invert(1); }
 .sponsor-logo.is-badge { height: clamp(64px, 5.5vw, 80px); filter: grayscale(1); }
 .sponsor-logo.is-tall { height: clamp(48px, 4.2vw, 60px); }   /* a logo whose badge is much taller than its name: a little taller, so the name reads at the others' size */
-
-/* ---------- board: the advisor's group label ---------- */
 
 /* ---------- hero: a super-wide panorama; the title sits behind the mountains ---------- */
 /* The section is a tall scroll track; .hero-pin is the scene, pinned to the screen while the track scrolls past,
