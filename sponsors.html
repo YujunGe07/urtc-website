@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="images/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <script>/* cursor.js hides the arrow; doing it here, before the first paint, keeps it from flashing up after a click to another page */ if (matchMedia("(hover: hover) and (pointer: fine)").matches) document.documentElement.classList.add("has-cursor");</script>
   <title>Sponsors · Stanford URTC 2027</title>
   <meta name="description" content="Sponsor Stanford URTC 2027, a student-run undergraduate research technology conference at Stanford University on May 15–16, 2027: current sponsors, how sponsorship works and packages.">
@@ -23,6 +26,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="config.js" defer></script>
   <script src="site.js" defer></script>
+  <script src="nav.js" defer></script>
   <script src="wire.js" defer></script>
   <script src="page-hero.js" defer></script>
   <script src="cursor.js" defer></script>
@@ -34,6 +38,8 @@
   <!-- HEADER (same on every page; put aria-current="page" on the active link) -->
   <header>
     <p><a href="index.html">Stanford URTC</a></p>
+    <!-- Phones: the links fold into a dropdown behind this button (site.js); without JS they simply show -->
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span></span></button>
     <nav aria-label="Main">
       <ul>
         <li><a href="about.html">About</a></li>

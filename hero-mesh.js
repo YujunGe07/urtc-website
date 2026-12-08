@@ -13,7 +13,7 @@
 
   var DPR = Math.min(1.5, window.devicePixelRatio || 1);
   var FRAME = 1000 / 30;
-  var SWELL = 0.0055;   // how far the land rises and falls, as a fraction of depth (a few viewBox units on screen)
+  var SWELL = matchMedia("(max-width: 720px)").matches ? 0.012 : 0.0055;   // how far the land rises and falls, as a fraction of depth (a few viewBox units on screen; more on phones, where the hero is small and isn't pinned)
 
   fetch("images/mtn-mesh.json").then(function (r) { return r.json(); }).then(start, function () {});
 
