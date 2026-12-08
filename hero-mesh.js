@@ -3,13 +3,13 @@
    the same landscape as the baked images, with a slow swell rolling through the wireframe. Particles orbit along
    the planet's ring, hidden behind the planet and behind the far peaks.
    The canvases take the images' classes, so the CSS scroll parallax moves them exactly as it moved the images; each
-   image is hidden only once its canvas has drawn. Phones (720px and narrower) and "reduce motion" keep the still
+   image is hidden only once its canvas has drawn. "Reduce motion" keeps the still
    images. It runs at 30 fps and pauses while the hero is off screen or the tab is hidden. */
 (function () {
   "use strict";
   var pin = document.querySelector(".hero-pin");
   if (!pin || !window.fetch || !window.IntersectionObserver) return;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(max-width: 720px)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var DPR = Math.min(1.5, window.devicePixelRatio || 1);
   var FRAME = 1000 / 30;

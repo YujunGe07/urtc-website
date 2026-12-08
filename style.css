@@ -533,6 +533,25 @@ main > section.hero + section { border-top: 0; padding-top: clamp(32px, 4vw, 64p
   }
 }
 
+/* the same parallax on phones, where the hero isn't pinned: as it scrolls away the ranges climb, the title sinks behind
+   them and the rider gallops off to the left */
+@media (prefers-reduced-motion: no-preference) and (max-width: 720px) {
+  @supports (animation-timeline: scroll()) {
+    .hero .layer, .hero-ring, .hero-title, .hero-rider, .hero-copy { animation: linear both; animation-timeline: scroll(root block); animation-range: 0 90vh; }
+    .hero .layer-back, .hero .hero-ring { animation-name: hm-back; }
+    .hero-title { animation-name: hm-title; }
+    .hero .layer-mid { animation-name: hm-mid; }
+    .hero .layer-near { animation-name: hm-near; }
+    .hero-rider { animation-name: hm-rider; }
+    .hero-copy { animation-name: none; }
+    @keyframes hm-back { to { transform: translateY(16vh); } }
+    @keyframes hm-title { to { transform: translateY(30vh); } }
+    @keyframes hm-mid { to { transform: translateY(-4vh); } }
+    @keyframes hm-near { to { transform: translateY(-12vh); } }
+    @keyframes hm-rider { to { transform: translate(-80vw, -6vh); } }
+  }
+}
+
 /* On the homepage the top bar floats over the hero, then turns solid once the hero has scrolled away */
 body:has(main > .hero) > header { background: linear-gradient(180deg, rgba(6, 8, 13, .55), rgba(6, 8, 13, 0)); border-bottom: 0; /* exactly --header-h tall, what the hero tucks under */ -webkit-backdrop-filter: none; backdrop-filter: none; }
 body:has(main > .hero) > header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: rgba(6, 8, 13, .94); border-bottom: 1px solid var(--line); }
@@ -646,7 +665,6 @@ main > section.page-intro:last-child { padding-bottom: clamp(80px, 9vw, 136px); 
   /* hero: the panorama is cropped to its centre; the copy sits on the dark ground below the ranges */
   main > section.hero { margin-top: 0; height: auto; overflow: hidden; }
   .hero-pin { position: relative; height: auto; min-height: max(100svh, 900px); display: flex; flex-direction: column; justify-content: flex-end; }
-  .hero .layer, .hero-ring, .hero-title, .hero-rider, .hero-copy { animation: none !important; }
   /* the stacked phone header (about 205px, not sticky) lies over the top of the hero sky instead of above it */
   body:has(main > .hero) > header { position: absolute; top: 0; left: 0; right: 0; }
   body:has(main > .hero) > header::before { display: none; }
