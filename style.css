@@ -178,6 +178,7 @@ main > section > :is(h1, h2) { margin-bottom: 28px; }
 #mission { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(32px, 6vw, 96px); }
 #mission > h2 { margin: 0; }
 .mission-text { max-width: 62ch; margin: 0; color: var(--text); }
+.mission-text + .mission-text { margin-top: 16px; }
 
 /* ---------- card groups: plain columns under a rule, no boxes ---------- */
 .statement { margin: 0 0 36px; font-size: clamp(26px, 2.7vw, 38px); line-height: 1.18; letter-spacing: -.01em; color: var(--title); }
