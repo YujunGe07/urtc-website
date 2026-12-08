@@ -400,10 +400,12 @@ body > footer > ul:nth-of-type(1) { grid-column: 2; grid-row: 2; }
 body > footer > ul:nth-of-type(2) { grid-column: 3; grid-row: 2; }
 body > footer ul a { display: inline-flex; align-items: center; min-height: 38px; margin: 0 0 8px; padding: 0 15px; border: 1px solid transparent; border-radius: 999px; background: var(--pill); color: var(--title); text-decoration: none; }
 body > footer ul a:hover { color: var(--accent-hi); }
-body > footer > p:nth-last-of-type(2) { grid-column: 1 / -1; grid-row: 3; max-width: 92ch; margin: 18px 0 0; font-size: 12px; line-height: 1.5; color: rgba(218, 214, 207, .55); }   /* the small print, kept small */
+body > footer > p.fine { grid-column: 1 / -1; grid-row: 3; max-width: 92ch; margin: 18px 0 0; font-size: 12px; line-height: 1.5; color: rgba(218, 214, 207, .55); }   /* the small print, kept small */
+body > footer > p.credits { grid-row: 4; max-width: 150ch; margin-top: 6px; font-size: 10.5px; line-height: 1.45; color: rgba(218, 214, 207, .42); }   /* the photo credits (homepage), on their own line, smaller still */
+body > footer:has(> .credits) > p:last-of-type { grid-row: 5; }
 body > footer > p:last-of-type { grid-column: 1 / -1; grid-row: 4; margin: 6px 0 0; font: 500 11px/1.4 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(218, 214, 207, .55); }
 body > footer p a { color: var(--title); }
-body > footer > p:nth-last-of-type(2) a { color: inherit; text-decoration-color: rgba(218, 214, 207, .3); }   /* the MIT URTC link stays as quiet as the small print around it */
+body > footer > p.fine a { color: inherit; text-decoration-color: rgba(218, 214, 207, .3); }   /* the MIT URTC link stays as quiet as the small print around it */
 body > footer p a:hover { color: var(--accent-hi); }
 
 /* ---------- the call to submit, the last panel of the Tracks strip ---------- */
@@ -664,8 +666,10 @@ main > section.page-intro:last-child { padding-bottom: clamp(80px, 9vw, 136px); 
   body > footer > h2:nth-of-type(2) { grid-column: 2; grid-row: 2; }
   body > footer > ul:nth-of-type(1) { grid-column: 1; grid-row: 3; }
   body > footer > ul:nth-of-type(2) { grid-column: 2; grid-row: 3; }
-  body > footer > p:nth-last-of-type(2) { grid-row: 4; }
+  body > footer > p.fine { grid-row: 4; }
+  body > footer > p.credits { grid-row: 5; }
   body > footer > p:last-of-type { grid-row: 5; }
+  body > footer:has(> .credits) > p:last-of-type { grid-row: 6; }
 }
 @media (max-width: 720px) {
     body { font-size: 16.5px; }
