@@ -561,6 +561,7 @@ main > section.page-intro:last-child { padding-bottom: clamp(80px, 9vw, 136px); 
 /* ---------- text appearing on scroll (reveal.js) ---------- */
 .has-reveal .rv { opacity: 0; transform: perspective(900px) rotateX(16deg) translateY(26px); transform-origin: 50% 100%; transition: opacity .9s cubic-bezier(.16, 1, .3, 1) var(--rv-delay, 0s), transform .9s cubic-bezier(.16, 1, .3, 1) var(--rv-delay, 0s); }
 .has-reveal .rv.is-in { opacity: 1; transform: none; }
+.has-reveal [data-fade].rv { transform: none; transition: opacity 1.1s ease var(--rv-delay, 0s); }   /* a plain fade, no swing */
 .has-reveal .wd { opacity: .12; transition: opacity .85s cubic-bezier(.16, 1, .3, 1); }
 .has-reveal .wd.is-lit { opacity: 1; }
 .rv-now .wd { transition: none !important; }   /* titles on screen as the page opens start lit */

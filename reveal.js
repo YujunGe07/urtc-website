@@ -38,6 +38,7 @@
   var rise = [];
   function collect(el, depth) {
     if (el.matches(WORDS) || el.matches("[hidden], script, template")) return;
+    if (el.hasAttribute("data-fade")) { rise.push(el); return; }   // arrives whole, so you see at once how much there is (the FAQ questions)
     var kids = Array.prototype.slice.call(el.children);
     if (LISTS[el.tagName]) { kids.forEach(function (k) { rise.push(k); }); return; }
     var wrapper = depth < 3 && kids.length && (el.tagName === "DIV" || el.tagName === "HEADER") &&
