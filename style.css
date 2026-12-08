@@ -427,7 +427,8 @@ body > footer p a:hover { color: var(--accent-hi); }
    out of the hidden .cta-stream), each a little tilted, popping in and fading out; behind the heading and the button */
 .cta-final { position: relative; }
 .cta-stream { display: none; }
-.cta-trail { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.cta-trail { position: absolute; inset: 0; z-index: 0; pointer-events: none;   /* photos fade out toward the panel's foot, so none is cut off by a hard line as the page carries on to the footer */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 240px), transparent); mask-image: linear-gradient(#000 calc(100% - 240px), transparent); }
 .cta-final h2, .cta-final .ctas { position: relative; z-index: 1; }
 .trail-card { position: absolute; width: clamp(140px, 13vw, 210px); margin: 0; translate: -50% -50%; rotate: var(--r); animation: trail-in .18s ease-out both; }
 .trail-card.is-gone { animation: trail-out .45s ease forwards; }
