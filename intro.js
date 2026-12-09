@@ -9,7 +9,7 @@
    Every edge is hard: the window's edges sit just inside the stars, so only its two short ends at the logo's outer
    corners ever show (curved in like the stars' sides), and those leave the screen first. The steps run in order, each handing on to the next
    without stopping, with a slow drift toward you underneath, and the push into the S starts gently and gathers speed
-   to the end. About 1.7 seconds in all.
+   to the end. About 1.5 seconds in all.
    The shapes run together like liquid while they change (an SVG "goo" filter: blur, then a hard alpha threshold).
    Click, tap or any key skips to the reveal. It plays once per visit (sessionStorage), never with "reduce motion" on,
    and not when the address has ?nointro.
@@ -45,6 +45,8 @@
   var HALF = [[0.0728, -0.1801], [-0.0651, 0.2222]], SUB = [0.237, 0.25], SLANT = -19;   // taller than the logo's points (0.2), as the liquid filter trims thin points and they must still meet
   var T = { born: 260, split: [300, 560], part: [540, 850], shift: [720, 1040], cut: [990, 1160], crisp: [1060, 1180],   // one star holds until 300
     reveal: [990, 1660], hole: [1180, 1290], pull: [1330, 1660], fade: [1590, 1660] };
+  var PACE = 0.88;   // the times above are at full length; below 1 plays the whole opening faster, in proportion
+  for (var key in T) T[key] = typeof T[key] === "number" ? T[key] * PACE : [T[key][0] * PACE, T[key][1] * PACE];
   var el, s1, s2, plains, blur, matrix, hole, W, H, C, L, V, ZM, t0 = 0, skipped = false, ended = false;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function seg(t, r) { return clamp((t - r[0]) / (r[1] - r[0])); }
