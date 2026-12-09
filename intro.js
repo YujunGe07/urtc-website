@@ -8,7 +8,7 @@
    a window onto the page and the view pushes into it, the dark pushed out past the edges, and the stars slide apart.
    Every edge is hard: the window's edges sit just inside the stars, so only its two short ends at the logo's outer
    corners ever show (curved in like the stars' sides), and those leave the screen first. The steps run in order, each handing on to the next
-   without stopping, with a slow drift toward you underneath. About 1.5 seconds in all.
+   without stopping, with a slow drift toward you underneath. About 1.7 seconds in all.
    The shapes run together like liquid while they change (an SVG "goo" filter: blur, then a hard alpha threshold).
    Click, tap or any key skips to the reveal. It plays once per visit (sessionStorage), never with "reduce motion" on,
    and not when the address has ?nointro.
@@ -38,8 +38,8 @@
     [.2129, .7109], [.2031, .7324], [.1992, .748], [.1953, .7539], [.1953, .7598], [.1895, .7676]];
   // each step starts while the one before is still easing out, so the motion never stops; the S opens once the stars
   // have all but locked (the window is cut for the finished logo)
-  var T = { born: 240, flow: [130, 400], part: [290, 590], shift: [470, 790], crisp: [700, 820],
-    reveal: [730, 1520], hole: [820, 930], pull: [1140, 1520], fade: [1440, 1520] };
+  var T = { born: 240, flow: [130, 440], part: [440, 740], shift: [620, 940], crisp: [850, 970],   // the single star holds until 440
+    reveal: [880, 1670], hole: [970, 1080], pull: [1290, 1670], fade: [1590, 1670] };
   var el, s1, s2, plain, blur, matrix, hole, W, H, C, L, V, ZM, t0 = 0, skipped = false, ended = false;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function seg(t, r) { return clamp((t - r[0]) / (r[1] - r[0])); }
