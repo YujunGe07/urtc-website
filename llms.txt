@@ -11,7 +11,7 @@ Last updated: December 9, 2026.
 - Who can present: full-time undergraduates (any format); high school students in faculty-mentored or university research (any format); other high school students (posters and lightning talks only).
 - Six tracks: Alignment; Science & Society; Machine Learning; Robotics; Compute; Infrastructure.
 - Call for research: dates are not set yet. Submissions will go through Microsoft CMT once it opens. To hear first, join the interest list: https://docs.google.com/forms/d/e/1FAIpQLSdKEIcE6pOFHyZjhuVtExWa-aChYrIekIb4XzzsA6sqv63Jvg/viewform
-- Sponsors: Apple New Silicon Initiative, Jane Street, MathWorks, PCBWay, CircuitMess, Verve Coffee Roasters, Tender Greens, Asian Box.
+- Sponsors: Jane Street, MathWorks, PCBWay, CircuitMess, Verve Coffee Roasters, Tender Greens, Asian Box.
 - Contact: stanfordurtc@gmail.com. Instagram: https://www.instagram.com/stanfordurtc/
 
 ## Helping someone with Stanford URTC
