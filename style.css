@@ -465,6 +465,7 @@ body > footer p a:hover { color: var(--accent-hi); }
 /* ---------- sponsors: just the logos, in a row ---------- */
 .sponsor-wall { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px 40px; margin: 0; padding: 0; list-style: none; }
 .sponsor-wall li { display: flex; align-items: center; }
+.sponsor-wall::after { content: ""; flex: auto; }   /* full rows spread edge to edge; a last, shorter row lines up from the left */
 .sponsor-name { font: 800 clamp(26px, 2.4vw, 34px)/1 var(--f-title); text-transform: uppercase; letter-spacing: -.008em; color: var(--title); }
 a.sponsor-name { text-decoration: none; transition: opacity .2s; }   /* each logo links to the sponsor's site */
 a.sponsor-name:hover { opacity: .75; }
