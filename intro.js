@@ -1,79 +1,72 @@
-/* Stanford URTC (styled site): the opening, once per visit, and the page transitions' starting points.
-   Loaded in <head> (not deferred), so it can cover the page before it first paints and hear the transition events.
+/* Stanford URTC (styled site): the opening, once per visit.
+   Loaded in <head> (not deferred), so it can cover the page before it first paints.
 
-   The opening: one star of the logo appears in the middle of a dark screen and splits like a cell, first into two side by
-   side, then one rising up and left, the other dropping down and right as it turns, until the two lock together as the logo.
-   The logo zooms toward you while the dark screen tears apart along the line between its stars, revealing the page.
-   The two stars run together like liquid while they split (an SVG "goo" filter: blur, then a hard alpha threshold).
+   A single plain star appears in the middle of a dark screen and flows into the shape of the logo's top-left star.
+   It splits like a cell, first into two side by side, then one rising up and left and the other dropping down and
+   right as it turns half a turn, until the two lock together as the logo. Then the hollow S between the stars becomes
+   a window onto the page and the view pushes into it, the dark pushed out past the edges, and the stars slide apart.
+   Every edge is hard: the window's edges sit just inside the stars, so only its two short ends at the logo's outer
+   corners ever show (curved in like the stars' sides), and those leave the screen first. The steps run in order, each handing on to the next
+   without stopping, with a slow drift toward you underneath. About 1.7 seconds in all.
+   The shapes run together like liquid while they change (an SVG "goo" filter: blur, then a hard alpha threshold).
    Click, tap or any key skips to the reveal. It plays once per visit (sessionStorage), never with "reduce motion" on,
    and not when the address has ?nointro.
    images/logo-star-a.png is the logo's top-left star in the logo's own box; the other star is the same shape turned
-   half a turn, so both are drawn from it.
-
-   The page transitions (style.css, "page transitions"): leaving, this page notes where its planet is on screen, so the
-   next page can start it shrinking into that point while the new page opens out of its own planet. */
+   half a turn, so both are drawn from it. */
 (function () {
   "use strict";
   var root = document.documentElement, KEY = "urtc-intro";
-  function get(k) { try { return sessionStorage.getItem(k); } catch (e) { return "1"; } }
-  function put(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function seen() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return true; } }
+  function remember() { try { sessionStorage.setItem(KEY, "1"); } catch (e) {} }
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // ---------- page transitions ----------
-  function planetOnScreen() {   // this page's planet (style.css: --pl-x, --pl-y), where it is on screen now
-    var probe = document.createElement("i");
-    probe.style.cssText = "position:absolute;left:var(--pl-x);top:var(--pl-y);width:0;height:0;pointer-events:none";
-    document.body.appendChild(probe);
-    var r = probe.getBoundingClientRect(), y = r.top;
-    probe.remove();
-    if (document.querySelector("main > .hero")) y += Math.min(window.scrollY, innerHeight * 0.6);   // the homepage hero holds still while it's pinned
-    if (y < -innerHeight * 0.25 || y > innerHeight * 1.1) return { x: innerWidth / 2, y: 0 };   // scrolled well past it: shrink to the top
-    return { x: r.left, y: y };
-  }
-  addEventListener("pageswap", function (e) {
-    if (!e.viewTransition) return;
-    put(KEY, "1");
-    put("urtc-vt", JSON.stringify(planetOnScreen()));
-  });
-  addEventListener("pagereveal", function (e) {
-    if (!e.viewTransition) return;
-    var o = null;
-    try { o = JSON.parse(get("urtc-vt") || "null"); } catch (err) {}
-    if (o) { root.style.setProperty("--vt-ox", o.x + "px"); root.style.setProperty("--vt-oy", o.y + "px"); }
-  });
-
-  // ---------- the opening ----------
-  if (reduce || get(KEY) === "1" || /nointro/.test(location.search) || !window.requestAnimationFrame) return;   // ?nointro: straight to the page (for testing)
+  if (reduce || seen() || /nointro/.test(location.search) || !window.requestAnimationFrame) return;
   root.classList.add("intro-on", "intro-play");   // style.css covers the page at once, and holds the scroll
-  var safety = setTimeout(finish, 7000);
+  var safety = setTimeout(finish, 5000);
 
-  var CA = [0.3206, 0.3676];   // the star's centre in the logo's box; the other star's is at 1 - CA (it's the same shape turned half a turn)
-  var el, s1, s2, blur, matrix, panes, W, H, C, L, V, U, t0 = 0, skipped = false, ended = false;
-  var T_LOGO = 2350, T_END = 3250;
+  var CA = [0.3206, 0.3676];   // the star's centre in the logo's box; the other star's is at 1 - CA
+  // the top-left star's side facing the S, a few px inside the star (traced from logo-star-a.png): from its upper-right
+  // tip, round the S, along the underside of its lower arm to its bottom tip. The other star's side is the same points
+  // turned half a turn about the box centre. Between the two (closed tip to tip at the logo's outer corners) is the
+  // window the page shows through: the S and the two pockets at its ends.
+  var EDGE = [[.6348, .1855], [.6348, .1934], [.6309, .1973], [.5762, .207], [.5449, .2148], [.4961, .2324], [.4648, .248],
+    [.4336, .2676], [.4141, .2832], [.3789, .3203], [.3594, .3496], [.3457, .377], [.3457, .3809], [.3398, .3906],
+    [.3398, .3945], [.334, .4082], [.332, .4258], [.3301, .4277], [.3301, .4375], [.3281, .4395], [.3281, .4629],
+    [.3301, .4648], [.332, .4844], [.3438, .5117], [.3613, .5352], [.3867, .5547], [.4141, .5684], [.4473, .5801],
+    [.4512, .584], [.4531, .5918], [.4492, .5977], [.2559, .5996], [.252, .6016], [.2461, .6133], [.2461, .6191],
+    [.2422, .625], [.2324, .6563], [.2285, .6621], [.2246, .6777], [.2207, .6836], [.2207, .6895], [.2168, .6953],
+    [.2129, .7109], [.2031, .7324], [.1992, .748], [.1953, .7539], [.1953, .7598], [.1895, .7676]];
+  // each step starts while the one before is still easing out, so the motion never stops; the S opens once the stars
+  // have all but locked (the window is cut for the finished logo)
+  var T = { born: 240, flow: [130, 400], split1: [330, 680], split2: [580, 1000], turn: [480, 1000], crisp: [860, 1000],
+    reveal: [940, 1680], hole: [990, 1100], pull: [1300, 1680], fade: [1600, 1680] };
+  var el, s1, s2, plain, blur, matrix, hole, W, H, C, L, V, ZM, t0 = 0, skipped = false, ended = false;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function seg(t, a, b) { return clamp((t - a) / (b - a)); }
-  function inout(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
-  function back(p) { var c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }
+  function seg(t, r) { return clamp((t - r[0]) / (r[1] - r[0])); }
+  function sine(p) { return (1 - Math.cos(Math.PI * p)) / 2; }   // eases in and out gently, so the overlapping steps hand on smoothly
+  function out3(p) { return 1 - Math.pow(1 - p, 3); }
 
   function build() {
     W = innerWidth; H = innerHeight; L = Math.min(W, H) * 0.4; C = [W / 2, H / 2];
-    var ab = [(1 - 2 * CA[0]), (1 - 2 * CA[1])], n = Math.sqrt(ab[0] * ab[0] + ab[1] * ab[1]);
-    V = [ab[0] / n, ab[1] / n]; U = [-V[1], V[0]];   // V: from the top-left star to the other; U: the line between them
-    var M = (W + H) * 2, pt = function (a, b) { return (C[0] + U[0] * a + V[0] * b).toFixed(1) + "px " + (C[1] + U[1] * a + V[1] * b).toFixed(1) + "px"; };
-    var clipA = "polygon(" + [pt(-M, 0), pt(M, 0), pt(M, -M), pt(-M, -M)].join(",") + ")", clipB = "polygon(" + [pt(-M, 0), pt(M, 0), pt(M, M), pt(-M, M)].join(",") + ")";
-    var star = '<image href="images/logo-star-a.png" width="' + L + '" height="' + L + '"/>';
+    ZM = 5 * Math.max(W, H) / L;   // how far the view pushes in: far enough that the S is wider than the screen
+    var ab = [1 - 2 * CA[0], 1 - 2 * CA[1]], n = Math.sqrt(ab[0] * ab[0] + ab[1] * ab[1]);
+    V = [ab[0] / n, ab[1] / n];   // from the top-left star toward the other
+    var star = '<image href="images/logo-star-a.png" width="' + L + '" height="' + L + '" opacity="0"/>';
+    var r = 0.27 * L, c = 0.045 * L;   // a plain four-point star, its sides curving in
+    var plainPath = "M0," + (-r) + " C" + c + "," + (-c) + " " + c + "," + (-c) + " " + r + ",0 C" + c + "," + c + " " + c + "," + c + " 0," + r +
+      " C" + (-c) + "," + c + " " + (-c) + "," + c + " " + (-r) + ",0 C" + (-c) + "," + (-c) + " " + (-c) + "," + (-c) + " 0," + (-r) + "Z";
     el = document.createElement("div");
     el.className = "intro";
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<div class="intro-pane" style="clip-path:' + clipA + '"></div><div class="intro-pane" style="clip-path:' + clipB + '"></div>' +
-      '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '"><defs>' +
+    el.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '"><defs>' +
+      '<radialGradient id="intro-bg" r=".6"><stop offset="0" stop-color="#0C0F17"/><stop offset="1" stop-color="#06080D"/></radialGradient>' +
+      '<mask id="intro-hole" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><rect width="' + W + '" height="' + H + '" fill="#fff"/><path fill="#000" fill-opacity="0"/></mask>' +
       '<filter id="intro-goo" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0"/>' +
       '<feColorMatrix type="matrix" values="0 0 0 0 .961  0 0 0 0 .929  0 0 0 0 .886  0 0 0 1 0"/></filter></defs>' +
-      '<g filter="url(#intro-goo)">' + star + star + "</g></svg>";
+      '<rect width="' + W + '" height="' + H + '" fill="url(#intro-bg)" mask="url(#intro-hole)"/>' +
+      '<g filter="url(#intro-goo)"><path d="' + plainPath + '" fill="#000"/>' + star + star + "</g></svg>";
     document.body.appendChild(el);
-    panes = el.querySelectorAll(".intro-pane");
     var imgs = el.querySelectorAll("image");
-    s1 = imgs[0]; s2 = imgs[1];
+    s1 = imgs[0]; s2 = imgs[1]; plain = el.querySelector("g path"); hole = el.querySelector("mask path");
     blur = el.querySelector("feGaussianBlur"); matrix = el.querySelector("feColorMatrix");
     root.classList.remove("intro-on");   // the overlay covers the page from here
     el.addEventListener("pointerdown", skip);
@@ -85,32 +78,50 @@
   function place(img, x, y, rot, k) {   // the star's centre at (x, y), turned rot degrees, scaled k
     img.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") rotate(" + rot.toFixed(2) + ") scale(" + k.toFixed(4) + ") translate(" + (-CA[0] * L).toFixed(2) + " " + (-CA[1] * L).toFixed(2) + ")");
   }
-  function goo(g) {   // 1: stars run together like liquid; 0: crisp
+  function goo(g) {   // 1: the shapes run together like liquid; 0: crisp
     blur.setAttribute("stdDeviation", (0.03 * L * g).toFixed(2));
     matrix.setAttribute("values", "0 0 0 0 .961  0 0 0 0 .929  0 0 0 0 .886  0 0 0 " + (1 + 17 * g).toFixed(2) + " " + (-7 * g).toFixed(2));
   }
   function draw(t) {
     var a = [-0.1794 * L, -0.1324 * L], b = [0.1773 * L, 0.1302 * L], d1 = 0.32 * L;   // the stars' places in the logo, relative to its centre
-    var p1 = back(seg(t, 0, 520)), p2 = inout(seg(t, 620, 1320)), p3 = inout(seg(t, 1420, 2170)), p5 = inout(seg(t, T_LOGO, T_END));
-    var k = (t < 620 ? p1 : 1) * (1 - 0.08 * p2 + 0.08 * p3);
+    var born = out3(clamp(t / T.born)), flow = sine(seg(t, T.flow)), p2 = sine(seg(t, T.split1)), p3 = sine(seg(t, T.split2));
+    // the plain star: swells in, then gives way to the logo's star in the same place
+    plain.setAttribute("transform", "translate(" + C[0].toFixed(2) + " " + C[1].toFixed(2) + ") rotate(" + (-30 * (1 - born) + 20 * flow).toFixed(2) + ") scale(" + (born * (1 - 0.35 * flow)).toFixed(4) + ")");
+    plain.setAttribute("opacity", (1 - flow).toFixed(3));
+    s1.setAttribute("opacity", flow.toFixed(3)); s2.setAttribute("opacity", flow.toFixed(3));
+    var k = (0.7 + 0.3 * flow) * (1 - 0.08 * p2 + 0.08 * p3);
     var x1 = -d1 * p2 + (a[0] + d1) * p3, y1 = a[1] * p3, x2 = d1 * p2 + (b[0] - d1) * p3, y2 = b[1] * p3;
-    var r1 = -22 * (1 - p1), r2 = r1 + 180 * p3;   // side by side first, then the second star turns half a turn as it drops into place
-    goo(t < 1900 ? 1 : 1 - seg(t, 1900, 2250));
-    // the reveal: everything zooms from the middle while the two halves of the dark pull apart along V
-    var z = 1 + 2.4 * p5 * p5, sep = p5 * 0.8 * Math.sqrt(W * W + H * H);
-    place(s1, C[0] + z * x1 - V[0] * sep, C[1] + z * y1 - V[1] * sep, r1, k * z);
-    place(s2, C[0] + z * x2 + V[0] * sep, C[1] + z * y2 + V[1] * sep, r2, k * z);
-    var tr = function (sgn) { return "translate(" + (sgn * V[0] * sep).toFixed(1) + "px, " + (sgn * V[1] * sep).toFixed(1) + "px) scale(" + z.toFixed(3) + ")"; };
-    panes[0].style.transform = tr(-1); panes[1].style.transform = tr(1);
-    el.style.opacity = p5 > 0.8 ? (1 - (p5 - 0.8) / 0.2).toFixed(3) : "1";
+    // the second star turns half a turn as it drops into place, starting while the two are still side by side
+    var r1 = -14 * (1 - flow), r2 = r1 + 180 * sine(seg(t, T.turn));
+    goo(1 - seg(t, T.crisp));
+    // the reveal: the S opens onto the page, the view pushes into it, and the stars slide apart along V
+    var p = seg(t, T.reveal), q = seg(t, T.pull);
+    var z = Math.pow(ZM, p * p) * (1 + 0.06 * t / T.reveal[0]);   // with a slow drift toward you from the start
+    var sep = q * q * q * 0.6 * Math.sqrt(W * W + H * H);
+    var c1 = [C[0] + z * x1 - V[0] * sep, C[1] + z * y1 - V[1] * sep], c2 = [C[0] + z * x2 + V[0] * sep, C[1] + z * y2 + V[1] * sep];
+    place(s1, c1[0], c1[1], r1, k * z);
+    place(s2, c2[0], c2[1], r2, k * z);
+    // the window: the first star's side of the S moves with it, the other side (the same points turned half a turn) with the other
+    var rad = r1 * Math.PI / 180, cs = Math.cos(rad) * k * z * L, sn = Math.sin(rad) * k * z * L, A = [], B = [];
+    for (var i = 0; i < EDGE.length; i++) {
+      var u = EDGE[i][0] - CA[0], v = EDGE[i][1] - CA[1], ox = cs * u - sn * v, oy = sn * u + cs * v;
+      A.push([c1[0] + ox, c1[1] + oy]); B.push([c2[0] - ox, c2[1] - oy]);
+    }
+    // the two ends curve in toward the middle, like the stars' own sides, rather than cutting straight across
+    var m = [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2];
+    function end(P, Q) { var x = (P[0] + Q[0]) / 2, y = (P[1] + Q[1]) / 2; return "Q" + xy([x + 0.4 * (m[0] - x), y + 0.4 * (m[1] - y)]) + " " + xy(Q); }
+    function xy(P) { return P[0].toFixed(1) + "," + P[1].toFixed(1); }
+    hole.setAttribute("d", "M" + A.map(xy).join("L") + end(A[A.length - 1], B[0]) + "L" + B.map(xy).join("L") + end(B[B.length - 1], A[0]) + "Z");
+    hole.setAttribute("fill-opacity", seg(t, T.hole).toFixed(3));
+    el.style.opacity = (1 - seg(t, T.fade)).toFixed(3);
   }
   function frame(now) {
     if (ended) return;
     if (!t0) t0 = now;
     var t = now - t0;
-    if (skipped && t < T_LOGO) { t0 = now - T_LOGO; t = T_LOGO; skipped = false; }   // straight to the reveal
-    draw(Math.min(t, T_END));
-    if (t >= T_END) finish(); else requestAnimationFrame(frame);
+    if (skipped && t < T.reveal[0]) { t0 = now - T.reveal[0]; t = T.reveal[0]; skipped = false; }   // straight to the reveal
+    draw(Math.min(t, T.reveal[1]));
+    if (t >= T.reveal[1]) finish(); else requestAnimationFrame(frame);
   }
   function finish() {
     if (ended) return;
@@ -118,7 +129,7 @@
     if (el) el.remove();
     root.classList.remove("intro-on", "intro-play");
     removeEventListener("keydown", skip);
-    put(KEY, "1");
+    remember();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
