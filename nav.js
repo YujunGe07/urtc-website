@@ -41,7 +41,7 @@
         tag.style.top = Math.max(60, e.clientY) + "px";
         document.body.appendChild(tag);
         el.classList.add("is-copied");
-        setTimeout(function () { tag.remove(); el.classList.remove("is-copied"); }, 1600);
+        setTimeout(function () { tag.remove(); el.classList.remove("is-copied"); }, 900);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(said, function () {});
       else {   // older browsers: copy through a hidden field
