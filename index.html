@@ -7,6 +7,7 @@
   <link rel="icon" href="images/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <script>/* cursor.js hides the arrow; doing it here, before the first paint, keeps it from flashing up after a click to another page */ if (matchMedia("(hover: hover) and (pointer: fine)").matches) document.documentElement.classList.add("has-cursor");</script>
+  <script src="intro.js"></script><!-- the opening (once per visit) and the page transitions; not deferred, so it can cover the first paint -->
   <title>Stanford URTC 2027 · Explore the Frontiers of Undergraduate Research</title>
   <meta name="description" content="Stanford URTC 2027 is the Stanford Undergraduate Research Technology Conference, a student-run conference at Stanford University on May 15–16, 2027, where undergraduate and high school researchers present engineering and technology research as papers, posters and lightning talks.">
   <link rel="canonical" href="https://yujunge07.github.io/urtc-website/">
@@ -119,9 +120,11 @@
              the rider, then the copy. Each layer scrolls at its
              own speed (see "hero parallax" in style.css), so the title sinks behind the mountains. -->
         <img class="layer layer-back" src="images/mtn-back.webp" alt="" width="2880" height="1200" fetchpriority="high">
+        <!-- the logo, on the planet's ring (placed in the panorama's coordinates, so it stays on the ring at any screen shape) -->
+        <span class="hero-mark" aria-hidden="true"></span>
+        <p class="sub hero-sub">Undergraduate Research Technology Conference · Theme: Frontiers</p>
         <div class="hero-title">
-          <p class="sub">Undergraduate Research Technology Conference · Theme: Frontiers</p>
-          <h1 id="hero-title"><span>Stanford</span> <span>URTC <span class="yr">2027</span></span></h1>
+          <h1 id="hero-title" data-copy="Stanford URTC 2027"><span>Stanford</span> <span>URTC <span class="yr">2027</span></span></h1>
         </div>
         <img class="layer layer-mid" src="images/mtn-mid.webp" alt="" width="2880" height="1200" fetchpriority="high">
         <img class="layer layer-near" src="images/mtn-near.webp" alt="" width="2880" height="1200" fetchpriority="high">
