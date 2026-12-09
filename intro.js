@@ -90,7 +90,9 @@
     // the plain star: swells in, then gives way to the logo's star in the same place
     plain.setAttribute("transform", "translate(" + C[0].toFixed(2) + " " + C[1].toFixed(2) + ") rotate(" + (-30 * (1 - born) + 20 * flow).toFixed(2) + ") scale(" + (born * (1 - 0.35 * flow)).toFixed(4) + ")");
     plain.setAttribute("opacity", (1 - flow).toFixed(3));
-    s1.setAttribute("opacity", flow.toFixed(3)); s2.setAttribute("opacity", flow.toFixed(3));
+    s1.setAttribute("opacity", flow.toFixed(3));
+    // its twin (turned half a turn, so not quite the same outline) stays hidden until they start to divide, then swells in
+    s2.setAttribute("opacity", seg(t, [T.part[0], T.part[0] + 70]).toFixed(3));
     var k = (0.7 + 0.3 * flow) * (1 - 0.14 * Math.sin(Math.PI * clamp((t - T.part[0]) / (T.shift[1] - T.part[0]))));   // the two dip in size while they divide, so they come apart cleanly
     // out to the sides, level (d1 each way), then up and down into the logo, coming in a little as they go
     var x1 = -d1 * px + (d1 + a[0]) * py, y1 = a[1] * py, x2 = d1 * px + (b[0] - d1) * py, y2 = b[1] * py;
