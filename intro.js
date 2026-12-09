@@ -8,7 +8,8 @@
    a window onto the page and the view pushes into it, the dark pushed out past the edges, and the stars slide apart.
    Every edge is hard: the window's edges sit just inside the stars, so only its two short ends at the logo's outer
    corners ever show (curved in like the stars' sides), and those leave the screen first. The steps run in order, each handing on to the next
-   without stopping, with a slow drift toward you underneath. About 1.7 seconds in all.
+   without stopping, with a slow drift toward you underneath, and the push into the S starts gently and gathers speed
+   to the end. About 1.7 seconds in all.
    The shapes run together like liquid while they change (an SVG "goo" filter: blur, then a hard alpha threshold).
    Click, tap or any key skips to the reveal. It plays once per visit (sessionStorage), never with "reduce motion" on,
    and not when the address has ?nointro.
@@ -38,8 +39,8 @@
     [.2129, .7109], [.2031, .7324], [.1992, .748], [.1953, .7539], [.1953, .7598], [.1895, .7676]];
   // each step starts while the one before is still easing out, so the motion never stops; the S opens once the stars
   // have all but locked (the window is cut for the finished logo)
-  var T = { born: 240, flow: [130, 440], part: [440, 740], shift: [620, 940], crisp: [850, 970],   // the single star holds until 440
-    reveal: [880, 1670], hole: [970, 1080], pull: [1290, 1670], fade: [1590, 1670] };
+  var T = { born: 260, flow: [140, 475], part: [475, 800], shift: [670, 1015], crisp: [920, 1050],   // the single star holds until 475
+    reveal: [960, 1600], hole: [1040, 1150], pull: [1220, 1600], fade: [1530, 1600] };
   var el, s1, s2, plain, blur, matrix, hole, W, H, C, L, V, ZM, t0 = 0, skipped = false, ended = false;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function seg(t, r) { return clamp((t - r[0]) / (r[1] - r[0])); }
@@ -98,7 +99,7 @@
     goo(1 - seg(t, T.crisp));
     // the reveal: the S opens onto the page, the view pushes into it, and the stars slide apart along V
     var p = seg(t, T.reveal), q = seg(t, T.pull);
-    var z = Math.pow(ZM, 0.3 * p + 0.7 * p * p) * (1 + 0.06 * t / T.reveal[0]);   // with a slow drift toward you from the start
+    var z = Math.pow(ZM, 0.2 * p + 0.8 * p * p * p) * (1 + 0.06 * t / T.reveal[0]);   // with a slow drift toward you from the start
     var sep = q * q * q * 0.6 * Math.sqrt(W * W + H * H);
     var c1 = [C[0] + z * x1 - V[0] * sep, C[1] + z * y1 - V[1] * sep], c2 = [C[0] + z * x2 + V[0] * sep, C[1] + z * y2 + V[1] * sep];
     place(s1, c1[0], c1[1], r1, k * z);
