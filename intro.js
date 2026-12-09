@@ -1,8 +1,8 @@
 /* Stanford URTC (styled site): the opening, once per visit.
    Loaded in <head> (not deferred), so it can cover the page before it first paints.
 
-   A single plain star appears in the middle of a dark screen and stretches into two that stay joined at a waist (one up
-   and right, one down and left: the two halves of the logo's top-left star). That pair divides into two pairs side by side,
+   A single plain star appears in the middle of a dark screen and stretches into two that stay joined point to point
+   (one up and right, one down and left, leaning like the logo's top-left star, which is exactly that pair). That pair divides into two pairs side by side,
    breaking apart while still level, then the left pair rises and the right pair drops (easing in a little toward the
    middle) into their places. Only then do the four plain stars run together into the logo's two cut-out shapes. Then the hollow S between the stars becomes
    a window onto the page and the view pushes into it, the dark pushed out past the edges, and the stars slide apart.
@@ -39,13 +39,13 @@
     [.2129, .7109], [.2031, .7324], [.1992, .748], [.1953, .7539], [.1953, .7598], [.1895, .7676]];
   // each step starts while the one before is still easing out, so the motion never stops; the S opens once the stars
   // have all but locked (the window is cut for the finished logo)
-  // each logo star is an upper star (arms 19% down its box, point at the top) joined to a lower one (arms 59% down, point
-  // at the bottom): these are their centres relative to the star's centre, in the logo's box, and how wide and tall a
-  // plain star must be to reach those tips (traced from logo-star-a.png)
-  var HALF = [[0.0759, -0.1801], [-0.0911, 0.2222]], SUB = [0.24, 0.185];
+  // each logo star is two plain stars, slanted 19° (top to the right), meeting point to point at a thin neck 39% down
+  // its box: an upper one (arms 19% down) and a lower one (arms 59% down). These are their centres relative to the
+  // star's centre, in the logo's box, and how wide and tall each is (traced from logo-star-a.png)
+  var HALF = [[0.0728, -0.1801], [-0.0651, 0.2222]], SUB = [0.237, 0.25], SLANT = -19;   // taller than the logo's points (0.2), as the liquid filter trims thin points and they must still meet
   var T = { born: 260, split: [300, 560], part: [540, 850], shift: [720, 1040], cut: [990, 1160], crisp: [1060, 1180],   // one star holds until 300
     reveal: [990, 1660], hole: [1180, 1290], pull: [1330, 1660], fade: [1590, 1660] };
-  var el, s1, s2, plains, waists, blur, matrix, hole, W, H, C, L, V, ZM, t0 = 0, skipped = false, ended = false;
+  var el, s1, s2, plains, blur, matrix, hole, W, H, C, L, V, ZM, t0 = 0, skipped = false, ended = false;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function seg(t, r) { return clamp((t - r[0]) / (r[1] - r[0])); }
   function sine(p) { return (1 - Math.cos(Math.PI * p)) / 2; }   // eases in and out gently, so the overlapping steps hand on smoothly
@@ -69,10 +69,10 @@
       '<filter id="intro-goo" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0"/>' +
       '<feColorMatrix type="matrix" values="0 0 0 0 .961  0 0 0 0 .929  0 0 0 0 .886  0 0 0 1 0"/></filter></defs>' +
       '<rect width="' + W + '" height="' + H + '" fill="url(#intro-bg)" mask="url(#intro-hole)"/>' +
-      '<g filter="url(#intro-goo)">' + Array(5).join('<path d="' + plainPath + '" fill="#000"/>') + '<ellipse fill="#000"/><ellipse fill="#000"/>' + star + star + "</g></svg>";
+      '<g filter="url(#intro-goo)">' + Array(5).join('<path d="' + plainPath + '" fill="#000"/>') + star + star + "</g></svg>";
     document.body.appendChild(el);
     var imgs = el.querySelectorAll("image");
-    s1 = imgs[0]; s2 = imgs[1]; plains = el.querySelectorAll("g path"); waists = el.querySelectorAll("g ellipse"); hole = el.querySelector("mask path");
+    s1 = imgs[0]; s2 = imgs[1]; plains = el.querySelectorAll("g path"); hole = el.querySelector("mask path");
     blur = el.querySelector("feGaussianBlur"); matrix = el.querySelector("feColorMatrix");
     root.classList.remove("intro-on");   // the overlay covers the page from here
     el.addEventListener("pointerdown", skip);
@@ -107,21 +107,12 @@
     place(s2, c2[0], c2[1], r2, k * z);
     // the plain stars: one, which divides into a pair (s0); the second pair sits exactly on the first until the pairs
     // divide (the same shapes, so it can't show), and settles into the other shape's halves as it drops
-    var sx = born * (1 - (1 - SUB[0] / 0.27) * s0), sy = born * (1 - (1 - SUB[1] / 0.27) * s0), u0 = k * z * L * s0, pts = [];
+    var sx = born * (1 - (1 - SUB[0] / 0.27) * s0), sy = born * (1 - (1 - SUB[1] / 0.27) * s0), u0 = k * z * L * s0;
     for (var j = 0; j < 4; j++) {
       var sec = j > 1, h = HALF[j % 2], hb = HALF[1 - j % 2], c = sec ? c2 : c1;
       var hx = sec ? h[0] + (-hb[0] - h[0]) * py : h[0], hy = sec ? h[1] + (-hb[1] - h[1]) * py : h[1];
-      plains[j].setAttribute("transform", "translate(" + (c[0] + u0 * hx).toFixed(2) + " " + (c[1] + u0 * hy).toFixed(2) + ") rotate(" + (-30 * (1 - born)).toFixed(2) + ") scale(" + (k * z * sx).toFixed(4) + " " + (k * z * sy).toFixed(4) + ")");
+      plains[j].setAttribute("transform", "translate(" + (c[0] + u0 * hx).toFixed(2) + " " + (c[1] + u0 * hy).toFixed(2) + ") rotate(" + (-30 * (1 - born)).toFixed(2) + ") skewX(" + (SLANT * s0).toFixed(2) + ") scale(" + (k * z * sx).toFixed(4) + " " + (k * z * sy).toFixed(4) + ")");
       plains[j].setAttribute("opacity", ((sec && t < T.part[0] ? 0 : 1) * (1 - cut)).toFixed(3));
-      pts.push([c[0] + u0 * hx, c[1] + u0 * hy]);
-    }
-    // each pair stays joined by a waist between its two stars, which grows as the first star stretches into two
-    for (j = 0; j < 2; j++) {
-      var P = pts[2 * j], Q = pts[2 * j + 1], wx = (P[0] + Q[0]) / 2, wy = (P[1] + Q[1]) / 2, ang = Math.atan2(Q[1] - P[1], Q[0] - P[0]) * 180 / Math.PI;
-      waists[j].setAttribute("rx", (Math.hypot(Q[0] - P[0], Q[1] - P[1]) / 2).toFixed(1));
-      waists[j].setAttribute("ry", (0.11 * k * z * L * s0).toFixed(1));
-      waists[j].setAttribute("transform", "translate(" + wx.toFixed(1) + " " + wy.toFixed(1) + ") rotate(" + ang.toFixed(1) + ")");
-      waists[j].setAttribute("opacity", plains[2 * j].getAttribute("opacity"));
     }
     // the window: the first star's side of the S moves with it, the other side (the same points turned half a turn) with the other
     var rad = r1 * Math.PI / 180, cs = Math.cos(rad) * k * z * L, sn = Math.sin(rad) * k * z * L, A = [], B = [];
