@@ -2,13 +2,13 @@
    Loaded in <head> (not deferred), so it can cover the page before it first paints.
 
    A single plain star appears in the middle of a dark screen and flows into the shape of the logo's top-left star.
-   It splits like a cell, first into two side by side, then one rising up
-   and left and the other dropping down and right, until the two lock together as the logo: one curved path, out to
-   the sides and round into place, so it never slows between the two. Then the hollow S between the stars becomes
+   It splits like a cell into two side by side, breaking apart while they're still level, then the left one rises and
+   the right one drops (each easing in a little toward the middle) until the two lock together as the logo; the drop
+   starts just as the sideways pull eases off, so it never stops. Then the hollow S between the stars becomes
    a window onto the page and the view pushes into it, the dark pushed out past the edges, and the stars slide apart.
    Every edge is hard: the window's edges sit just inside the stars, so only its two short ends at the logo's outer
    corners ever show (curved in like the stars' sides), and those leave the screen first. The steps run in order, each handing on to the next
-   without stopping, with a slow drift toward you underneath. About 1.6 seconds in all.
+   without stopping, with a slow drift toward you underneath. About 1.5 seconds in all.
    The shapes run together like liquid while they change (an SVG "goo" filter: blur, then a hard alpha threshold).
    Click, tap or any key skips to the reveal. It plays once per visit (sessionStorage), never with "reduce motion" on,
    and not when the address has ?nointro.
@@ -38,27 +38,13 @@
     [.2129, .7109], [.2031, .7324], [.1992, .748], [.1953, .7539], [.1953, .7598], [.1895, .7676]];
   // each step starts while the one before is still easing out, so the motion never stops; the S opens once the stars
   // have all but locked (the window is cut for the finished logo)
-  var T = { born: 240, flow: [130, 400], split: [290, 900], crisp: [790, 910],
-    reveal: [820, 1610], hole: [910, 1020], pull: [1230, 1610], fade: [1530, 1610] };
+  var T = { born: 240, flow: [130, 400], part: [290, 590], shift: [470, 790], crisp: [700, 820],
+    reveal: [730, 1520], hole: [820, 930], pull: [1140, 1520], fade: [1440, 1520] };
   var el, s1, s2, plain, blur, matrix, hole, W, H, C, L, V, ZM, t0 = 0, skipped = false, ended = false;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function seg(t, r) { return clamp((t - r[0]) / (r[1] - r[0])); }
   function sine(p) { return (1 - Math.cos(Math.PI * p)) / 2; }   // eases in and out gently, so the overlapping steps hand on smoothly
   function out3(p) { return 1 - Math.pow(1 - p, 3); }
-  // the split path (below) is a curve that swings out and back in, so taken at an even pace in its own parameter it
-  // would slow at the turn; this table maps distance travelled (0 to 1) back to the parameter, so the pace stays even
-  var ARC = (function () {
-    var a = [-0.1794, -0.1324], qx = -0.64 - 0.5 * a[0], len = [0], px = 0, py = 0;
-    for (var i = 1; i <= 64; i++) {
-      var u = i / 64, x = 2 * u * (1 - u) * qx + u * u * a[0], y = u * u * a[1];
-      len.push(len[i - 1] + Math.hypot(x - px, y - py)); px = x; py = y;
-    }
-    return len.map(function (v) { return v / len[64]; });
-  })();
-  function along(e) {
-    for (var i = 1; i < 64 && ARC[i] < e; i++);
-    return (i - 1 + (e - ARC[i - 1]) / ((ARC[i] - ARC[i - 1]) || 1)) / 64;
-  }
 
   function build() {
     W = innerWidth; H = innerHeight; L = Math.min(W, H) * 0.4; C = [W / 2, H / 2];
@@ -98,16 +84,15 @@
     matrix.setAttribute("values", "0 0 0 0 .961  0 0 0 0 .929  0 0 0 0 .886  0 0 0 " + (1 + 17 * g).toFixed(2) + " " + (-7 * g).toFixed(2));
   }
   function draw(t) {
-    var a = [-0.1794 * L, -0.1324 * L], b = [0.1773 * L, 0.1302 * L], d1 = 0.32 * L;   // the stars' places in the logo, relative to its centre
-    var born = out3(clamp(t / T.born)), flow = sine(seg(t, T.flow)), sp = along(sine(Math.pow(seg(t, T.split), 0.8)));   // off to a quicker start, so they're joined only briefly
+    var a = [-0.1794 * L, -0.1324 * L], b = [0.1773 * L, 0.1302 * L], d1 = 0.27 * L;   // the stars' places in the logo, relative to its centre; how far each pulls out to the side
+    var born = out3(clamp(t / T.born)), flow = sine(seg(t, T.flow)), px = sine(Math.pow(seg(t, T.part), 0.8)), py = sine(seg(t, T.shift));   // the sideways pull is off to a quick start, so they're joined only briefly
     // the plain star: swells in, then gives way to the logo's star in the same place
     plain.setAttribute("transform", "translate(" + C[0].toFixed(2) + " " + C[1].toFixed(2) + ") rotate(" + (-30 * (1 - born) + 20 * flow).toFixed(2) + ") scale(" + (born * (1 - 0.35 * flow)).toFixed(4) + ")");
     plain.setAttribute("opacity", (1 - flow).toFixed(3));
     s1.setAttribute("opacity", flow.toFixed(3)); s2.setAttribute("opacity", flow.toFixed(3));
-    var k = (0.7 + 0.3 * flow) * (1 - 0.14 * Math.sin(Math.PI * sp));   // the two dip in size while they divide, so they come apart cleanly
-    // each star's path is a curve that passes side by side (d1 out from the middle) halfway, and ends at its place in the logo
-    var bz = 2 * sp * (1 - sp), sq = sp * sp;
-    var x1 = bz * (-2 * d1 - 0.5 * a[0]) + sq * a[0], y1 = sq * a[1], x2 = bz * (2 * d1 - 0.5 * b[0]) + sq * b[0], y2 = sq * b[1];
+    var k = (0.7 + 0.3 * flow) * (1 - 0.14 * Math.sin(Math.PI * clamp((t - T.part[0]) / (T.shift[1] - T.part[0]))));   // the two dip in size while they divide, so they come apart cleanly
+    // out to the sides, level (d1 each way), then up and down into the logo, coming in a little as they go
+    var x1 = -d1 * px + (d1 + a[0]) * py, y1 = a[1] * py, x2 = d1 * px + (b[0] - d1) * py, y2 = b[1] * py;
     // the second star is born already half a turn round, as it sits in the logo (the star looks much the same either way up)
     var r1 = -14 * (1 - flow), r2 = r1 + 180;
     goo(1 - seg(t, T.crisp));
