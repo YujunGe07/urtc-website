@@ -305,24 +305,45 @@
         mixc(I, 0.35 + 0.6 * fbm(u + 7, v + 1, false, 3) - 0.3 * sm(0.75, 0.9, fbm(u * 2, v * 2, true, 2)), out);
       }, { L: [-0.6, 0.45, 0.66], shadow: 0.35, gain: 1.05 });
     },
-    eclipse: function (g) {   // a black disc in front of its sun: corona, streamers and one bright bead
-      var P = place(0.8), i;
-      g.save(); g.globalCompositeOperation = "lighter";
-      soft(g, P.x, P.y, P.r * 3, P.r * 3, "#E5383B", 0.18);
-      soft(g, P.x, P.y, P.r * 1.9, P.r * 1.9, "#FFB27A", 0.5);
-      for (i = 0; i < 70; i++) {   // streamers
-        var a = hash(i, 41) * Math.PI * 2, len = P.r * (0.5 + 1.6 * Math.pow(hash(i, 42), 2)), wd = 0.025 + 0.05 * hash(i, 43);
-        g.fillStyle = radial(g, P.x, P.y, P.r + len, [[P.r / (P.r + len), "rgba(255, 226, 196, " + (0.1 + 0.16 * hash(i, 44)).toFixed(3) + ")"], [1, "rgba(255, 180, 130, 0)"]]);
-        g.beginPath(); g.moveTo(P.x + Math.cos(a - wd) * P.r, P.y + Math.sin(a - wd) * P.r);
-        g.lineTo(P.x + Math.cos(a) * (P.r + len), P.y + Math.sin(a) * (P.r + len));
-        g.lineTo(P.x + Math.cos(a + wd) * P.r, P.y + Math.sin(a + wd) * P.r); g.fill();
+    eclipse: function (g) {   // a total eclipse, drawn pixel by pixel: a corona of fine streamers with long plumes, the red rim of the
+      // sun's edge with a few prominences, the moon's face faintly lit by reflected light, and the diamond-ring bead with its spikes
+      var P = place(0.8), q = Math.min(DPR, 1.25), E = 3.2, S = Math.ceil(P.r * E * q), size = S * 2, R = P.r * q, i;
+      soft(g, P.x, P.y, P.r * 3.4, P.r * 3.4, "#E5383B", 0.14);   // the reddened sky around it
+      var cv = document.createElement("canvas"); cv.width = cv.height = size;
+      var c = cv.getContext("2d"), img = c.createImageData(size, size), d = img.data;
+      for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+        var dx = x + 0.5 - S, dy = y + 0.5 - S, rr = Math.sqrt(dx * dx + dy * dy) / R;
+        if (rr < 0.985 || rr > E) continue;
+        var th = Math.atan2(dy, dx), k = rr - 1;
+        // streamers: fine rays that bend a little as they leave, a few long plumes, all fading with height
+        var ray = fbm(th * 9 + k * 1.4, k * 0.8 + 3, true, 4), plume = Math.pow(0.5 + 0.5 * Math.cos(th * 2 + 0.6 + 0.4 * n(th * 3, 1)), 6);
+        var v = Math.exp(-k * 3.2) * (0.35 + 0.95 * ray) + Math.exp(-k * 1.25) * plume * (0.25 + 0.6 * ray) * 0.6;
+        var t = Math.min(1, k * 1.1);   // white at the edge, peach, then a faint red far out
+        var cr = 255, cg = 238 - 70 * t, cb = 214 - 130 * t;
+        var rim = Math.exp(-Math.pow(k / 0.022, 2)) * 1.2;   // the chromosphere, a thin red rim, with prominences
+        var prom = sm(0.62, 0.8, n(th * 14 + 4, 2.5)) * Math.exp(-Math.max(0, k) / (0.05 + 0.06 * n(th * 30, 7))) * 0.9;
+        var o = (y * size + x) * 4;
+        d[o] = Math.min(255, cr * v * 0.92 + 255 * (rim + prom)); d[o + 1] = Math.min(255, cg * v * 0.92 + 70 * (rim + prom)); d[o + 2] = Math.min(255, cb * v * 0.92 + 60 * (rim + prom));
+        d[o + 3] = 255 * Math.min(1, sm(0.985, 1.005, rr) * sm(E, E * 0.82, rr));
       }
-      g.restore();
+      c.putImageData(img, 0, 0);
+      g.save(); g.globalCompositeOperation = "lighter"; g.drawImage(cv, P.x - P.r * E, P.y - P.r * E, P.r * E * 2, P.r * E * 2); g.restore();
+      // the moon in front: black, but for a faint face in reflected light (a ghost of the Sponsors moon)
       g.fillStyle = "#05060B"; disc(g, P); g.fill();
-      g.strokeStyle = "rgba(255, 96, 80, .75)"; g.lineWidth = 2; disc(g, P); g.stroke();
+      sphere(g, P, function (px, py, pz, out) {
+        var u = px / (1 + pz) * 2.4, v2 = py / (1 + pz) * 2.4, a = 70 - 26 * sm(0.5, 0.62, fbm(u + 3, v2 + 1, false, 3)) + 10 * (n(u * 9, v2 * 9) - 0.5);
+        out[0] = a * 0.8; out[1] = a * 0.86; out[2] = a;
+      }, { L: [0.1, -0.15, 1], soft: 0.3, floor: 0.9, gain: 0.32 });
+      // the diamond ring: one bead of sunlight with its glow and spikes
       var bx = P.x + Math.cos(Math.PI * 0.78) * P.r, by = P.y + Math.sin(Math.PI * 0.78) * P.r;
       g.save(); g.globalCompositeOperation = "lighter";
-      soft(g, bx, by, P.r * 0.55, P.r * 0.55, "#FFF1DC", 0.75); soft(g, bx, by, P.r * 0.14, P.r * 0.14, "#FFFFFF", 1);
+      soft(g, bx, by, P.r * 0.7, P.r * 0.7, "#FFE2C4", 0.55); soft(g, bx, by, P.r * 0.2, P.r * 0.2, "#FFFFFF", 1);
+      for (i = 0; i < 6; i++) {
+        var ang = i * Math.PI / 3 + 0.35, len = P.r * (i % 2 ? 0.45 : 0.85);
+        var gr = g.createLinearGradient(bx, by, bx + Math.cos(ang) * len, by + Math.sin(ang) * len);
+        gr.addColorStop(0, "rgba(255, 250, 240, .9)"); gr.addColorStop(1, "rgba(255, 220, 190, 0)");
+        g.strokeStyle = gr; g.lineWidth = i % 2 ? 1 : 1.6; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(ang) * len, by + Math.sin(ang) * len); g.stroke();
+      }
       g.restore();
     }
   };
