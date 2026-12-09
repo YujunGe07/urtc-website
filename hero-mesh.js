@@ -163,11 +163,12 @@
     var w = 0;
 
     function size() {
-      var m = cover(pin.clientWidth, pin.clientHeight, V);
+      // the back image's own box (on phones it's shorter than the hero and set a little low, so more of the land shows)
+      var ox = back.offsetLeft, oy = back.offsetTop, m = cover(back.offsetWidth, back.offsetHeight, V);
       w = 2 * hw * m.s;
       var hgt = 2 * hh * m.s;
-      cv.style.left = m.x + bx * m.s + "px";
-      cv.style.top = m.y + by * m.s + "px";
+      cv.style.left = ox + m.x + bx * m.s + "px";
+      cv.style.top = oy + m.y + by * m.s + "px";
       cv.style.width = w + "px";
       cv.style.height = hgt + "px";
       cv.width = Math.round(w * DPR);
