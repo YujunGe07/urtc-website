@@ -43,7 +43,7 @@ A super-wide panorama of layered wireframe mountains: peaks behind the title, st
 
 - Board photos: `about.html#board`. Save square photos in `images/board/` (600×600 is plenty; WebP keeps them small) and change each `src`.
 - `class="tbc"` marks unconfirmed details. Remove one only once that detail is confirmed.
-- The sponsor list appears on both `index.html#sponsors` and `sponsors.html#our-sponsors`, as a row of logos (white, from `images/sponsors/`). Update both, and `basic/`. Every logo includes the sponsor's name and links to the sponsor's site (PCBWay asked for a logo and link). MathWorks' comes from its own GitHub site; PCBWay's from its GitHub profile picture (white background taken out); CircuitMess's is keyed out of its World Summit Awards winner image; Verve's is the logo from its own site's header. Swap in the sponsors' own files when they send them.
+- The sponsor list appears on both `index.html#sponsors` and `sponsors.html#our-sponsors`, as a row of logos (white, from `images/sponsors/`). Update both, and `basic/`. Every logo includes the sponsor's name and links to the sponsor's site (PCBWay asked for a logo and link). MathWorks' comes from its own GitHub site; PCBWay's from its GitHub profile picture (white background taken out); CircuitMess's is keyed out of its World Summit Awards winner image; Verve's is the logo from its own site's header. Apple New Silicon Initiative shows the plain Apple logo, taken from apple.com's header (Apple's logo rules don't allow pairing it with other text), with the full name as its accessible label. Swap in the sponsors' own files when they send them.
 
 ## Search engines & AI agents
 
