@@ -7,7 +7,7 @@
    middle) into their places. Only then do the four plain stars run together into the logo's two cut-out shapes. Then the hollow S between the stars becomes
    a window onto the page and the view pushes into it, the dark pushed out past the edges, and the stars slide apart.
    Every edge is hard: the window's edges sit just inside the stars, so only its two short ends at the logo's outer
-   corners ever show (curved in like the stars' sides), and those leave the screen first. The steps run in order, each handing on to the next
+   corners ever show (bowed gently outward), and those leave the screen first. The steps run in order, each handing on to the next
    without stopping, with a slow drift toward you underneath, and the push into the S starts gently and gathers speed
    to the end. About 1.5 seconds in all.
    The shapes run together like liquid while they change (an SVG "goo" filter: blur, then a hard alpha threshold).
@@ -39,10 +39,27 @@
     [.2129, .7109], [.2031, .7324], [.1992, .748], [.1953, .7539], [.1953, .7598], [.1895, .7676]];
   // each step starts while the one before is still easing out, so the motion never stops; the S opens once the stars
   // have all but locked (the window is cut for the finished logo)
-  // each logo star is two plain stars, slanted 19° (top to the right), meeting point to point at a thin neck 39% down
-  // its box: an upper one (arms 19% down) and a lower one (arms 59% down). These are their centres relative to the
-  // star's centre, in the logo's box, and how wide and tall each is (traced from logo-star-a.png)
-  var HALF = [[0.0728, -0.1801], [-0.0651, 0.2222]], SUB = [0.237, 0.25], SLANT = -19;   // taller than the logo's points (0.2), as the liquid filter trims thin points and they must still meet
+  // each logo star is two four-point stars, slanted 19° (top to the right), meeting point to point at a thin neck: an
+  // upper one and a lower one. These are fitted to logo-star-a.png (96% and 92% overlap): each one's centre relative to
+  // the logo star's centre, the reach of its top, right, bottom and left points, and how full each of its four sides is
+  // (top-right, bottom-right, bottom-left, top-left), all in the logo's box. The inner points overlap a little, so the
+  // two stay joined through the liquid filter.
+  var UP = { x: 0.0758, y: -0.1771, t: 0.2105, r: 0.256, b: 0.2195, l: 0.255, c: [0.071, 0.063, 0.071, 0.059] },
+      LO = { x: -0.0731, y: 0.2252, t: 0.235, r: 0.2225, b: 0.1946, l: 0.2665, c: [0.068, 0.01, 0.073, 0.063] },
+      START = { x: 0, y: 0, t: 0.25, r: 0.25, b: 0.25, l: 0.25, c: [0.066, 0.066, 0.066, 0.066] }, SLANT = -19;
+  function turn(P) { return { x: -P.x, y: -P.y, t: P.b, r: P.l, b: P.t, l: P.r, c: [P.c[2], P.c[3], P.c[0], P.c[1]] }; }   // half a turn: the other logo star's half
+  var HALVES = [UP, LO], TURNED = [turn(LO), turn(UP)];
+  function mixS(P, Q, f) {
+    var o = { c: [] };
+    ["x", "y", "t", "r", "b", "l"].forEach(function (k) { o[k] = P[k] + (Q[k] - P[k]) * f; });
+    for (var i = 0; i < 4; i++) o.c.push(P.c[i] + (Q.c[i] - P.c[i]) * f);
+    return o;
+  }
+  function starD(P) {   // a four-point star with sides curving in, its points t, r, b, l from the centre
+    var c = P.c.map(function (v) { return v.toFixed(4); }), f = function (v) { return v.toFixed(4); };
+    return "M0," + f(-P.t) + " C" + c[0] + ",-" + c[0] + " " + c[0] + ",-" + c[0] + " " + f(P.r) + ",0 C" + c[1] + "," + c[1] + " " + c[1] + "," + c[1] + " 0," + f(P.b) +
+      " C-" + c[2] + "," + c[2] + " -" + c[2] + "," + c[2] + " " + f(-P.l) + ",0 C-" + c[3] + ",-" + c[3] + " -" + c[3] + ",-" + c[3] + " 0," + f(-P.t) + "Z";
+  }
   var T = { born: 260, split: [300, 560], part: [540, 850], shift: [720, 1040], cut: [990, 1160], crisp: [1060, 1180],   // one star holds until 300
     reveal: [990, 1660], hole: [1180, 1290], pull: [1330, 1660], fade: [1590, 1660] };
   var PACE = 0.88;   // the times above are at full length; below 1 plays the whole opening faster, in proportion
@@ -109,11 +126,12 @@
     place(s2, c2[0], c2[1], r2, k * z);
     // the plain stars: one, which divides into a pair (s0); the second pair sits exactly on the first until the pairs
     // divide (the same shapes, so it can't show), and settles into the other shape's halves as it drops
-    var sx = born * (1 - (1 - SUB[0] / 0.27) * s0), sy = born * (1 - (1 - SUB[1] / 0.27) * s0), u0 = k * z * L * s0;
+    var u = k * z * L;
     for (var j = 0; j < 4; j++) {
-      var sec = j > 1, h = HALF[j % 2], hb = HALF[1 - j % 2], c = sec ? c2 : c1;
-      var hx = sec ? h[0] + (-hb[0] - h[0]) * py : h[0], hy = sec ? h[1] + (-hb[1] - h[1]) * py : h[1];
-      plains[j].setAttribute("transform", "translate(" + (c[0] + u0 * hx).toFixed(2) + " " + (c[1] + u0 * hy).toFixed(2) + ") rotate(" + (-30 * (1 - born)).toFixed(2) + ") skewX(" + (SLANT * s0).toFixed(2) + ") scale(" + (k * z * sx).toFixed(4) + " " + (k * z * sy).toFixed(4) + ")");
+      var sec = j > 1, c = sec ? c2 : c1, G = mixS(START, HALVES[j % 2], s0);
+      if (sec) G = mixS(G, TURNED[j % 2], py);   // the second pair starts as a copy of the first, then becomes the other star's halves as it drops
+      plains[j].setAttribute("d", starD(G));
+      plains[j].setAttribute("transform", "translate(" + (c[0] + u * G.x).toFixed(2) + " " + (c[1] + u * G.y).toFixed(2) + ") rotate(" + (-30 * (1 - born)).toFixed(2) + ") skewX(" + (SLANT * s0).toFixed(2) + ") scale(" + (u * born).toFixed(3) + ")");
       plains[j].setAttribute("opacity", ((sec && t < T.part[0] ? 0 : 1) * (1 - cut)).toFixed(3));
     }
     // the window: the first star's side of the S moves with it, the other side (the same points turned half a turn) with the other
@@ -122,9 +140,9 @@
       var u = EDGE[i][0] - CA[0], v = EDGE[i][1] - CA[1], ox = cs * u - sn * v, oy = sn * u + cs * v;
       A.push([c1[0] + ox, c1[1] + oy]); B.push([c2[0] - ox, c2[1] - oy]);
     }
-    // the two ends curve in toward the middle, like the stars' own sides, rather than cutting straight across
+    // the two ends bow gently outward, rounding off the window between the stars' points rather than cutting across
     var m = [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2];
-    function end(P, Q) { var x = (P[0] + Q[0]) / 2, y = (P[1] + Q[1]) / 2; return "Q" + xy([x + 0.4 * (m[0] - x), y + 0.4 * (m[1] - y)]) + " " + xy(Q); }
+    function end(P, Q) { var x = (P[0] + Q[0]) / 2, y = (P[1] + Q[1]) / 2; return "Q" + xy([x - 0.15 * (m[0] - x), y - 0.15 * (m[1] - y)]) + " " + xy(Q); }
     function xy(P) { return P[0].toFixed(1) + "," + P[1].toFixed(1); }
     hole.setAttribute("d", "M" + A.map(xy).join("L") + end(A[A.length - 1], B[0]) + "L" + B.map(xy).join("L") + end(B[B.length - 1], A[0]) + "Z");
     hole.setAttribute("fill-opacity", seg(t, T.hole).toFixed(3));
