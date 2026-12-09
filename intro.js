@@ -3,7 +3,7 @@
 
    A single plain star appears in the middle of a dark screen and flows into the shape of the logo's top-left star.
    It splits like a cell, first into two side by side, then one rising up and left and the other dropping down and
-   right as it turns half a turn, until the two lock together as the logo. Then the hollow S between the stars becomes
+   right, until the two lock together as the logo. Then the hollow S between the stars becomes
    a window onto the page and the view pushes into it, the dark pushed out past the edges, and the stars slide apart.
    Every edge is hard: the window's edges sit just inside the stars, so only its two short ends at the logo's outer
    corners ever show (curved in like the stars' sides), and those leave the screen first. The steps run in order, each handing on to the next
@@ -37,7 +37,7 @@
     [.2129, .7109], [.2031, .7324], [.1992, .748], [.1953, .7539], [.1953, .7598], [.1895, .7676]];
   // each step starts while the one before is still easing out, so the motion never stops; the S opens once the stars
   // have all but locked (the window is cut for the finished logo)
-  var T = { born: 240, flow: [130, 400], split1: [330, 680], split2: [580, 1000], turn: [480, 1000], crisp: [860, 1000],
+  var T = { born: 240, flow: [130, 400], split1: [330, 680], split2: [580, 1000], crisp: [860, 1000],
     reveal: [940, 1680], hole: [990, 1100], pull: [1300, 1680], fade: [1600, 1680] };
   var el, s1, s2, plain, blur, matrix, hole, W, H, C, L, V, ZM, t0 = 0, skipped = false, ended = false;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -91,8 +91,8 @@
     s1.setAttribute("opacity", flow.toFixed(3)); s2.setAttribute("opacity", flow.toFixed(3));
     var k = (0.7 + 0.3 * flow) * (1 - 0.08 * p2 + 0.08 * p3);
     var x1 = -d1 * p2 + (a[0] + d1) * p3, y1 = a[1] * p3, x2 = d1 * p2 + (b[0] - d1) * p3, y2 = b[1] * p3;
-    // the second star turns half a turn as it drops into place, starting while the two are still side by side
-    var r1 = -14 * (1 - flow), r2 = r1 + 180 * sine(seg(t, T.turn));
+    // the second star is born already half a turn round, as it sits in the logo (the star looks much the same either way up)
+    var r1 = -14 * (1 - flow), r2 = r1 + 180;
     goo(1 - seg(t, T.crisp));
     // the reveal: the S opens onto the page, the view pushes into it, and the stars slide apart along V
     var p = seg(t, T.reveal), q = seg(t, T.pull);
