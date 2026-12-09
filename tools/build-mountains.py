@@ -138,10 +138,12 @@ def far_h(x, z):
 
 
 def mid_h(x, z):
-    """Flat-topped buttes: stepped cliffs rising off the valley floor to the old buttes' skyline,
+    """Buttes: stepped cliffs rising off the valley floor to the old buttes' skyline, their tops a little peaked,
     never above the title's baseline in the middle (cap)."""
     u = abs(x) / z
-    v = terrace(sm(0.4, 0.62, fbm(n_mid, x * 0.8 + 2.3, z * 0.5)))   # separate buttes with gaps between them
+    s = sm(0.4, 0.62, fbm(n_mid, x * 0.8 + 2.3, z * 0.5))   # separate buttes with gaps between them
+    v = 0.8 * terrace(s) + 0.2 * s                           # stepped, the treads sloping a little
+    v *= 0.84 + 0.36 * fbm(n_mid, x * 4.2 + 5.1, z * 2.1, ridged=True) ** 1.5   # and rocky points along the tops (a touch of the Call for Research peaks)
     top = cap(u, 660 - 360 * (0.72 + 0.28 * u ** 1.2) * (0.2 + 0.8 * v))
     front = 1.75 + 0.6 * n_mid(x * 1.2 + 2.3, 40.5)         # where each butte's cliff begins
     return world(z, top) * terrace(sm(front, front + 0.5, z), 3, 0.4)
