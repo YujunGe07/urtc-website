@@ -179,44 +179,70 @@
     return { r: r, x: w - Math.max(w * 0.2, r * 1.35), y: H * 0.34 };   // low enough to sink a little behind the far land
   }
   function disc(g, P) { g.beginPath(); g.arc(P.x, P.y, P.r, 0, Math.PI * 2); }
-  function night(g, P, a) {   // the side turned away from the fire, darkest at the upper right
-    g.fillStyle = radial(g, P.x - P.r * 0.6, P.y + P.r * 0.5, P.r * 1.95, [[0, "rgba(8,10,20,0)"], [0.35, "rgba(8,10,20," + a * 0.15 + ")"], [0.62, "rgba(8,10,20," + a * 0.72 + ")"], [1, "rgba(8,10,20," + a + ")"]]);
-    disc(g, P); g.fill();
+  function mixc(stops, t, out) {   // a colour along a list of [r, g, b] stops (0..255), t from 0 to 1
+    t = Math.max(0, Math.min(0.9999, t)) * (stops.length - 1);
+    var i = Math.floor(t), f = t - i, A = stops[i], B = stops[i + 1];
+    out[0] = A[0] + (B[0] - A[0]) * f; out[1] = A[1] + (B[1] - A[1]) * f; out[2] = A[2] + (B[2] - A[2]) * f;
   }
-  function rim(g, P, col, a, wd, from, to) {   // a thin lit edge on the side facing the fire (lower left), or between from and to (in half turns)
-    g.save(); g.strokeStyle = rgba(col, a); g.lineWidth = wd; g.lineCap = "round";
-    g.beginPath(); g.arc(P.x, P.y, P.r - wd / 2, Math.PI * (from || 0.42), Math.PI * (to || 1.08)); g.stroke(); g.restore();
+  // A world shaded pixel by pixel, like the Sponsors moon: surf(x, y, z, out) gives its colour (0..255) at a point of the
+  // visible face (a unit vector, z towards us), lit from o.L with a soft terminator and darker limb. o.air adds a glowing rim
+  // of atmosphere on the lit side; o.lights(x, y, z) can add light to the night side. It keeps its own colours where it's lit
+  // and fades into the sky across the night side (o.floor: how much of the night side still shows); o.shadow (0..1) first
+  // darkens the disc a little, so the dark side reads as a world against the dusk.
+  function sphere(g, P, surf, o) {
+    var q = Math.min(DPR, 1.25), R = Math.ceil(P.r * q), size = R * 2;
+    var cv = document.createElement("canvas"); cv.width = cv.height = size;
+    var c = cv.getContext("2d"), img = c.createImageData(size, size), d = img.data, col = [0, 0, 0];
+    var L = o.L, ll = Math.sqrt(L[0] * L[0] + L[1] * L[1] + L[2] * L[2]), lx = L[0] / ll, ly = L[1] / ll, lz = L[2] / ll, soft = o.soft || 0.16, air = o.air;
+    for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+      var px = (x + 0.5) / R - 1, py = (y + 0.5) / R - 1, qq = px * px + py * py;
+      if (qq > 1) continue;
+      var nz = Math.sqrt(1 - qq), lam = px * lx + py * ly + nz * lz;
+      surf(px, py, nz, col);
+      var day = sm(-soft, soft * 1.6, lam), lit = day * (0.35 + 0.65 * Math.max(0, lam)) * (0.8 + 0.2 * nz);
+      var k = (o.gain || 1) * (0.5 + 0.5 * lit), rr = col[0] * k, gg = col[1] * k, bb = col[2] * k, op = Math.min(1, lit * 1.5 + (o.floor || 0.12));
+      if (air) { var a = Math.pow(1 - nz, 2.2) * sm(-0.25, 0.45, lam) * air[3]; rr += air[0] * a; gg += air[1] * a; bb += air[2] * a; op = Math.min(1, op + a * 0.8); }
+      if (o.lights && day < 0.5) { var l = o.lights(px, py, nz) * (1 - day * 2); if (l > 0) { rr = rr * (1 - l) + 255 * l; gg = gg * (1 - l) + 175 * l; bb = bb * (1 - l) + 95 * l; op = Math.max(op, l); } }
+      var i = (y * size + x) * 4;
+      d[i] = Math.min(255, rr); d[i + 1] = Math.min(255, gg); d[i + 2] = Math.min(255, bb);
+      d[i + 3] = op * Math.min(255, Math.max(0, (1 - Math.sqrt(qq)) * R * 1.4) * 255);   // a smooth edge
+    }
+    c.putImageData(img, 0, 0);
+    g.fillStyle = skyFill; disc(g, P); g.fill();   // the world hides the stars behind it
+    if (o.shadow) { g.fillStyle = "rgba(8, 10, 20," + o.shadow + ")"; disc(g, P); g.fill(); }
+    g.drawImage(cv, P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
+  }
+  function hexes(list) { return list.map(function (h) { var v = parseInt(h.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; }); }
+  // latitude and longitude on a world tilted by t (radians), for bands that follow its spin
+  function latlon(px, py, pz, t) {
+    var ct = Math.cos(t), st = Math.sin(t), x = px * ct - py * st, y = px * st + py * ct;
+    return [Math.asin(Math.max(-1, Math.min(1, y))), Math.atan2(x, pz)];
   }
   var PLANETS = {
-    giant: function (g) {   // a banded gas giant in sea-glass and cream, with a storm
-      var P = place(1.05);
-      soft(g, P.x, P.y, P.r * 1.35, P.r * 1.35, "#9FC6BC", 0.16);
-      g.save(); disc(g, P); g.clip();
-      g.translate(P.x, P.y); g.rotate(-0.22);
-      var cols = ["#D9CBB2", "#9FC6BC", "#6E918C", "#E3B994", "#4E6B6A", "#BFD9CF", "#A9766A", "#D7E4DC", "#6A8A85", "#E9D6BC"];
-      for (var y = -P.r * 1.2, i = 0; y < P.r * 1.2; i++) {
-        var hgt = P.r * (0.07 + 0.12 * hash(i, 4));
-        g.fillStyle = cols[(i * 3 + Math.floor(hash(i, 9) * 4)) % cols.length];
-        g.beginPath();
-        for (var x = -P.r * 1.3; x <= P.r * 1.3; x += P.r / 10) g.lineTo(x, y + Math.sin(x / P.r * 3 + i) * P.r * 0.025);
-        for (x = P.r * 1.3; x >= -P.r * 1.3; x -= P.r / 10) g.lineTo(x, y + hgt + Math.sin(x / P.r * 3 + i + 1) * P.r * 0.025);
-        g.fill(); y += hgt;
-      }
-      g.fillStyle = "rgba(200, 87, 62, .8)"; g.beginPath(); g.ellipse(-P.r * 0.25, P.r * 0.32, P.r * 0.2, P.r * 0.11, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "rgba(255, 214, 190, .5)"; g.beginPath(); g.ellipse(-P.r * 0.25, P.r * 0.32, P.r * 0.11, P.r * 0.05, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "rgba(26, 20, 34, .3)"; g.fillRect(-P.r * 1.3, -P.r * 1.3, P.r * 2.6, P.r * 2.6);   // dusk light, not daylight
-      g.restore();
-      night(g, P, 0.92); rim(g, P, "#FFE0C6", 0.5, 2.5);
+    giant: function (g) {   // a banded gas giant in sea-glass and cream: turbulent belts, a great storm, lit from the fire below left
+      var P = place(1.05), B = hexes(["#3F5C5B", "#6E918C", "#9FC6BC", "#D9CBB2", "#E9D6BC", "#C99A76", "#94625A"]);
+      soft(g, P.x, P.y, P.r * 1.4, P.r * 1.4, "#9FC6BC", 0.14);
+      sphere(g, P, function (x, y, z, out) {
+        var ll = latlon(x, y, z, -0.22), lat = ll[0], lon = ll[1];
+        var w = lat * 6.5 + 0.5 * fbm(lon * 1.8 + 5, lat * 7, false, 3) + 0.12 * Math.sin(lon * 4 + lat * 22);   // belts that ripple and shear
+        mixc(B, 0.5 + 0.45 * Math.sin(w * 2.2 + 3 * n(lat * 4 + 2, 1.7)), out);
+        var dx = (lon + 0.4) / 0.26, dy = (lat - 0.36) / 0.12, e = dx * dx + dy * dy;   // the storm, with a pale collar
+        if (e < 2.2) { var m = sm(1, 0, e) * (0.75 + 0.25 * Math.sin(Math.atan2(dy, dx) * 3 + e * 6)), rim = Math.exp(-(e - 1.3) * (e - 1.3) * 6) * 0.45;
+          out[0] += (205 - out[0]) * m + (245 - out[0]) * rim; out[1] += (88 - out[1]) * m + (232 - out[1]) * rim; out[2] += (62 - out[2]) * m + (214 - out[2]) * rim; }
+        var f = 1 + 0.14 * (n(lon * 14, lat * 48) - 0.5);   // fine streaks along the belts
+        out[0] *= f; out[1] *= f; out[2] *= f;
+      }, { L: [-0.62, 0.42, 0.66], air: [150, 210, 200, 0.55], shadow: 0.22, gain: 0.95 });
     },
-    crescent: function (g) {   // a huge dark world just catching the fire on its lower left, its air glowing along the edge
-      var P = place(1.5);
-      soft(g, P.x - P.r * 0.3, P.y + P.r * 0.3, P.r * 1.5, P.r * 1.5, "#E8492E", 0.22);
-      g.save(); disc(g, P); g.clip();
-      g.fillStyle = radial(g, P.x - P.r * 0.95, P.y - P.r * 0.05, P.r * 1.6, [[0, "#FFB08A"], [0.25, "#E0482E"], [0.5, "#5A1418"], [1, "#160C16"]]); g.fillRect(P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
-      g.fillStyle = radial(g, P.x + P.r * 0.26, P.y - P.r * 0.06, P.r * 1.02, [[0, "rgba(14,12,22,1)"], [0.9, "rgba(14,12,22,.97)"], [1, "rgba(14,12,22,0)"]]);   // the shadow that leaves the crescent
-      g.fillRect(P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
-      g.restore();
-      rim(g, P, "#FFD0B0", 0.8, 3, 0.62, 1.32); rim(g, P, "#FF7A50", 0.35, 9, 0.62, 1.32);   // lit from the left, above the peaks
+    crescent: function (g) {   // a huge rocky world just catching the light on its left: red deserts, dark basins and canyons, its air glowing along the edge, a few lights on the night side
+      var P = place(1.5), B = hexes(["#3A1210", "#7A2A1E", "#B8492E", "#E07A4E", "#F3B184"]);
+      soft(g, P.x - P.r * 0.3, P.y + P.r * 0.1, P.r * 1.45, P.r * 1.45, "#E8492E", 0.2);
+      sphere(g, P, function (x, y, z, out) {
+        var u = x / (1 + z) * 2.2, v = y / (1 + z) * 2.2;   // flattened onto the face, so features shrink toward the edge
+        var land = fbm(u * 1.4 + 3, v * 1.4 + 9, false, 4), canyon = fbm(u * 2.6, v * 2.6 + 4, true, 3);
+        mixc(B, 0.2 + 0.85 * land - 0.35 * sm(0.55, 0.8, canyon), out);
+        var dust = 1 + 0.18 * (n(u * 18, v * 18) - 0.5); out[0] *= dust; out[1] *= dust; out[2] *= dust;
+      }, { L: [-0.96, -0.08, 0.26], soft: 0.12, air: [255, 120, 80, 1.1], shadow: 0.5, gain: 1.1,
+           lights: function (x, y, z) { var v = n(x * 70 + 11, y * 70 + 3); return v > 0.9 ? (v - 0.9) * 2.2 * z : 0; } });
     },
     moon: function (g) {   // a moon shaded pixel by pixel, lit from the fire below left: dark seas, fine grain, craters with lit
       // rims and shadowed floors, two young craters throwing bright rays, and the dark side just visible in cool reflected light
@@ -261,20 +287,23 @@
       g.save(); g.globalCompositeOperation = "lighter";   // its light adds to the sky, so the dark side is the sky's own colour
       g.drawImage(cv, P.x - P.r, P.y - P.r, P.r * 2, P.r * 2); g.restore();
     },
-    twin: function (g) {   // a rust-red world with a small sea-glass moon passing in front, its orbit traced faintly
+    twin: function (g) {   // a rust-red world, swirled, with a small sea-glass moon passing in front of it and their orbit traced faintly
       var P = place(0.95), M = { x: P.x - P.r * 1.5, y: P.y + P.r * 0.62, r: P.r * 0.3 };
-      soft(g, P.x, P.y, P.r * 1.4, P.r * 1.4, "#E5383B", 0.16);
+      var B = hexes(["#2A0E14", "#6A1A22", "#A8382C", "#D9644A", "#F3A46A", "#E8C2A0"]), I = hexes(["#2E4E52", "#7FA8A0", "#BFD9CF", "#E9F4F0"]);
+      soft(g, P.x, P.y, P.r * 1.4, P.r * 1.4, "#E5383B", 0.14);
       g.save(); g.translate(P.x, P.y); g.rotate(-0.38); g.strokeStyle = "rgba(255, 214, 190, .16)"; g.lineWidth = 1;
-      g.beginPath(); g.ellipse(0, 0, P.r * 1.75, P.r * 0.42, 0, Math.PI, Math.PI * 2); g.stroke(); g.restore();   // the far half, behind it
-      g.save(); disc(g, P); g.clip();
-      g.fillStyle = radial(g, P.x - P.r * 0.45, P.y + P.r * 0.4, P.r * 1.5, [[0, "#F3A46A"], [0.3, "#C24A36"], [0.62, "#6A1A22"], [1, "#24101C"]]); g.fillRect(P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
-      g.translate(P.x, P.y); g.rotate(0.3);
-      for (var i = 0; i < 7; i++) { g.fillStyle = i % 2 ? "rgba(255, 190, 150, .1)" : "rgba(40, 10, 20, .22)"; g.fillRect(-P.r, -P.r + i * P.r * 0.29 + hash(i, 5) * P.r * 0.1, P.r * 2, P.r * (0.06 + 0.1 * hash(i, 6))); }
-      g.restore();
-      night(g, P, 0.85); rim(g, P, "#FFC6A0", 0.6, 2.5);
+      g.beginPath(); g.ellipse(0, 0, P.r * 1.75, P.r * 0.42, 0, Math.PI, Math.PI * 2); g.stroke(); g.restore();   // the far half of the orbit, behind it
+      sphere(g, P, function (x, y, z, out) {
+        var ll = latlon(x, y, z, 0.3), lat = ll[0], lon = ll[1];
+        var sw = fbm(lon * 2.2 + 1, lat * 5 + 2, false, 4);   // swirls dragged along the bands
+        mixc(B, 0.5 + 0.42 * Math.sin(lat * 9 + sw * 5) + 0.1 * (n(lon * 9, lat * 30) - 0.5), out);
+      }, { L: [-0.6, 0.45, 0.66], air: [255, 170, 130, 0.6], shadow: 0.3, gain: 0.95 });
       g.save(); g.translate(P.x, P.y); g.rotate(-0.38); g.strokeStyle = "rgba(255, 214, 190, .22)"; g.lineWidth = 1;
       g.beginPath(); g.ellipse(0, 0, P.r * 1.75, P.r * 0.42, 0, 0, Math.PI); g.stroke(); g.restore();   // the near half, in front
-      g.fillStyle = radial(g, M.x - M.r * 0.4, M.y + M.r * 0.4, M.r * 1.5, [[0, "#D7EDE6"], [0.45, "#7FA8A0"], [1, "#16262A"]]); disc(g, M); g.fill();
+      sphere(g, M, function (x, y, z, out) {   // the moon: ice, cracked
+        var u = x / (1 + z) * 3, v = y / (1 + z) * 3;
+        mixc(I, 0.35 + 0.6 * fbm(u + 7, v + 1, false, 3) - 0.3 * sm(0.75, 0.9, fbm(u * 2, v * 2, true, 2)), out);
+      }, { L: [-0.6, 0.45, 0.66], shadow: 0.35, gain: 1.05 });
     },
     eclipse: function (g) {   // a black disc in front of its sun: corona, streamers and one bright bead
       var P = place(0.8), i;
