@@ -31,7 +31,7 @@ Dates for the call for research are not set yet; until they are, point people to
 
 - [Home](https://yujunge07.github.io/urtc-website/): overview, numbers at a glance, sponsors, presentation formats, speakers (to be announced), the six tracks
 - [Call for Research](https://yujunge07.github.io/urtc-website/submit.html): key dates, formats, eligibility, review
-- [About](https://yujunge07.github.io/urtc-website/about.html): the board, venue and travel (details coming soon), and an FAQ on the conference, registration, who can present, submissions and publishing
+- [About](https://yujunge07.github.io/urtc-website/about.html): the board, venue and travel (details coming soon; sponsoring hotels will offer deals for participants, details TBA), and an FAQ on the conference, registration, who can present, submissions and publishing
 - [Sponsors](https://yujunge07.github.io/urtc-website/sponsors.html): current sponsors, how sponsorship works, packages, what every sponsor gets, why sponsor; a two-page [sponsorship packet (PDF)](https://yujunge07.github.io/urtc-website/files/stanford-urtc-2027-sponsorship-packet.pdf)
 - [Volunteer](https://yujunge07.github.io/urtc-website/volunteer.html): volunteer roles and how to sign up
 - [Contact](https://yujunge07.github.io/urtc-website/contact.html): how to reach the organizing team
